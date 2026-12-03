@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050507">
+    <title>ESP32 &amp; ESP8266 İnteraktif Pinout, Elektriksel Kurallar &amp; Arduino IDE Rehberi | Arda Sancaklı</title>
+    <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-void: #050507;
+            --bg-card: #101218;
+            --gold-100: #fbf0c9;
+            --gold-200: #f1d382;
+            --gold-300: #d4af37;
+            --gold-border: rgba(212, 175, 55, 0.36);
+            --subtle-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f5f6f8;
+            --text-secondary: #a1a8b5;
+            --font-display: 'Cinzel', Georgia, serif;
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.65;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+                linear-gradient(180deg, #050507 0%, #090a0f 100%);
+        }
+
+        .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+        .mono { font-family: var(--font-mono); }
+
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(5, 5, 7, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+        }
+
+        .top-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 74px;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .btn-gold {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #f3d98b, #d4af37 55%, #9f791c);
+            color: #060608;
+            font-weight: 800;
+            font-size: 0.76rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 10px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            border: 1px solid #fae5a5;
+            cursor: pointer;
+        }
+
+        .btn-matte {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #101218;
+            color: var(--gold-200);
+            font-weight: 700;
+            font-size: 0.76rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 10px 16px;
+            border-radius: 9px;
+            text-decoration: none;
+            border: 1px solid var(--gold-border);
+            cursor: pointer;
+        }
+
+        .sec-block {
+            padding: 58px 0;
+            border-bottom: 1px solid var(--subtle-border);
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--gold-300);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1 { font-size: clamp(1.9rem, 3.8vw, 2.9rem); font-weight: 800; line-height: 1.15; margin-bottom: 14px; }
+        h2 { font-size: clamp(1.45rem, 2.8vw, 2.1rem); font-weight: 800; margin-bottom: 12px; }
+        .gold-span {
+            background: linear-gradient(120deg, #fff5d6, #f1d382 45%, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Interactive Pinout Explorer */
+        .pinout-workspace {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 28px;
+            margin-top: 26px;
+            align-items: start;
+        }
+
+        .board-box {
+            background: linear-gradient(165deg, #12151e, #08090d);
+            border: 1px solid var(--gold-border);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .board-switch {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .b-tab {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--subtle-border);
+            color: var(--text-secondary);
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .b-tab.active {
+            background: linear-gradient(135deg, var(--gold-200), var(--gold-300));
+            color: #060608;
+            border-color: #fae5a5;
+        }
+
+        .pcb-visual {
+            background: #06070a;
+            border: 1.5px solid rgba(212, 175, 55, 0.3);
+            border-radius: 16px;
+            padding: 22px 16px;
+            display: grid;
+            grid-template-columns: 1fr 110px 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pin-col {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .pin-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 7px;
+            background: #11141c;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .pin-btn:hover, .pin-btn.selected {
+            border-color: var(--gold-200);
+            background: rgba(212, 175, 55, 0.18);
+            transform: scale(1.02);
+        }
+
+        .pin-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .st-safe { background: #10b981; box-shadow: 0 0 8px #10b981; }
+        .st-warn { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+        .st-in   { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+        .st-pwr  { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .st-no   { background: #dc2626; }
+
+        .mcu-center-die {
+            height: 100%;
+            min-height: 360px;
+            background: linear-gradient(180deg, #161922, #0c0e14);
+            border: 1.5px solid var(--gold-300);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .inspector-card {
+            background: linear-gradient(165deg, #131620, #090a0e);
+            border: 1.5px solid var(--gold-300);
+            border-radius: 20px;
+            padding: 26px;
+            position: sticky;
+            top: 94px;
+        }
+
+        /* Comparison Table */
+        .comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #0b0d13;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--subtle-border);
+        }
+
+        .comp-table th, .comp-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--subtle-border);
+            font-size: 0.88rem;
+        }
+
+        .comp-table th {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold-200);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        /* Troubleshooting Grid */
+        .trouble-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .t-card {
+            background: var(--bg-card);
+            border: 1px solid var(--subtle-border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .t-card h3 {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: #f87171;
+            margin-bottom: 8px;
+        }
+
+        .t-card p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 960px) {
+            .pinout-workspace { grid-template-columns: 1fr; }
+            .pcb-visual { grid-template-columns: 1fr 1fr; }
+            .mcu-center-die { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="container top-inner">
+            <a href="portfoy.html" style="text-decoration:none; color:#fff; font-family:var(--font-display); font-weight:800; letter-spacing:0.06em;">
+                ARDA SANCAKLI • DONANIM &amp; PİNOUT REHBERİ
+            </a>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="portfoy.html" class="btn-matte">← Portfolyo</a>
+                <a href="esp-laboratuvar.html" class="btn-gold">⚡ 26 ESP Proje Laboratuvarı ↗</a>
+                <a href="index.html?portal=1" class="btn-matte">🏛️ Ege Portalı</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- 1. INTERACTIVE PINOUT EXPLORER -->
+        <section class="sec-block">
+            <div class="eyebrow">// İNTERAKTİF PİN GÜVENLİK DENETÇİSİ</div>
+            <h1>ESP32 &amp; ESP8266 <span class="gold-span">Canlı Pin Haritası ve Elektriksel Kurallar</span></h1>
+            <p style="color:var(--text-secondary); max-width:800px;">
+                Yanlış bir boot pinine röle veya pull-up bağlamak kartın açılışta kilitlenmesine yol açar. Aşağıdaki kart üzerindeki herhangi bir pine tıklayarak o pinin <strong>güvenlik sınıfını, PWM/ADC/I2C/SPI görevini ve dikkat edilmesi gereken elektriksel sınırlarını</strong> inceleyin.
+            </p>
+
+            <div class="pinout-workspace">
+                <div class="board-box">
+                    <div class="board-switch">
+                        <button type="button" class="b-tab active" id="tabEsp32" onclick="switchBoard('ESP32')">ESP32 DevKit V1 (30-Pin)</button>
+                        <button type="button" class="b-tab" id="tabEsp8266" onclick="switchBoard('ESP8266')">ESP8266 NodeMCU V3</button>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.75rem; color:var(--text-secondary); margin-bottom:16px;">
+                        <span><i class="pin-dot st-safe" style="display:inline-block; margin-right:5px;"></i>Tam Güvenli G/Ç</span>
+                        <span><i class="pin-dot st-in" style="display:inline-block; margin-right:5px;"></i>Sadece Giriş (Input-Only)</span>
+                        <span><i class="pin-dot st-warn" style="display:inline-block; margin-right:5px;"></i>Boot / Strapping Pini</span>
+                        <span><i class="pin-dot st-pwr" style="display:inline-block; margin-right:5px;"></i>Güç / Şase</span>
+                    </div>
+
+                    <div class="pcb-visual">
+                        <div class="pin-col" id="leftPins"></div>
+                        <div class="mcu-center-die">
+                            <div class="mono" id="chipTitle" style="color:var(--gold-200); font-weight:800; font-size:0.86rem; writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:0.18em;">
+                                ESPRESSIF ESP32-WROOM-32
+                            </div>
+                        </div>
+                        <div class="pin-col" id="rightPins"></div>
+                    </div>
+                </div>
+
+                <aside class="inspector-card" id="pinInspector">
+                    <div class="eyebrow" id="inspStatus">SEÇİLİ PİN DETAYI</div>
+                    <h2 id="inspTitle" style="color:var(--gold-200); font-family:var(--font-mono);">GPIO 21 (SDA)</h2>
+                    <p id="inspRole" style="font-weight:700; color:#fff; margin-bottom:12px;">Varsayılan I2C Veri Hattı • Tam Güvenli</p>
+                    <p id="inspDesc" style="color:var(--text-secondary); font-size:0.92rem; margin-bottom:18px;">
+                        Açılışta (boot) herhangi bir kısıtlaması yoktur. Hem dijital giriş/çıkış, hem PWM, hem de OLED ekran ve BME280 gibi I2C sensörlerin SDA veri pini olarak güvenle kullanılır.
+                    </p>
+                    <div style="background:rgba(0,0,0,0.45); border:1px solid var(--subtle-border); border-radius:12px; padding:14px; font-size:0.82rem; color:var(--text-secondary);">
+                        <strong style="color:var(--gold-200); display:block; margin-bottom:4px;">⚡ Elektriksel Altın Kurallar:</strong>
+                        • Maksimum pin gerilimi: <strong>3.3V DC</strong> (5V doğrudan verilirse çip hasar görür).<br>
+                        • Önerilen sürekli pin akımı: <strong>12 mA</strong> (Mutlak tepe sınır: 40 mA).
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 2. ARCHITECTURE COMPARISON -->
+        <section class="sec-block">
+            <div class="eyebrow">// MİMARİ KIYASLAMA</div>
+            <h2>ESP32 mi, ESP8266 mı Seçilmeli?</h2>
+            <table class="comp-table">
+                <thead>
+                    <tr>
+                        <th>Donanım Özelliği</th>
+                        <th>ESP32 (WROOM-32)</th>
+                        <th>ESP8266 (ESP-12E / NodeMCU)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>İşlemci Çekirdeği &amp; Hız</strong></td>
+                        <td>Çift Çekirdek (Dual-Core) Xtensa LX6 • 160 / 240 MHz</td>
+                        <td>Tek Çekirdek Tensilica L106 • 80 / 160 MHz</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SRAM Bellek</strong></td>
+                        <td>520 KB SRAM (+ Kamera modellerinde 4MB PSRAM)</td>
+                        <td>~80 KB Kullanıcı Verisi RAM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kablosuz Radyo</strong></td>
+                        <td>Wi-Fi 802.11 b/g/n + <strong>Bluetooth 4.2 &amp; BLE</strong> + ESP-NOW</td>
+                        <td>Yalnızca 2.4 GHz Wi-Fi + ESP-NOW (Bluetooth Yok)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Analog Giriş (ADC)</strong></td>
+                        <td>18 Kanal • 12-Bit (0–4095) • <em>Wi-Fi açıkken ADC1 kullanılır</em></td>
+                        <td>Yalnızca 1 Kanal (A0) • 10-Bit (0–1023)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Donanımsal Çevre Birimleri</strong></td>
+                        <td>3x UART, 2x I2C, 4x SPI, I2S Ses, <strong>CAN-Bus (TWAI)</strong>, 2x DAC, 10x Dokunmatik Pin</td>
+                        <td>1.5x UART, Yazılımsal I2C/PWM, 1x HSPI</td>
+                    </tr>
+                    <tr>
+                        <td><strong>İdeal Kullanım Senaryosu</strong></td>
+                        <td>Endüstriyel Modbus/CAN, FFT Ses, Kamera, BLE ve çoklu sensör füzyonu</td>
+                        <td>Düşük maliyetli tek sensörlü Wi-Fi röle, sıcaklık ve akıllı ev düğümleri</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 3. ARDUINO IDE SETUP & FIELD TROUBLESHOOTING -->
+        <section class="sec-block" style="border-bottom:none;">
+            <div class="eyebrow">// ARDUINO IDE KURULUMU &amp; SAHA HATA ÇÖZÜMLERİ</div>
+            <h2>Sık Karşılaşılan Hatalar ve Kesin Mühendislik Çözümleri</h2>
+
+            <div class="trouble-grid">
+                <div class="t-card">
+                    <h3>1. Timed out waiting for packet header</h3>
+                    <p>ESP32'ye kod atarken bu hatayı alıyorsanız "Connecting..." yazısı çıktığı anda kart üzerindeki <strong>BOOT</strong> tuşuna 2 saniye basılı tutun (veya EN ile GND arasına 10µF kondansatör takarak otomatik yüklemeyi kalıcı hale getirin).</p>
+                </div>
+
+                <div class="t-card">
+                    <h3>2. Brownout detector was triggered</h3>
+                    <p>Wi-Fi veya kamera devreye girdiğinde anlık 350–500mA akım çekilir; ince/uzun USB kablolarda voltaj 2.8V altına çöker. Kısa veri kablosu kullanın ve kartın 5V-GND pinlerine <strong>470µF–1000µF elektrolitik kondansatör</strong> ekleyin.</p>
+                </div>
+
+                <div class="t-card">
+                    <h3>3. Port Görünmüyor (COM Port Yok)</h3>
+                    <p>Kullandığınız USB kablosu yalnızca şarj kablosu olabilir (data telleri boş) veya bilgisayarınızda <strong>Silicon Labs CP210x</strong> ya da <strong>WCH CH340</strong> USB-Seri sürücüsü eksiktir. Kart üzerindeki kare/dikdörtgen USB çipinin adını okuyup ilgili sürücüyü kurun.</p>
+                </div>
+
+                <div class="t-card">
+                    <h3>4. Wi-Fi Açılınca AnalogRead() Bozuluyor</h3>
+                    <p>ESP32'de <strong>ADC2</strong> kanalları (GPIO 0, 2, 4, 12–15, 25–27) Wi-Fi sürücüsü tarafından dahili olarak kullanılır. Wi-Fi açıkken analog sensörleri her zaman <strong>ADC1 (GPIO 32, 33, 34, 35, 36, 39)</strong> pinlerine bağlayın.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const BOARD_PINS = {
+            ESP32: {
+                chip: 'ESPRESSIF ESP32-WROOM-32',
+                left: [
+                    { name: 'EN (RST)', st: 'st-pwr', role: 'Donanım Reset Pini', desc: 'LOW seviyesine çekildiğinde mikrodenetleyiciyi yeniden başlatır.' },
+                    { name: 'GPIO 36 (VP)', st: 'st-in', role: 'ADC1_CH0 • Sadece Giriş', desc: 'Yalnızca GİRİŞ (Input-Only) pinidir! Çıkış (OUTPUT) verilemez ve dahili pull-up direnci yoktur. Analog sensörler için mükemmeldir.' },
+                    { name: 'GPIO 39 (VN)', st: 'st-in', role: 'ADC1_CH3 • Sadece Giriş', desc: 'Yalnızca GİRİŞ pinidir. Wi-Fi aktifken bile sorunsuz 12-bit analog okuma yapar.' },
+                    { name: 'GPIO 34', st: 'st-in', role: 'ADC1_CH6 • Sadece Giriş', desc: 'Yalnızca GİRİŞ pinidir; dahili pull-up yoktur. Buton bağlanacaksa harici 10kΩ direnç gerekir.' },
+                    { name: 'GPIO 35', st: 'st-in', role: 'ADC1_CH7 • Sadece Giriş', desc: 'Yalnızca GİRİŞ pinidir. Potansiyometre, LDR ve pil voltaj bölücü okuması için idealdir.' },
+                    { name: 'GPIO 32', st: 'st-safe', role: 'ADC1_CH4 • Touch9 • Tam Güvenli', desc: 'Hem Wi-Fi açıkken çalışan ADC1 pini hem de tam güvenli dijital giriş/çıkış ve PWM pinidir.' },
+                    { name: 'GPIO 33', st: 'st-safe', role: 'ADC1_CH5 • Touch8 • Tam Güvenli', desc: 'Açılış kısıtlaması olmayan en güvenli genel amaçlı ve analog giriş pinlerinden biridir.' },
+                    { name: 'GPIO 25', st: 'st-safe', role: 'DAC1 • Tam Güvenli G/Ç', desc: 'Gerçek 8-bit analog voltaj (DAC) üretebilir ve röle/sensör kontrolü için tam güvenlidir.' },
+                    { name: 'GPIO 26', st: 'st-safe', role: 'DAC2 • Tam Güvenli G/Ç', desc: 'Röle, SSR, LED ve dijital sensörler için hiçbir boot yan etkisi olmayan güvenli pindir.' },
+                    { name: 'GPIO 27', st: 'st-safe', role: 'Touch7 • Tam Güvenli G/Ç', desc: 'Genel amaçlı giriş, çıkış ve PWM için güvenle kullanılır.' },
+                    { name: 'GPIO 14', st: 'st-warn', role: 'HSPI CLK • Açılışta Kısa PWM Darbesi', desc: 'Kart ilk enerjilendiğinde milisaniyelik HIGH sinyali üretebilir; doğrudan kritik röle tetiklemesinde dikkatli olunmalıdır.' },
+                    { name: 'GPIO 12', st: 'st-warn', role: 'Boot Strapping Pini (MTDI)', desc: 'DİKKAT: Kart açılırken bu pin dışarıdan HIGH seviyesine çekilirse flash voltajı yanlış seçilir ve ESP32 açılmaz!' },
+                    { name: 'GPIO 13', st: 'st-safe', role: 'HSPI MOSI • Güvenli G/Ç', desc: 'WS2812B LED matris, PIR sensör ve genel PWM kontrolü için güvenlidir.' },
+                    { name: 'GND', st: 'st-pwr', role: 'Toprak / Ortak Şase (0V)', desc: 'Harici güç kaynaklarıyla ortak şase olarak birleştirilmelidir.' },
+                    { name: 'VIN (5V)', st: 'st-pwr', role: '5V Giriş / USB Çıkışı', desc: 'Harici regüleli 5V besleme girişi veya USB takılıyken 5V güç çıkışı.' }
+                ],
+                right: [
+                    { name: 'GPIO 23', st: 'st-safe', role: 'VSPI MOSI • Tam Güvenli', desc: 'SPI ekranlar, LoRa ve SD kart modüllerinin MOSI veri hattı veya güvenli genel G/Ç.' },
+                    { name: 'GPIO 22', st: 'st-safe', role: 'Varsayılan I2C SCL • Tam Güvenli', desc: 'Tüm I2C sensör ve ekranların varsayılan saat (SCL) hattıdır. Tam güvenlidir.' },
+                    { name: 'GPIO 1 (TX0)', st: 'st-warn', role: 'USB Seri Port TX', desc: 'USB üzerinden bilgisayarla haberleşir; Serial Monitor kullanılırken sensör bağlanmamalıdır.' },
+                    { name: 'GPIO 3 (RX0)', st: 'st-warn', role: 'USB Seri Port RX', desc: 'Kod yükleme ve USB seri haberleşme hattıdır.' },
+                    { name: 'GPIO 21', st: 'st-safe', role: 'Varsayılan I2C SDA • Tam Güvenli', desc: 'Tüm I2C sensör ve OLED ekranların varsayılan veri (SDA) hattıdır.' },
+                    { name: 'GPIO 19', st: 'st-safe', role: 'VSPI MISO • Tam Güvenli', desc: 'SPI MISO hattı, HX711 veya servo PWM kontrolü için tam güvenlidir.' },
+                    { name: 'GPIO 18', st: 'st-safe', role: 'VSPI SCK • Tam Güvenli', desc: 'SPI saat hattı veya kesintisiz genel dijital giriş/çıkış.' },
+                    { name: 'GPIO 5', st: 'st-warn', role: 'VSPI CS • Boot Strapping', desc: 'SPI Chip Select pini olarak standarttır; açılışta kısa PWM sinyali çıkarır.' },
+                    { name: 'GPIO 17 (TX2)', st: 'st-safe', role: 'Donanımsal UART2 TX • Tam Güvenli', desc: 'GPS, RS485 Modbus, Parmak izi ve Radar modülleri için en temiz ikinci seri port çıkış pini.' },
+                    { name: 'GPIO 16 (RX2)', st: 'st-safe', role: 'Donanımsal UART2 RX • Tam Güvenli', desc: 'USB portunu meşgul etmeden 256000 baud hızına kadar seri sensör okuyan güvenli pin.' },
+                    { name: 'GPIO 4', st: 'st-safe', role: 'OneWire / Genel G/Ç', desc: 'DS18B20, MAX485 yön kontrolü ve CAN-Bus için sıkça tercih edilir.' },
+                    { name: 'GPIO 2', st: 'st-warn', role: 'Dahili Mavi LED • Boot Pini', desc: 'Üzerindeki yerleşik LED\'e bağlıdır; kod yüklenirken dışarıdan sert HIGH çekilmemelidir.' },
+                    { name: 'GPIO 15', st: 'st-warn', role: 'Boot Strapping Pini', desc: 'Açılışta seri log çıktısını kontrol eder; PWM ve I2S saat pini olarak kullanılabilir.' },
+                    { name: 'GND', st: 'st-pwr', role: 'Toprak / Şase (0V)', desc: 'Ortak referans noktası.' },
+                    { name: '3V3', st: 'st-pwr', role: '3.3V Regülatör Çıkışı', desc: 'AMS1117 regülatör çıkışı; 3.3V sensörleri beslemek için kullanılır (~500mA sınır).' }
+                ]
+            },
+            ESP8266: {
+                chip: 'ESP8266EX (NODEMCU V3)',
+                left: [
+                    { name: 'A0 (ADC0)', st: 'st-in', role: '10-Bit Tek Analog Giriş', desc: 'NodeMCU üzerinde 220kΩ/100kΩ direnç bölücü vardır (0–3.2V kabul eder). Çıplak ESP-12 modülde maksimum 1.0V kabul eder!' },
+                    { name: 'GND', st: 'st-pwr', role: 'Toprak / Şase', desc: 'Ortak 0V şase hattı.' },
+                    { name: 'VU / VIN (5V)', st: 'st-pwr', role: '5V USB Güç Hattı', desc: '5V röle, WS2812B LED ve ultrasonik sensör beslemesi için kullanılır.' },
+                    { name: 'D0 (GPIO16)', st: 'st-warn', role: 'Deep-Sleep Uyandırma Pini', desc: 'Kesme (Interrupt), PWM veya I2C desteklemez. Deep-Sleep uykudan uyanmak için RST pinine bağlanır.' },
+                    { name: 'D1 (GPIO5)', st: 'st-safe', role: 'Varsayılan I2C SCL • En Güvenli Pin', desc: 'NodeMCU üzerindeki en sorunsuz, açılışta durum değiştirmeyen güvenli pindir (Röle ve I2C için 1 numara).' },
+                    { name: 'D2 (GPIO4)', st: 'st-safe', role: 'Varsayılan I2C SDA • En Güvenli Pin', desc: 'D1 ile birlikte hiçbir boot kısıtlaması olmayan en kararlı giriş/çıkış pinidir.' },
+                    { name: 'D3 (GPIO0)', st: 'st-warn', role: 'FLASH Boot Pini', desc: 'DİKKAT: Kart açılırken LOW seviyesindeyse ESP8266 çalışmaz, yazılım yükleme moduna girer!' },
+                    { name: 'D4 (GPIO2)', st: 'st-warn', role: 'Dahili LED • Boot HIGH Olmalı', desc: 'Açılışta LOW çekilirse kart başlamaz. Aktif-düşük yerleşik mavi LED bu pindedir.' }
+                ],
+                right: [
+                    { name: '3V3', st: 'st-pwr', role: '3.3V Besleme Çıkışı', desc: 'MFRC522, BME280, OLED gibi 3.3V modüller için güç hattı.' },
+                    { name: 'GND', st: 'st-pwr', role: 'Toprak / Şase', desc: 'Ortak 0V referansı.' },
+                    { name: 'D5 (GPIO14)', st: 'st-safe', role: 'HSPI SCK • Tam Güvenli G/Ç', desc: 'SPI saat, OneWire, ultrasonik TRIG veya WS2812B LED sürmek için çok güvenlidir.' },
+                    { name: 'D6 (GPIO12)', st: 'st-safe', role: 'HSPI MISO • Tam Güvenli G/Ç', desc: 'Sensör okuma, MOSFET sürme ve kesme işlemleri için hiçbir engeli yoktur.' },
+                    { name: 'D7 (GPIO13)', st: 'st-safe', role: 'HSPI MOSI • Tam Güvenli G/Ç', desc: 'SPI veri çıkışı veya genel amaçlı dijital giriş/çıkış olarak tam güvenlidir.' },
+                    { name: 'D8 (GPIO15)', st: 'st-warn', role: 'HSPI CS • Boot LOW Olmalı', desc: 'Kart üzerinde 10kΩ pull-down vardır; açılışta dışarıdan HIGH çekilirse kart SD-boot hatası verir ve açılmaz!' },
+                    { name: 'RX (GPIO3)', st: 'st-warn', role: 'USB Seri Alım', desc: 'Kod yükleme hattıdır.' },
+                    { name: 'TX (GPIO1)', st: 'st-warn', role: 'USB Seri Gönderim', desc: 'Açılışta debug metni basar; röle bağlanması önerilmez.' }
+                ]
+            }
+        };
+
+        let currentBoard = 'ESP32';
+
+        function selectPin(side, idx, btnEl) {
+            document.querySelectorAll('.pin-btn').forEach(b => b.classList.remove('selected'));
+            if (btnEl) btnEl.classList.add('selected');
+            const p = BOARD_PINS[currentBoard][side][idx];
+            document.getElementById('inspStatus').textContent = `${currentBoard} PİN İNCELEMESİ`;
+            document.getElementById('inspTitle').textContent = p.name;
+            document.getElementById('inspRole').textContent = p.role;
+            document.getElementById('inspDesc').textContent = p.desc;
+        }
+
+        function switchBoard(bName) {
+            currentBoard = bName;
+            document.getElementById('tabEsp32').classList.toggle('active', bName === 'ESP32');
+            document.getElementById('tabEsp8266').classList.toggle('active', bName === 'ESP8266');
+
+            const data = BOARD_PINS[bName];
+            document.getElementById('chipTitle').textContent = data.chip;
+
+            document.getElementById('leftPins').innerHTML = data.left.map((p, i) => `
+                <button type="button" class="pin-btn" onclick="selectPin('left', ${i}, this)">
+                    <span>${p.name}</span>
+                    <span class="pin-dot ${p.st}"></span>
+                </button>
+            `).join('');
+
+            document.getElementById('rightPins').innerHTML = data.right.map((p, i) => `
+                <button type="button" class="pin-btn" onclick="selectPin('right', ${i}, this)">
+                    <span class="pin-dot ${p.st}"></span>
+                    <span>${p.name}</span>
+                </button>
+            `).join('');
+
+            const firstSafeIdx = data.right.findIndex(x => x.st === 'st-safe');
+            const btns = document.querySelectorAll('#rightPins .pin-btn');
+            if (firstSafeIdx !== -1 && btns[firstSafeIdx]) selectPin('right', firstSafeIdx, btns[firstSafeIdx]);
+        }
+
+        switchBoard('ESP32');
+    </script>
+</body>
+</html>

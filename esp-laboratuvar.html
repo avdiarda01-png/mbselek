@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050507">
+    <title>ESP32 &amp; ESP8266 Proje Laboratuvarı (26 Detaylı Proje) | Arda Sancaklı</title>
+    <meta name="description" content="ESP32 ve ESP8266 ile geliştirilmiş 26 detaylı mühendislik ve hobi projesi: Pin-to-pin bağlantı şemaları, Arduino IDE kütüphaneleri, tam kaynak kodları, artı/eksi analizleri ve sektörel kullanım alanları.">
+    <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-void: #050507;
+            --bg-matte: #0a0b0f;
+            --bg-card: #101218;
+            --bg-elevated: #161922;
+
+            --gold-100: #fbf0c9;
+            --gold-200: #f1d382;
+            --gold-300: #d4af37;
+            --gold-400: #b38b22;
+            --gold-border: rgba(212, 175, 55, 0.36);
+            --subtle-border: rgba(255, 255, 255, 0.08);
+
+            --text-primary: #f5f6f8;
+            --text-secondary: #a1a8b5;
+            --text-muted: #697180;
+
+            --font-display: 'Cinzel', Georgia, serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.65;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.09) 0%, transparent 50%),
+                linear-gradient(180deg, #050507 0%, #090a0e 100%);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #050507; }
+        ::-webkit-scrollbar-thumb { background: #232732; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold-300); }
+
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .mono { font-family: var(--font-mono); }
+
+        /* Top Header */
+        .lab-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(5, 5, 7, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+        }
+
+        .lab-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 74px;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .crest-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #1b1e26, #090a0d);
+            border: 1.5px solid var(--gold-300);
+            color: var(--gold-200);
+            font-family: var(--font-display);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-gold {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #f3d98b 0%, #d4af37 55%, #9f791c 100%);
+            color: #060608;
+            font-weight: 800;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 10px 18px;
+            border-radius: 9px;
+            border: 1px solid #fae5a5;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(212, 175, 55, 0.35);
+        }
+
+        .btn-matte {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(20, 23, 30, 0.9);
+            color: var(--gold-200);
+            font-weight: 700;
+            font-size: 0.76rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 10px 16px;
+            border-radius: 9px;
+            border: 1px solid var(--gold-border);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-matte:hover {
+            background: rgba(212, 175, 55, 0.14);
+            color: #fff;
+        }
+
+        /* Hero Banner */
+        .lab-hero {
+            padding: 56px 0 42px;
+            border-bottom: 1px solid var(--subtle-border);
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--gold-300);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .hero-h1 {
+            font-size: clamp(1.9rem, 4vw, 3.1rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+
+        .gold-span {
+            background: linear-gradient(120deg, #fff5d6 0%, #f1d382 45%, #d4af37 85%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-p {
+            color: var(--text-secondary);
+            max-width: 820px;
+            font-size: 0.98rem;
+            margin-bottom: 28px;
+        }
+
+        /* Filter & Search Control Panel */
+        .filter-console {
+            background: linear-gradient(165deg, #12151d, #090a0e);
+            border: 1px solid var(--gold-border);
+            border-radius: 18px;
+            padding: 22px;
+            margin: 28px 0 34px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .filter-top-row {
+            display: grid;
+            grid-template-columns: 1.3fr 0.8fr 0.9fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .search-inp, .select-inp {
+            width: 100%;
+            background: #06070a;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: var(--font-sans);
+        }
+
+        .search-inp:focus, .select-inp:focus {
+            outline: none;
+            border-color: var(--gold-300);
+        }
+
+        .sector-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .s-chip {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--subtle-border);
+            color: var(--text-secondary);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .s-chip.active, .s-chip:hover {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: var(--gold-300);
+            color: var(--gold-100);
+        }
+
+        /* Project Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding-bottom: 80px;
+        }
+
+        .esp-card {
+            background: linear-gradient(165deg, rgba(19, 22, 30, 0.95) 0%, rgba(10, 11, 15, 0.99) 100%);
+            border: 1px solid var(--subtle-border);
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .esp-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold-300);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.75), 0 0 26px rgba(212, 175, 55, 0.1);
+        }
+
+        .card-badges {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .mcu-badge {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .mcu-esp32 {
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: var(--gold-200);
+        }
+
+        .mcu-esp8266 {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #7dd3fc;
+        }
+
+        .purpose-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .purpose-pill.fun {
+            background: rgba(192, 132, 252, 0.14);
+            color: #d8b4fe;
+            border: 1px solid rgba(192, 132, 252, 0.32);
+        }
+
+        .purpose-pill.ind {
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .esp-card h3 {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 9px;
+            line-height: 1.35;
+        }
+
+        .esp-card p {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .sensor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .s-tag {
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: rgba(212, 175, 55, 0.07);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            color: var(--gold-100);
+        }
+
+        .card-foot {
+            padding-top: 12px;
+            border-top: 1px solid var(--subtle-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--gold-200);
+        }
+
+        /* =========================================
+           LEVEL 1 BLUEPRINT MODAL (5 TABS)
+           ========================================= */
+        .bp-backdrop, .nested-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(3, 4, 6, 0.88);
+            backdrop-filter: blur(12px);
+        }
+
+        .bp-backdrop { z-index: 2000; }
+        .nested-backdrop { z-index: 2200; background: rgba(2, 2, 4, 0.94); }
+
+        .bp-backdrop.open, .nested-backdrop.open { display: flex; }
+
+        .bp-modal {
+            width: 100%;
+            max-width: 1080px;
+            max-height: 92vh;
+            background: linear-gradient(165deg, #13161f 0%, #08090d 100%);
+            border: 1.5px solid var(--gold-300);
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 36px 95px rgba(0, 0, 0, 0.95), 0 0 45px rgba(212, 175, 55, 0.16);
+        }
+
+        .bp-head {
+            padding: 20px 26px 16px;
+            background: rgba(212, 175, 55, 0.04);
+            border-bottom: 1px solid var(--subtle-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .bp-close {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--subtle-border);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 1.15rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .bp-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 10px 26px;
+            background: #0b0d12;
+            border-bottom: 1px solid var(--subtle-border);
+            overflow-x: auto;
+        }
+
+        .bp-tab {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--subtle-border);
+            color: var(--text-secondary);
+            padding: 9px 15px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s;
+        }
+
+        .bp-tab.active {
+            background: linear-gradient(135deg, var(--gold-200), var(--gold-300));
+            color: #060608;
+            border-color: #fae5a5;
+        }
+
+        .bp-content {
+            padding: 24px 26px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .bp-foot {
+            padding: 14px 26px;
+            background: #0a0c10;
+            border-top: 1px solid var(--subtle-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Blueprint Inner Components */
+        .info-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .bp-box {
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--subtle-border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .bp-box h4 {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--gold-200);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .bp-box ul {
+            padding-left: 18px;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            display: grid;
+            gap: 6px;
+        }
+
+        .schematic-stage {
+            background: #06070a;
+            border: 1px solid var(--gold-border);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .pin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        .pin-table th, .pin-table td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--subtle-border);
+        }
+
+        .pin-table th {
+            background: rgba(212, 175, 55, 0.09);
+            color: var(--gold-200);
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+        }
+
+        .code-box-wrap {
+            background: #06070a;
+            border: 1px solid var(--gold-border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .code-box-head {
+            background: #0e1016;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--subtle-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .code-pre {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.68;
+            color: #e5e7eb;
+        }
+
+        @keyframes signalPulse {
+            from { stroke-dashoffset: 28; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        .anim-wire {
+            stroke-dasharray: 8, 6;
+            animation: signalPulse 1.1s linear infinite;
+        }
+
+        /* Nested Level-2 Modal */
+        .nested-modal {
+            width: 100%;
+            max-width: 960px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(165deg, #151822, #07080b);
+            border: 2px solid var(--gold-200);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.98);
+        }
+
+        @media (max-width: 1040px) {
+            .projects-grid { grid-template-columns: repeat(2, 1fr); }
+            .filter-top-row { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+            .projects-grid, .info-grid-2 { grid-template-columns: 1fr; }
+            .bp-head, .bp-content, .bp-foot { padding-left: 16px; padding-right: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lab-header">
+        <div class="container lab-nav">
+            <a href="portfoy.html" class="brand-link">
+                <div class="crest-box">AS</div>
+                <div>
+                    <div style="font-family:var(--font-display); font-weight:700; color:#fff; font-size:0.98rem; letter-spacing:0.06em;">
+                        ARDA SANCAKLI • GÖMÜLÜ LABORATUVAR
+                    </div>
+                    <div class="mono" style="font-size:0.66rem; color:var(--gold-200);">
+                        26 ESP32 &amp; ESP8266 PROJESİ • ŞEMA + KÜTÜPHANE + KOD + SEKTÖR ANALİZİ
+                    </div>
+                </div>
+            </a>
+
+            <div class="nav-btns">
+                <a href="portfoy.html" class="btn-matte">← Ana Portfolyoya Dön</a>
+                <a href="donanim-rehberi.html" class="btn-gold">🔌 Pinout &amp; Arduino IDE Rehberi ↗</a>
+                <a href="index.html?portal=1" class="btn-matte">🏛️ Ege Portalı</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="lab-hero">
+            <div class="eyebrow">// UÇTAN UCA DONANIM, SENSÖR BAĞLANTI ŞEMASI &amp; ARDUINO IDE ANSİKLOPEDİSİ</div>
+            <h1 class="hero-h1">
+                ESP32 &amp; ESP8266 İle Geliştirilen <span class="gold-span">26 Seçkin Mühendislik ve Hobi Projesi</span>
+            </h1>
+            <p class="hero-p">
+                Her bir projeye tıklayarak; <strong>pin-to-pin bağlantı tablosunu</strong>, otomatik çizilen <strong>canlı SVG bağlantı şemasını</strong>, <strong>Arduino IDE kütüphanelerini</strong>, tek tıkla kopyalanabilir/indirilebilir <strong>tam kaynak kodunu (`.ino`)</strong>, gerekli ek araçları, <strong>artı/eksi mühendislik değerlendirmesini</strong> ve projenin <strong>eğlence mi yoksa hangi sektörde</strong> kullanılabileceğini inceleyebilirsiniz.
+            </p>
+
+            <div class="filter-console">
+                <div class="filter-top-row">
+                    <input type="search" id="searchInput" class="search-inp" placeholder="🔍 Proje adı, sensör (örn: LD2410, MAX30102, LoRa, Modbus, OLED) veya sektör ara...">
+                    <select id="mcuSelect" class="select-inp">
+                        <option value="all">Tüm Kartlar (ESP32 + ESP8266)</option>
+                        <option value="ESP32">Sadece ESP32 Projeleri</option>
+                        <option value="ESP8266">Sadece ESP8266 Projeleri</option>
+                    </select>
+                    <select id="purposeSelect" class="select-inp">
+                        <option value="all">Tüm Kullanım Amaçları</option>
+                        <option value="Endüstriyel">Endüstriyel &amp; Ticari Sektör</option>
+                        <option value="Eğlence">Eğlence, Hobi &amp; Maker</option>
+                        <option value="Hibrit">Hem Sektörel Hem Hobi / Eğitim</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div class="sector-chips" id="catChips">
+                        <button type="button" class="s-chip active" data-sec="all">Tümü (26)</button>
+                        <button type="button" class="s-chip" data-sec="Endüstriyel IoT">Endüstriyel &amp; Enerji</button>
+                        <button type="button" class="s-chip" data-sec="Sağlık & Biyometri">Sağlık &amp; Biyometri</button>
+                        <button type="button" class="s-chip" data-sec="Akıllı Bina & Güvenlik">Akıllı Bina &amp; Radar</button>
+                        <button type="button" class="s-chip" data-sec="Otomotiv & Ulaşım">Otomotiv &amp; GPS</button>
+                        <button type="button" class="s-chip" data-sec="Tarım & Çevre">Tarım &amp; Çevre</button>
+                        <button type="button" class="s-chip" data-sec="Eğlence & Sahne">Eğlence, Ses &amp; Işık</button>
+                    </div>
+                    <div class="mono" id="resultCount" style="font-size:0.78rem; color:var(--gold-200);">26 Proje Listeleniyor</div>
+                </div>
+            </div>
+
+            <div class="projects-grid" id="espGrid"></div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         LEVEL 1 MODAL: 5-TAB ENGINEERING BLUEPRINT
+         ========================================== -->
+    <div class="bp-backdrop" id="bpBackdrop" role="dialog" aria-modal="true">
+        <div class="bp-modal">
+            <div class="bp-head">
+                <div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+                        <span class="mcu-badge mcu-esp32" id="bpMcuBadge">ESP32</span>
+                        <span class="purpose-pill" id="bpPurposeBadge">Sektörel</span>
+                        <span class="mono" id="bpDiffBadge" style="font-size:0.72rem; color:var(--text-secondary);">Zorluk: Orta</span>
+                    </div>
+                    <h2 id="bpTitle" style="font-size:clamp(1.2rem,2.4vw,1.6rem); color:#fff;">Proje Başlığı</h2>
+                </div>
+                <button type="button" class="bp-close" onclick="closeBpModal()">✕</button>
+            </div>
+
+            <div class="bp-tabs" id="bpTabs">
+                <button type="button" class="bp-tab active" data-tab="overview">01. Ne Yapar &amp; Sektör Analizi</button>
+                <button type="button" class="bp-tab" data-tab="wiring">02. Bağlantı Şeması (SVG) &amp; Pinler</button>
+                <button type="button" class="bp-tab" data-tab="libs">03. Kütüphaneler &amp; Ek Araçlar</button>
+                <button type="button" class="bp-tab" data-tab="code">04. Arduino IDE Kodu (.ino)</button>
+                <button type="button" class="bp-tab" data-tab="proscons">05. Artıları (+) &amp; Eksileri (−)</button>
+            </div>
+
+            <div class="bp-content" id="bpContent"></div>
+
+            <div class="bp-foot">
+                <button type="button" class="btn-matte" onclick="stepProject(-1)">← Önceki Proje</button>
+                <span class="mono" id="bpIndexTxt" style="font-size:0.78rem; color:var(--gold-200);">1 / 26</span>
+                <button type="button" class="btn-matte" onclick="stepProject(1)">Sonraki Proje →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         LEVEL 2 NESTED MODAL ("Açılır Sayfa İçinde Açılır Sayfa")
+         ========================================== -->
+    <div class="nested-backdrop" id="nestedBackdrop" role="dialog" aria-modal="true">
+        <div class="nested-modal">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--subtle-border);">
+                <div>
+                    <span class="mcu-badge mcu-esp32" id="nestedBadge">ALT PENCERE // TAM EKRAN DEVRE &amp; PİN GÜVENLİK DENETİMİ</span>
+                    <h3 id="nestedTitle" style="font-size:1.3rem; color:var(--gold-200); margin-top:8px;">Devre Şeması</h3>
+                </div>
+                <button type="button" class="bp-close" onclick="closeNestedModal()">✕</button>
+            </div>
+
+            <div id="nestedBody"></div>
+
+            <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <a href="donanim-rehberi.html" class="btn-gold">📐 Tam Kart Pinout &amp; Boot Rehberine Git ↗</a>
+                <button type="button" class="btn-matte" onclick="closeNestedModal()">← Proje Penceresine Geri Dön</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ESP_PROJECTS = [{"id": "ESP-01", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Akıllı Bina & Güvenlik", "purposeType": "Endüstriyel", "purposeLabel": "Sektörel & Akıllı Bina", "difficulty": "Orta", "power": "5V USB / ~190mA", "title": "24GHz mmWave İnsan Varlığı, Nefes & Hareketsiz Konum Radarı", "summary": "Klasik PIR sensörlerin algılayamadığı hareketsiz oturan veya uyuyan insanları göğüs kafesi mikro-hareketinden (nefes alışverişi) tespit eden 24GHz FMCW radar sistemi.", "whatItDoes": "HLK-LD2410C 24GHz milimetrik dalga (mmWave) FMCW radarı, ortama gönderdiği yüksek frekanslı radyo dalgalarının faz kaymasını analiz ederek hem yürüyen kişileri hem de koltukta hiç kıpırdamadan nefes alan insanları santimetre hassasiyetinde algılar. ESP32 UART2 donanım seri portu üzerinden 256000 baud hızında radar telemetrisini okur, hedef mesafesini OLED ekranda gösterir ve odayı terk ettiğinizde röleyi gecikmesiz kapatır.", "sensors": ["HLK-LD2410C 24GHz Radar", "SSD1306 OLED", "5V Röle Modülü"], "sectors": ["Akıllı Otel & Ofis Aydınlatma Otomasyonu", "Yaşlı Bakım & Hastane Yatak Takibi", "HVAC İklimlendirme Enerji Tasarrufu", "Güvenlik & Mahremiyet Korumalı Oda İzleme"], "sectorNote": "Eğlence değil doğrudan ticari bina otomasyonu ve sağlık güvenliği odaklıdır; kamera kullanmadığı için banyo ve hasta odalarında %100 mahremiyet sağlar.", "wiringNote": "LD2410C modülü 5V besleme ister (70-90mA çeker), ancak UART TX/RX pinleri 3.3V lojik seviyesindedir ve ESP32 GPIO16/17 pinlerine doğrudan bağlanabilir.", "wiring": [{"mcu": "VIN (5V)", "mod": "HLK-LD2410C Radar", "pin": "VCC (5V)", "type": "5V Besleme"}, {"mcu": "GND", "mod": "HLK-LD2410C Radar", "pin": "GND", "type": "Ortak Şase"}, {"mcu": "GPIO 16 (RX2)", "mod": "HLK-LD2410C Radar", "pin": "TX", "type": "UART Veri Alım"}, {"mcu": "GPIO 17 (TX2)", "mod": "HLK-LD2410C Radar", "pin": "RX", "type": "UART Veri Gönderim"}, {"mcu": "3V3", "mod": "SSD1306 0.96 OLED", "pin": "VCC", "type": "3.3V Güç"}, {"mcu": "GND", "mod": "SSD1306 0.96 OLED", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 21 (SDA)", "mod": "SSD1306 0.96 OLED", "pin": "SDA", "type": "I2C Veri"}, {"mcu": "GPIO 22 (SCL)", "mod": "SSD1306 0.96 OLED", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "GPIO 26", "mod": "Optokuplörlü Röle", "pin": "IN", "type": "Aydınlatma Çıkışı"}], "libraries": ["ld2410 (by Ncrit / Bitmans)", "Adafruit SSD1306", "Adafruit GFX Library", "Wire (Dahili)"], "tools": ["ESP32 30-Pin DevKit V1", "HLK-LD2410C (2.54mm pin aralıklı model)", "0.96 inç I2C OLED Ekran", "1 Kanallı 5V Optokuplörlü Röle", "Kaliteli 5V 1A USB Adaptör", "Multimetre & Dişi-Dişi Jumper Kablolar"], "pros": ["PIR sensörler gibi insan sabit oturduğunda ışığı yanlışlıkla kapatmaz.", "İnce plastik, alçıpan veya ahşap kapak arkasına tamamen gizlenerek monte edilebilir.", "Hareketli ve durağan hedef mesafesini santimetre cinsinden ayrı ayrı raporlar."], "cons": ["Çalışan vantilatör veya rüzgarda sallanan kalın perdeler hassasiyet ayarı yapılmazsa sahte tetikleme üretebilir.", "PIR sensörlere kıyasla sürekli akım tüketimi yüksektir (~80mA), ince düğme pille çalışmaz."], "code": "#include <Wire.h>\n#include <ld2410.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\n#define RADAR_RX 16\n#define RADAR_TX 17\n#define RELAY_PIN 26\n\nld2410 radar;\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(RELAY_PIN, OUTPUT);\n  digitalWrite(RELAY_PIN, LOW);\n\n  Wire.begin(21, 22);\n  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  display.clearDisplay();\n  display.setTextColor(SSD1306_WHITE);\n\n  Serial2.begin(256000, SERIAL_8N1, RADAR_RX, RADAR_TX);\n  delay(500);\n  radar.begin(Serial2);\n}\n\nvoid loop() {\n  radar.read();\n  if (radar.isConnected()) {\n    bool varlik = radar.presenceDetected();\n    digitalWrite(RELAY_PIN, varlik ? HIGH : LOW);\n\n    display.clearDisplay();\n    display.setTextSize(1);\n    display.setCursor(0, 0);\n    display.println(\"24GHz mmWAVE RADAR\");\n    display.setCursor(0, 20);\n    display.print(\"Durum: \");\n    display.println(varlik ? \"INSAN ALGILANDI\" : \"ODA BOS\");\n\n    if (radar.stationaryTargetDetected()) {\n      display.setCursor(0, 38);\n      display.print(\"Sabit Mesafe: \");\n      display.print(radar.stationaryTargetDistance());\n      display.println(\" cm\");\n    }\n    display.display();\n  }\n  delay(120);\n}"}, {"id": "ESP-02", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Endüstriyel IoT", "purposeType": "Endüstriyel", "purposeLabel": "Enerji & Fabrika", "difficulty": "İleri", "power": "5V / ~95mA", "title": "Kelepçe Akım Trafolu Non-İnvaziv Akıllı Elektrik & Güç Analizörü", "summary": "Ana şebeke kablosunu kesmeden veya soymadan, yalnızca faz kablosunun etrafına klipslenen SCT-013 akım trafosu ve 16-bit ADS1115 ADC ile gerçek zamanlı Watt ve kWh ölçümü.", "whatItDoes": "220V AC faz iletkeninden geçen alternatif akım, SCT-013-030 kelepçe akım trafosunda orantılı düşük gerilim endükler. ESP8266'nın dahili 10-bit ADC'si endüstriyel hassasiyet için yetersiz kaldığından 16-bit diferansiyel ADS1115 modülü I2C üzerinden saniyede yüzlerce örnek alır, RMS akımı (Irms) hesaplar ve anlık tüketimi (Watt) yerel web arayüzünde yayınlar.", "sensors": ["SCT-013-030 (30A/1V)", "ADS1115 16-Bit ADC", "SSD1306 OLED"], "sectors": ["Fabrika Makine Bazlı Enerji İzleme", "Ev & Ofis Elektrik Fatura Takibi", "Bina Otomasyonu & Pano Yük Dengeleme"], "sectorNote": "Tamamen sektörel enerji verimliliği (ISO 50001) ve akıllı ev tasarrufu amaçlıdır.", "wiringNote": "KRİTİK: Kelepçe akım trafosu yalnızca TEK iletkene (sadece Faz kablosuna) takılmalıdır! Faz ve Nötr birlikte kelepçe içine alınırsa manyetik alanlar birbirini sıfırlar ve 0 Amper okunur.", "wiring": [{"mcu": "3V3", "mod": "ADS1115 16-Bit ADC", "pin": "VDD", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "ADS1115 16-Bit ADC", "pin": "GND", "type": "Ortak Şase"}, {"mcu": "D1 (GPIO5)", "mod": "ADS1115 16-Bit ADC", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "D2 (GPIO4)", "mod": "ADS1115 16-Bit ADC", "pin": "SDA", "type": "I2C Veri"}, {"mcu": "ADS1115 A0", "mod": "SCT-013-030 Sensör", "pin": "Sinyal Ucu (Tip)", "type": "Diferansiyel +"}, {"mcu": "ADS1115 A1", "mod": "SCT-013-030 Sensör", "pin": "Dönüş Ucu (Sleeve)", "type": "Diferansiyel -"}, {"mcu": "D1 / D2", "mod": "SSD1306 OLED", "pin": "SCL / SDA", "type": "Paralel I2C Ekran"}], "libraries": ["Adafruit ADS1X15", "ESP8266WiFi (Dahili)", "ESP8266WebServer (Dahili)", "Adafruit SSD1306"], "tools": ["ESP8266 NodeMCU", "YHDC SCT-013-030 (Dahili burden dirençli 30A/1V model)", "ADS1115 16-Bit I2C ADC", "3.5mm TRS Ses Jakı Adaptör Kartı", "Pensampermetre (Kalibrasyon doğrulaması için)"], "pros": ["Yüksek gerilim hattına fiziksel temas olmadığı için galvanik olarak tam izoledir.", "16-bit ADS1115 diferansiyel okuma sayesinde DC ofset direnç bölücüsüne gerek kalmaz."], "cons": ["Gerilim trafosu (ZMPT101B) eklenmezse şebeke 230V sabit kabul edilerek görünür güç (VA) hesaplanır; güç faktörü (cosφ) ölçülmez.", "100W altı çok küçük yüklerde sensör çekirdek doğrusallığı düşebilir."], "code": "#include <Wire.h>\n#include <Adafruit_ADS1X15.h>\n#include <ESP8266WiFi.h>\n\nAdafruit_ADS1115 ads;\nconst float FACTOR = 30.0; // SCT-013-030: 30A = 1V\nconst float MULTIPLIER = 0.0625F; // GAIN_TWO mV/bit\n\nfloat okuIrms() {\n  unsigned long baslangic = millis();\n  double kareToplam = 0;\n  int ornekSayisi = 0;\n\n  while (millis() - baslangic < 400) { // 20 periyot (50Hz)\n    int16_t ham = ads.readADC_Differential_0_1();\n    float volt = (ham * MULTIPLIER) / 1000.0;\n    float akim = volt * FACTOR;\n    kareToplam += (akim * akim);\n    ornekSayisi++;\n  }\n  return sqrt(kareToplam / ornekSayisi);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(D2, D1);\n  ads.setGain(GAIN_TWO); // +/- 2.048V aralik\n  ads.begin();\n}\n\nvoid loop() {\n  float irms = okuIrms();\n  if (irms < 0.08) irms = 0.0; // Gürültü eşiği\n  float watt = irms * 230.0;\n  Serial.printf(\"Akim: %.2f A | Guc: %.1f W\\n\", irms, watt);\n  delay(1000);\n}"}, {"id": "ESP-03", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Sağlık & Biyometri", "purposeType": "Endüstriyel", "purposeLabel": "Medikal & Sağlık IoT", "difficulty": "Orta", "power": "3.7V Li-Po / ~110mA", "title": "Klinik Nabız (BPM), Kandaki Oksijen (SpO2) & Temassız Ateş İstasyonu", "summary": "MAX30102 fotopletismografi (PPG) sensörü ve MLX90614 medikal kızılötesi termopil ile eşzamanlı kalp atım hızı, SpO2 ve vücut sıcaklığı ölçümü.", "whatItDoes": "MAX30102 üzerindeki kırmızı (660nm) ve kızılötesi (880nm) LED'ler parmak ucundaki kılcal damarlardan yansıyan ışık soğurulmasını okuyarak hem kalp atım hızını (BPM) hem de oksijen satürasyonunu hesaplar. Aynı I2C hattındaki MLX90614 ise alından temassız vücut sıcaklığını 0.2°C doğrulukla okur ve verileri kablosuz hasta ekranına aktarır.", "sensors": ["MAX30102 PPG Sensör", "MLX90614 Kızılötesi Ateş", "SSD1306 OLED"], "sectors": ["Evde Hasta & Yaşlı Uzaktan Takip (Tele-Tıp)", "Sporcu Performans Analizi", "İş Sağlığı ve Güvenliği Giriş Kontrolü"], "sectorNote": "Sağlık teknolojileri ve biyomedikal eğitim alanında en çok aranan gerçek zamanlı sinyal işleme projesidir.", "wiringNote": "Bazı eski MAX30100 kartlarında 1.8V pull-up hatası bulunur; bu yüzden her zaman güncel **MAX30102** (siyah PCB) modülü tercih edilmeli ve parmak sensöre çok sert bastırılmamalıdır (kan akışı kesilirse sinyal düzleşir).", "wiring": [{"mcu": "3V3", "mod": "MAX30102 Nabız/SpO2", "pin": "VIN", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "MAX30102 Nabız/SpO2", "pin": "GND", "type": "Ortak Şase"}, {"mcu": "GPIO 21 (SDA)", "mod": "MAX30102 Nabız/SpO2", "pin": "SDA", "type": "I2C Veri (0x57)"}, {"mcu": "GPIO 22 (SCL)", "mod": "MAX30102 Nabız/SpO2", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "3V3", "mod": "MLX90614 IR Sıcaklık", "pin": "VIN", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "MLX90614 IR Sıcaklık", "pin": "GND", "type": "Ortak Şase"}, {"mcu": "GPIO 21 / 22", "mod": "MLX90614 IR Sıcaklık", "pin": "SDA / SCL", "type": "I2C Veri Yolu (0x5A)"}], "libraries": ["SparkFun MAX3010x Pulse and Proximity Sensor Library", "Adafruit MLX90614 Library", "Wire (Dahili)"], "tools": ["ESP32 DevKit V1", "MAX30102 Optik Biyometri Modülü", "GY-906 (MLX90614) Temassız Sıcaklık Modülü", "4.7kΩ Pull-up Dirençleri (Gerekirse)", "Parmak sabitleyici silikon kılıf (Dış ışık sızıntısını önlemek için)"], "pros": ["Üç farklı medikal parametreyi (Nabız, SpO2, Vücut Isısı) yalnızca 2 adet I2C pini üzerinden okur.", "Temassız ateş ölçümü sayesinde hijyeniktir ve çapraz bulaş riskini önler."], "cons": ["Parmak hareket ettirildiğinde (Motion Artifact) optik PPG sinyali bozulur; yazılımsal ortalama filtresi şarttır.", "Tıbbi tanı cihazı sertifikasyonu olmadan yalnızca ön izleme/takip amaçlı kullanılmalıdır."], "code": "#include <Wire.h>\n#include \"MAX30105.h\"\n#include \"heartRate.h\"\n#include <Adafruit_MLX90614.h>\n\nMAX30105 ppgSensor;\nAdafruit_MLX90614 mlx = Adafruit_MLX90614();\n\nlong sonAtis = 0;\nfloat bpm = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n\n  if (ppgSensor.begin(Wire, I2C_SPEED_FAST)) {\n    ppgSensor.setup();\n    ppgSensor.setPulseAmplitudeRed(0x0A);\n  }\n  mlx.begin();\n}\n\nvoid loop() {\n  long irDeger = ppgSensor.getIR();\n  if (irDeger > 50000) {\n    if (checkForBeat(irDeger)) {\n      long delta = millis() - sonAtis;\n      sonAtis = millis();\n      float anlikBpm = 60.0 / (delta / 1000.0);\n      if (anlikBpm > 40 && anlikBpm < 195) bpm = (bpm * 0.7) + (anlikBpm * 0.3);\n    }\n    double ates = mlx.readObjectTempC();\n    Serial.printf(\"Nabiz: %.0f BPM | Vucut Isisi: %.1f C\\n\", bpm, ates);\n  } else {\n    Serial.println(\"Parmak algilanmadi...\");\n    delay(300);\n  }\n}"}, {"id": "ESP-04", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Hibrit", "purposeLabel": "Saha Haberleşme & Hobi", "difficulty": "Orta", "power": "3.3V / ~140mA", "title": "ESP-NOW Modemsiz 250m Kriptolu Saha Telemetri & Telsiz Mesh Ağı", "summary": "Hiçbir Wi-Fi modem veya internet hattı olmadan, iki veya daha fazla ESP32 arasında MAC katmanında 1 milisaniye gecikmeyle çift yönlü şifreli sensör ve mesaj aktarımı.", "whatItDoes": "Espressif'in özel ESP-NOW protokolü, klasik Wi-Fi el sıkışma (handshake) süresini tamamen atlayarak doğrudan 2.4GHz eylem çerçeveleri (Vendor Action Frames) gönderir. Uzaktaki sera veya makine düğümü BME280 sıcaklık/nem/basınç verisini okuyup merkezdeki ekranlı ESP32'ye milisaniyeler içinde iletir ve karşıdan röle/komut onayı alır.", "sensors": ["BME280 Hava Sensörü", "SSD1306 OLED", "Dokunsal Buton"], "sectors": ["İnternetsiz Tarla & Sera İzleme", "Etkinlik & Sahne Kablosuz Tetikleme", "Depo & Kampüs İçi Acil Çağrı Butonları"], "sectorNote": "Hem endüstriyel saha otomasyonunda hem de uzaktan kumandalı RC araç/robotik hobilerinde olağanüstü düşük gecikmesiyle rakipsizdir.", "wiringNote": "Uzun menzil (>400m açık alan) gerekiyorsa dahili PCB antenli ESP32 yerine harici SMA anten konnektörlü **ESP32-WROOM-32U** modeli kullanılmalıdır.", "wiring": [{"mcu": "3V3", "mod": "BME280 Sensör", "pin": "VCC", "type": "3.3V Güç"}, {"mcu": "GND", "mod": "BME280 Sensör", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 21 (SDA)", "mod": "BME280 Sensör", "pin": "SDA", "type": "I2C Veri (0x76)"}, {"mcu": "GPIO 22 (SCL)", "mod": "BME280 Sensör", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "GPIO 21 / 22", "mod": "SSD1306 OLED", "pin": "SDA / SCL", "type": "I2C Ekran (0x3C)"}, {"mcu": "GPIO 4", "mod": "Komut Butonu", "pin": "Pin 1 (Diğer uç GND)", "type": "INPUT_PULLUP"}], "libraries": ["esp_now.h (ESP32 Dahili)", "WiFi.h (ESP32 Dahili)", "Adafruit BME280 Library", "Adafruit SSD1306"], "tools": ["En az 2 adet ESP32 Kartı", "BME280 Sıcaklık/Nem/Basınç Modülü", "SSD1306 OLED Ekran", "Taşınabilir Powerbank (Menzil testi için)"], "pros": ["Modem bağlantısı beklemediği için uyku modundan uyanıp veri göndermesi 15ms sürer; pille aylar boyunca çalışır.", "CCMP-128 donanımsal paket şifrelemesini destekler."], "cons": ["Tek pakette en fazla 250 byte veri gönderilebilir (kamera görüntüsü için uygun değildir).", "Hem alıcı hem verici aynı Wi-Fi kanalında çalışmak zorundadır."], "code": "#include <esp_now.h>\n#include <WiFi.h>\n#include <Wire.h>\n#include <Adafruit_BME280.h>\n\nuint8_t aliciMac[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; // Hedef MAC veya Broadcast\nAdafruit_BME280 bme;\n\ntypedef struct struct_paket {\n  float sicaklik;\n  float nem;\n  uint32_t sayac;\n} struct_paket;\n\nstruct_paket gidenVeri;\nesp_now_peer_info_t peerInfo;\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.mode(WIFI_STA);\n  Wire.begin(21, 22);\n  bme.begin(0x76);\n\n  esp_now_init();\n  memcpy(peerInfo.peer_addr, aliciMac, 6);\n  peerInfo.channel = 0;\n  peerInfo.encrypt = false;\n  esp_now_add_peer(&peerInfo);\n}\n\nvoid loop() {\n  gidenVeri.sicaklik = bme.readTemperature();\n  gidenVeri.nem = bme.readHumidity();\n  gidenVeri.sayac++;\n\n  esp_now_send(aliciMac, (uint8_t *) &gidenVeri, sizeof(gidenVeri));\n  Serial.printf(\"Gonderildi #%u -> %.1f C\\n\", gidenVeri.sayac, gidenVeri.sicaklik);\n  delay(2000);\n}"}, {"id": "ESP-05", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Tarım & Çevre", "purposeType": "Hibrit", "purposeLabel": "Ofis Sağlığı & Akıllı Ev", "difficulty": "Başlangıç", "power": "5V USB / ~160mA", "title": "İç Mekan Hava Kalitesi (eCO2 / TVOC) & Akıllı RGB Uyarı Halkası", "summary": "SGP30 gaz sensörü ile odadaki karbondioksit ve uçucu organik bileşik yoğunluğunu ölçüp WS2812B NeoPixel halkasını yeşilden kırmızıya döndüren masaüstü asistanı.", "whatItDoes": "Kapalı çalışma odaları ve sınıflarda yükselen CO2 seviyesi baş ağrısı ve odak kaybına yol açar. SGP30 metal-oksit gaz sensörü eCO2 (ppm) ve TVOC (ppb) değerlerini I2C hattından ESP8266'ya bildirir; hava temizken zümrüt yeşili yanan NeoPixel halka, 1000 ppm üstünde kehribar sarısına, 1600 ppm üstünde ise nefes alan kırmızı uyarıya geçer.", "sensors": ["SGP30 eCO2/TVOC", "DHT22 Sıcaklık/Nem", "WS2812B 12'li RGB Halka"], "sectors": ["Okul Sınıfları & Amfiler", "Yazılım Ofisleri & Toplantı Odaları", "Bebek Odası Hava Takibi"], "sectorNote": "Hem dekoratif masaüstü hobi objesi hem de iş yeri ergonomi ve sağlık ekipmanı olarak kullanılır.", "wiringNote": "WS2812B adreslenebilir RGB LED halkası 5V (VU/VIN pini) ile beslenmeli ve veri hattına (D4) 330Ω seri koruma direnci eklenmelidir.", "wiring": [{"mcu": "3V3", "mod": "SGP30 Hava Kalitesi", "pin": "VIN", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "SGP30 Hava Kalitesi", "pin": "GND", "type": "Ortak Şase"}, {"mcu": "D1 (GPIO5)", "mod": "SGP30 Hava Kalitesi", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "D2 (GPIO4)", "mod": "SGP30 Hava Kalitesi", "pin": "SDA", "type": "I2C Veri"}, {"mcu": "VU / VIN (5V)", "mod": "WS2812B RGB Halka", "pin": "5V", "type": "5V LED Gücü"}, {"mcu": "GND", "mod": "WS2812B RGB Halka", "pin": "GND", "type": "Şase"}, {"mcu": "D5 (GPIO14)", "mod": "WS2812B RGB Halka", "pin": "DIN (330Ω ile)", "type": "Adreslenebilir Veri"}], "libraries": ["Adafruit SGP30 Sensor", "Adafruit NeoPixel", "Wire (Dahili)"], "tools": ["ESP8266 NodeMCU", "Sensirion SGP30 Modülü", "12 LED'li WS2812B Halka", "330Ω Direnç & 470µF Kondansatör", "Buzlu pleksi veya 3D baskı difüzör kutu"], "pros": ["Ekrana bakmaya gerek kalmadan odanın havalandırma ihtiyacını renk diliyle anında anlatır.", "SGP30 dahili kalibrasyon algoritmasına sahiptir."], "cons": ["Gerçek NDIR (MH-Z19B) sensör yerine eşdeğer CO2 (eCO2) hesapladığı için kolonya/alkol kokusuna da ani tepki verir.", "İlk açılışta sensör ısıtıcısının dengelenmesi 15 saniye sürer."], "code": "#include <Wire.h>\n#include \"Adafruit_SGP30.h\"\n#include <Adafruit_NeoPixel.h>\n\n#define LED_PIN D5\n#define LED_COUNT 12\n\nAdafruit_SGP30 sgp;\nAdafruit_NeoPixel ring(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);\n\nvoid halkaRenk(uint8_t r, uint8_t g, uint8_t b) {\n  for (int i = 0; i < LED_COUNT; i++) ring.setPixelColor(i, ring.Color(r, g, b));\n  ring.show();\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(D2, D1);\n  sgp.begin();\n  ring.begin();\n  ring.setBrightness(60);\n}\n\nvoid loop() {\n  if (sgp.IAQmeasure()) {\n    uint16_t co2 = sgp.eCO2;\n    Serial.printf(\"eCO2: %u ppm | TVOC: %u ppb\\n\", co2, sgp.TVOC);\n    if (co2 < 850) halkaRenk(16, 185, 129);       // Temiz: Zümrüt Yeşili\n    else if (co2 < 1400) halkaRenk(245, 158, 11); // Orta: Altın Sarısı\n    else halkaRenk(239, 68, 68);                  // Havalandır: Kırmızı\n  }\n  delay(1000);\n}"}, {"id": "ESP-06", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Eğlence & Sahne", "purposeType": "Eğlence", "purposeLabel": "Eğlence, Müzik & Görsel Şov", "difficulty": "İleri", "power": "5V 3A Harici Adaptör", "title": "I2S Dijital Mikrofonlu Gerçek Zamanlı FFT Ses Spektrum Matrisi", "summary": "INMP441 dijital MEMS mikrofon ve Hızlı Fourier Dönüşümü (FFT) algoritmasıyla ortamdaki müziği 16 ayrı frekans bandına ayırıp 16x16 RGB LED matriste 60 FPS görselleştiren sistem.", "whatItDoes": "Klasik analog mikrofonların gürültü sorununu tamamen aşmak için INMP441 doğrudan ESP32'nin donanımsal I2S DMA birimine 24-bit dijital ses akışı verir. ESP32'nin 240MHz FPU çekirdeği her 16 milisaniyede 512 noktalı FFT hesaplayarak bas, mid ve tiz frekans sütunlarını zirve tutma (peak-hold) animasyonuyla 256 LED'li matrise çizer.", "sensors": ["INMP441 I2S Mikrofon", "WS2812B 16x16 Esnek Matris"], "sectors": ["Oyun Odası (Gaming Setup) & Yayıncı Dekoru", "Kafe, Sahne & DJ Kabini Görsel Efekt", "Akustik Frekans Eğitim Gösterimi"], "sectorNote": "Doğrudan eğlence, müzik görselleştirme ve sahne estetiği için en etkileyici ESP32 projelerinden biridir.", "wiringNote": "256 adet WS2812B LED tam beyazda 10 Amperden fazla çekebilir! Matris kesinlikle ESP32'nin USB portundan değil, harici 5V 3A+ adaptörle beslenmeli ve yazılımda parlaklık sınırlandırılmalıdır.", "wiring": [{"mcu": "3V3", "mod": "INMP441 I2S Mikrofon", "pin": "VDD", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "INMP441 I2S Mikrofon", "pin": "GND & L/R", "type": "Şase + Sol Kanal Seçimi"}, {"mcu": "GPIO 14", "mod": "INMP441 I2S Mikrofon", "pin": "SCK (BCLK)", "type": "I2S Bit Saati"}, {"mcu": "GPIO 15", "mod": "INMP441 I2S Mikrofon", "pin": "WS (LRCLK)", "type": "I2S Kelime Seçimi"}, {"mcu": "GPIO 32", "mod": "INMP441 I2S Mikrofon", "pin": "SD (DOUT)", "type": "I2S Dijital Ses Verisi"}, {"mcu": "GPIO 13", "mod": "WS2812B 16x16 Matris", "pin": "DIN (330Ω ile)", "type": "RGB Piksel Verisi"}, {"mcu": "GND", "mod": "Harici 5V 3A Güç & Matris", "pin": "GND", "type": "Ortak Şase Zorunlu"}], "libraries": ["arduinoFFT", "FastLED", "driver/i2s.h (ESP32 Dahili)"], "tools": ["ESP32 DevKit V1", "INMP441 MEMS I2S Mikrofon", "16x16 WS2812B Esnek LED Panel", "5V 4A Anahtarlamalı Adaptör", "1000µF 16V Elektrolitik Kondansatör (Matris girişine)"], "pros": ["Ses kablosu bağlamaya gerek kalmadan ortamdaki her müziğe milisaniyelik tepki verir.", "Dijital I2S mikrofon sayesinde dip gürültüsü analog MAX9814/KY-038 modüllerden çok daha düşüktür."], "cons": ["Yüksek LED sayısı nedeniyle güçlü harici 5V adaptör ve iyi soğutma gerektirir.", "INMP441 L/R pini boşta bırakılırsa mikrofon veri göndermez; mutlaka GND'ye bağlanmalıdır."], "code": "#include <driver/i2s.h>\n#include <arduinoFFT.h>\n#include <FastLED.h>\n\n#define SAMPLES 512\n#define SAMPLE_RATE 40000\n#define LED_PIN 13\n#define NUM_LEDS 256\n\nCRGB leds[NUM_LEDS];\ndouble vReal[SAMPLES], vImag[SAMPLES];\nArduinoFFT<double> FFT = ArduinoFFT<double>(vReal, vImag, SAMPLES, SAMPLE_RATE);\n\nvoid setup() {\n  FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);\n  FastLED.setBrightness(40);\n\n  const i2s_config_t cfg = {\n    .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),\n    .sample_rate = SAMPLE_RATE,\n    .bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT,\n    .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,\n    .communication_format = I2S_COMM_FORMAT_STAND_I2S,\n    .intr_alloc_flags = ESP_INTR_FLAG_LEVEL1,\n    .dma_buf_count = 4,\n    .dma_buf_len = 256\n  };\n  const i2s_pin_config_t pins = { .bck_io_num = 14, .ws_io_num = 15, .data_out_num = -1, .data_in_num = 32 };\n  i2s_driver_install(I2S_NUM_0, &cfg, 0, NULL);\n  i2s_set_pin(I2S_NUM_0, &pins);\n}\n\nvoid loop() {\n  int32_t raw[SAMPLES];\n  size_t okunan = 0;\n  i2s_read(I2S_NUM_0, &raw, sizeof(raw), &okunan, portMAX_DELAY);\n\n  for (int i = 0; i < SAMPLES; i++) {\n    vReal[i] = (double)(raw[i] >> 14);\n    vImag[i] = 0.0;\n  }\n  FFT.windowing(FFTWindow::Hamming, FFTDirection::Forward);\n  FFT.compute(FFTDirection::Forward);\n  FFT.complexToMagnitude();\n\n  FastLED.clear();\n  for (int col = 0; col < 16; col++) {\n    int yukseklik = constrain((int)(vReal[2 + col * 8] / 1800.0), 0, 16);\n    for (int y = 0; y < yukseklik; y++) {\n      leds[col * 16 + y] = CHSV(col * 14, 240, 255);\n    }\n  }\n  FastLED.show();\n}"}, {"id": "ESP-07", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Endüstriyel", "purposeLabel": "Fabrika & PLC Otomasyon", "difficulty": "İleri", "power": "24V Pano -> 5V Buck", "title": "Endüstriyel RS485 Modbus RTU — MQTT / SQL Bulut Ağ Geçidi (Gateway)", "summary": "Fabrika panolarındaki PLC, inverter ve enerji analizörlerinden RS485 hattıyla Holding Register okuyan ve MQTT üzerinden merkezi veritabanına aktaran endüstriyel IIoT köprüsü.", "whatItDoes": "Endüstriyel makinelerde en yaygın kullanılan RS485 Modbus RTU protokolünü MAX485 diferansiyel dönüştürücü ile ESP32 UART2 hattına bağlar. Belirlenen Slave adresindeki register bloklarını CRC16 doğrulamasıyla periyodik okur, JSON formatına çevirerek fabrikanın Wi-Fi ağı üzerinden MQTT Broker'a ve SQL raporlama sunucusuna iletir.", "sensors": ["MAX485 RS485 Transceiver", "LM2596 24V-5V Regülatör"], "sectors": ["Üretim Hatları & Makine Otomasyonu", "Tekstil, Yıkama & Paketleme Makineleri", "Güneş Santrali (GES) İnverter İzleme"], "sectorNote": "Ticari değeri çok yüksek olan saf endüstriyel IoT (Endüstri 4.0) projesidir; pahalı ithal ağ geçitlerine yerli alternatif oluşturur.", "wiringNote": "Uzun fabrika hatlarında MAX485 A ve B uçları arasına 120Ω sonlandırma direnci takılmalı ve pano 24V DC hattından beslenirken izoleli DC-DC dönüştürücü kullanılmalıdır.", "wiring": [{"mcu": "GPIO 16 (RX2)", "mod": "MAX485 Modülü", "pin": "RO (Receiver Out)", "type": "UART Veri Alım"}, {"mcu": "GPIO 17 (TX2)", "mod": "MAX485 Modülü", "pin": "DI (Driver In)", "type": "UART Veri Gönderim"}, {"mcu": "GPIO 4", "mod": "MAX485 Modülü", "pin": "DE & RE (Birleşik)", "type": "Gönder/Al Yön Kontrolü"}, {"mcu": "VIN (5V)", "mod": "MAX485 Modülü", "pin": "VCC", "type": "5V Besleme"}, {"mcu": "GND", "mod": "MAX485 Modülü", "pin": "GND", "type": "Şase"}, {"mcu": "MAX485 A / B", "mod": "PLC / Enerji Analizörü", "pin": "RS485 A(+) / B(-)", "type": "Diferansiyel Saha Hattı"}], "libraries": ["ModbusMaster (by DocWalker)", "PubSubClient (by Nick O'Leary)", "WiFi.h (Dahili)"], "tools": ["ESP32 DevKit V1", "MAX485 TTL-RS485 Dönüştürücü (veya otomatik yönlü XY-017)", "DIN Ray Kutu & LM2596 24V->5V Regülatör", "USB-RS485 Dongle (PC üzerinden Modbus Poll ile test için)"], "pros": ["Mevcut eski PLC ve makineleri donanımını değiştirmeden buluta ve mobil ekrana taşır.", "1200 metreye kadar burgu kablo ile yüksek parazit altında bile kararlı çalışır."], "cons": ["Standart ucuz MAX485 kartlarında optik izolasyon ve TVS yıldırım koruması yoktur; ağır sanayide ISO3082 tercih edilmelidir.", "DE/RE yön değiştirme zamanlaması yanlış yapılırsa gelen yanıtın ilk baytı kaçırılabilir."], "code": "#include <ModbusMaster.h>\n#include <WiFi.h>\n#include <PubSubClient.h>\n\n#define MAX485_DE_RE 4\nModbusMaster node;\nWiFiClient espClient;\nPubSubClient mqtt(espClient);\n\nvoid preTransmission()  { digitalWrite(MAX485_DE_RE, HIGH); }\nvoid postTransmission() { Serial2.flush(); digitalWrite(MAX485_DE_RE, LOW); }\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(MAX485_DE_RE, OUTPUT);\n  digitalWrite(MAX485_DE_RE, LOW);\n\n  Serial2.begin(9600, SERIAL_8N1, 16, 17);\n  node.begin(1, Serial2); // Slave ID = 1\n  node.preTransmission(preTransmission);\n  node.postTransmission(postTransmission);\n}\n\nvoid loop() {\n  uint8_t result = node.readHoldingRegisters(0x0000, 2);\n  if (result == node.ku8MBSuccess) {\n    float sicaklik = node.getResponseBuffer(0) / 10.0;\n    uint16_t devir = node.getResponseBuffer(1);\n    Serial.printf(\"PLC Okuma OK -> Sicaklik: %.1f C | Devir: %u RPM\\n\", sicaklik, devir);\n  } else {\n    Serial.printf(\"Modbus Hata Kodu: 0x%02X\\n\", result);\n  }\n  delay(1500);\n}"}, {"id": "ESP-08", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Akıllı Bina & Güvenlik", "purposeType": "Endüstriyel", "purposeLabel": "Kurumsal Güvenlik & PDKS", "difficulty": "Başlangıç", "power": "12V Kilit + 5V MCU", "title": "RFID Kriptolu Personel Geçiş Kontrol (PDKS) & Web Log Kapı Sistemi", "summary": "13.56MHz MFRC522 RFID okuyucu ile kart/anahtarlık doğrulaması yapan, kapı kilidini tetikleyen ve giriş saatlerini Wi-Fi üzerinden kaydeden geçiş terminali.", "whatItDoes": "Kart okuyucuya yaklaştırılan MIFARE kartın benzersiz kimliğini (UID) SPI veri yolu üzerinden okur. Yetkili listede yer alıyorsa yeşil uyarı sesi vererek elektrikli kapı karşılığını 3 saniye boyunca açar ve geçiş zaman damgasını web sunucusuna gönderir; yetkisiz kartlarda ise alarm kaydı üretir.", "sensors": ["MFRC522 13.56MHz RFID", "5V Röle Modülü", "Aktif Buzzer"], "sectors": ["Ofis & Laboratuvar Kapı Güvenliği", "Okul & Yurt Öğrenci Yoklama Sistemi", "Spor Salonu Turnike Geçişi"], "sectorNote": "Hem küçük işletmelerde doğrudan kullanılabilen ticari bir ürün hem de SPI protokolünü öğrenmek için klasik bir eğitim projesidir.", "wiringNote": "MFRC522 modülü KESİNLİKLE **3.3V** ile beslenmelidir! 5V verilirse RFID entegresi anında yanar. Kapı kilidi bobinine ters EMK için 1N4007 diyot bağlanmalıdır.", "wiring": [{"mcu": "3V3", "mod": "MFRC522 RFID", "pin": "3.3V", "type": "3.3V Besleme (5V VERMEYİN)"}, {"mcu": "GND", "mod": "MFRC522 RFID", "pin": "GND", "type": "Şase"}, {"mcu": "D8 (GPIO15)", "mod": "MFRC522 RFID", "pin": "SDA (SS)", "type": "SPI Chip Select"}, {"mcu": "D5 (GPIO14)", "mod": "MFRC522 RFID", "pin": "SCK", "type": "SPI Saat"}, {"mcu": "D7 (GPIO13)", "mod": "MFRC522 RFID", "pin": "MOSI", "type": "SPI Master Out"}, {"mcu": "D6 (GPIO12)", "mod": "MFRC522 RFID", "pin": "MISO", "type": "SPI Master In"}, {"mcu": "D3 (GPIO0)", "mod": "MFRC522 RFID", "pin": "RST", "type": "Reset Pini"}, {"mcu": "D1 (GPIO5)", "mod": "Kilit Rölesi", "pin": "IN", "type": "Kapı Açma Tetiklemesi"}, {"mcu": "D2 (GPIO4)", "mod": "Aktif Buzzer", "pin": "VCC (+)", "type": "Sesli Onay / Uyarı"}], "libraries": ["MFRC522 (by GithubCommunity)", "SPI (Dahili)", "ESP8266WiFi (Dahili)"], "tools": ["ESP8266 NodeMCU", "RC522 RFID Modülü + Mifare Kart & Anahtarlık", "5V Tek Kanallı Röle Modülü", "12V Elektrikli Kapı Karşılığı + 1N4007 Diyot", "5V Aktif Buzzer"], "pros": ["Maliyeti çok düşüktür ve yüzlerce personel kartını dahili Flash bellekte (LittleFS) tutabilir.", "İnternet kopsa bile yerel hafızadan kapıyı açmaya devam eder."], "cons": ["Sadece açık UID okunursa kopyalanabilir kartlara karşı zayıf kalır; yüksek güvenlikte MIFARE sektör şifrelemesi kullanılmalıdır.", "Metal kapı yüzeyine doğrudan yapıştırılırsa 13.56MHz anten menzili düşer; araya plastik yükseltici konmalıdır."], "code": "#include <SPI.h>\n#include <MFRC522.h>\n\n#define SS_PIN  D8\n#define RST_PIN D3\n#define RELAY   D1\n#define BUZZER  D2\n\nMFRC522 rfid(SS_PIN, RST_PIN);\nString yetkiliUID = \"A3 B7 12 4F\";\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(RELAY, OUTPUT);\n  pinMode(BUZZER, OUTPUT);\n  digitalWrite(RELAY, LOW);\n\n  SPI.begin();\n  rfid.PCD_Init();\n  Serial.println(\"RFID Gecis Sistemi Hazir...\");\n}\n\nvoid loop() {\n  if (!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) return;\n\n  String okunan = \"\";\n  for (byte i = 0; i < rfid.uid.size; i++) {\n    if (rfid.uid.uidByte[i] < 0x10) okunan += \"0\";\n    okunan += String(rfid.uid.uidByte[i], HEX);\n    if (i < rfid.uid.size - 1) okunan += \" \";\n  }\n  okunan.toUpperCase();\n  Serial.println(\"Kart UID: \" + okunan);\n\n  if (okunan == yetkiliUID) {\n    digitalWrite(BUZZER, HIGH); delay(120); digitalWrite(BUZZER, LOW);\n    digitalWrite(RELAY, HIGH);\n    delay(3000);\n    digitalWrite(RELAY, LOW);\n  } else {\n    for (int k = 0; k < 3; k++) { digitalWrite(BUZZER, HIGH); delay(90); digitalWrite(BUZZER, LOW); delay(90); }\n  }\n  rfid.PICC_HaltA();\n}"}, {"id": "ESP-09", "mcu": "ESP32", "boardModel": "ESP32-CAM AI-Thinker", "category": "Akıllı Bina & Güvenlik", "purposeType": "Hibrit", "purposeLabel": "Ev Güvenliği & IoT Kamera", "difficulty": "Orta", "power": "5V 2A Kararlı Besleme", "title": "ESP32-CAM Hareket Tetiklemeli Fotoğraf Yakalama & Anlık Bildirim Kamerası", "summary": "AS312 PIR hareket sensörü tetiklendiğinde uykudan uyanıp OV2640 kamerayla flaşlı fotoğraf çeken ve şifreli HTTPS üzerinden cep telefonuna gönderen akıllı güvenlik gözü.", "whatItDoes": "4MB PSRAM barındıran ESP32-CAM modülü normalde düşük güçte bekler; kapı önünde veya depoda AS312 PIR sensörü hareket algıladığında (RTC GPIO13 kesmesi) uyanır, JPEG kareyi PSRAM tamponuna çeker ve Wi-Fi üzerinden Telegram Bot API veya özel sunucuya saniyeler içinde iletir.", "sensors": ["OV2640 2MP Kamera", "AS312 Mini PIR", "FTDI USB-TTL Programlayıcı"], "sectors": ["Apartman Kapı & Posta Kutusu Güvenliği", "Arıcılık Kovan & Yaban Hayatı Fotokapanı", "3B Yazıcı Uzaktan Baskı İzleme"], "sectorNote": "Hem ev/hobi güvenliğinde hem de uzak saha görsel doğrulama sistemlerinde çok düşük maliyetiyle öne çıkar.", "wiringNote": "ESP32-CAM üzerinde USB portu yoktur; kod atarken **FTDI adaptörü** (veya ESP32-CAM-MB alt kartı) kullanılır ve yükleme esnasında **IO0 ile GND** birleştirilir, yükleme bitince ayrılır.", "wiring": [{"mcu": "5V", "mod": "Harici 5V Regülatör", "pin": "+5V Çıkışı", "type": "Kararlı Kamera Gücü (Min 1A)"}, {"mcu": "GND", "mod": "Harici Güç & AS312 PIR", "pin": "GND", "type": "Ortak Şase"}, {"mcu": "3V3 Çıkışı", "mod": "AS312 Mini PIR", "pin": "VIN", "type": "3.3V Sensör Gücü"}, {"mcu": "GPIO 13", "mod": "AS312 Mini PIR", "pin": "OUT", "type": "Hareket Uyanma Sinyali"}, {"mcu": "U0R / U0T", "mod": "FTDI Programlayıcı", "pin": "TX / RX", "type": "Yalnızca Kod Yüklerken"}], "libraries": ["esp_camera.h (ESP32 Dahili)", "UniversalTelegramBot (by Brian Lough)", "WiFiClientSecure.h (Dahili)"], "tools": ["ESP32-CAM (OV2640 + 4MB PSRAM)", "ESP32-CAM-MB USB Alt Kartı veya FT232RL USB-TTL", "AS312 Parazite Dayanıklı Mini PIR Sensör", "Harici 2.4GHz IPEX Anten (Kapalı kutu dışına taşımak için)"], "pros": ["Kamerası ve PSRAM belleği dahil tek bir sensör fiyatına tam kapsamlı IP kamera yeteneği sunar.", "MicroSD kart yuvası dahili olduğu için internet kesilse bile fotoğrafları karta yedekleyebilir."], "cons": ["Zayıf USB kabloyla beslenirse Wi-Fi yayını sırasında 'Brownout detector was triggered' hatasıyla reset atar.", "Gece görüşü için 850nm IR LED takılırsa kamera lensinin üzerindeki küçük IR filtresi çıkarılmalıdır."], "code": "#include \"esp_camera.h\"\n#include <WiFi.h>\n\n#define PIR_PIN 13\n#define FLASH_LED 4\n\n// AI-Thinker ESP32-CAM Pin Haritası\n#define PWDN_GPIO_NUM  32\n#define XCLK_GPIO_NUM   0\n#define SIOD_GPIO_NUM  26\n#define SIOC_GPIO_NUM  27\n#define Y9_GPIO_NUM    35\n#define Y8_GPIO_NUM    34\n#define Y7_GPIO_NUM    39\n#define Y6_GPIO_NUM    36\n#define Y5_GPIO_NUM    21\n#define Y4_GPIO_NUM    19\n#define Y3_GPIO_NUM    18\n#define Y2_GPIO_NUM     5\n#define VSYNC_GPIO_NUM 25\n#define HREF_GPIO_NUM  23\n#define PCLK_GPIO_NUM  22\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR_PIN, INPUT);\n  pinMode(FLASH_LED, OUTPUT);\n\n  camera_config_t config;\n  config.ledc_channel = LEDC_CHANNEL_0;\n  config.ledc_timer = LEDC_TIMER_0;\n  config.pin_d0 = Y2_GPIO_NUM; config.pin_d1 = Y3_GPIO_NUM;\n  config.pin_d2 = Y4_GPIO_NUM; config.pin_d3 = Y5_GPIO_NUM;\n  config.pin_d4 = Y6_GPIO_NUM; config.pin_d5 = Y7_GPIO_NUM;\n  config.pin_d6 = Y8_GPIO_NUM; config.pin_d7 = Y9_GPIO_NUM;\n  config.pin_xclk = XCLK_GPIO_NUM; config.pin_pclk = PCLK_GPIO_NUM;\n  config.pin_vsync = VSYNC_GPIO_NUM; config.pin_href = HREF_GPIO_NUM;\n  config.pin_sscb_sda = SIOD_GPIO_NUM; config.pin_sscb_scl = SIOC_GPIO_NUM;\n  config.pin_pwdn = PWDN_GPIO_NUM; config.pin_reset = -1;\n  config.xclk_freq_hz = 20000000;\n  config.pixel_format = PIXFORMAT_JPEG;\n  config.frame_size = FRAMESIZE_VGA;\n  config.jpeg_quality = 12;\n  config.fb_count = 1;\n\n  esp_camera_init(&config);\n}\n\nvoid loop() {\n  if (digitalRead(PIR_PIN) == HIGH) {\n    digitalWrite(FLASH_LED, HIGH);\n    delay(80);\n    camera_fb_t *fb = esp_camera_fb_get();\n    digitalWrite(FLASH_LED, LOW);\n    if (fb) {\n      Serial.printf(\"Kare yakalandi! Boyut: %u byte\\n\", fb->len);\n      esp_camera_fb_return(fb);\n    }\n    delay(5000);\n  }\n}"}, {"id": "ESP-10", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Otomotiv & Ulaşım", "purposeType": "Endüstriyel", "purposeLabel": "Otomotiv & Filo Telemetri", "difficulty": "İleri", "power": "12V OBD-II -> 5V Buck", "title": "Otomotiv OBD-II CAN-Bus Canlı Motor Devir (RPM), Hız & Hararet Ekranı", "summary": "ESP32'nin dahili TWAI (CAN 2.0B) donanımı ve SN65HVD230 alıcı-vericisi ile aracın OBD-II portundan 500 kbps hızda motor ECU verilerini okuyan dijital kokpit göstergesi.", "whatItDoes": "Modern otomobillerin OBD-II soketindeki 6 (CAN-H) ve 14 (CAN-L) numaralı pinlere bağlanarak standart SAE J1979 (Mode 01) PID sorguları gönderir (`0x0C` Motor Devri, `0x0D` Araç Hızı, `0x05` Soğutma Suyu Sıcaklığı). Gelen CAN çerçevelerini çözerek ön cam yansıtmalı (HUD) OLED ekranda canlı olarak gösterir.", "sensors": ["SN65HVD230 3.3V CAN Transceiver", "SH1106 1.3 OLED", "OBD-II 16-Pin Soket"], "sectors": ["Otomotiv Yan Sanayi & Performans Göstergeleri", "Filo Sürüş Davranışı Analizi", "Elektrikli Araç Batarya BMS İzleme"], "sectorNote": "Otomotiv elektroniği ve ağır vasıta telemetri sektöründe doğrudan karşılığı olan üst düzey bir gömülü haberleşme projesidir.", "wiringNote": "Araç aküsü marş anında 9V'a düşüp alternatörde 14.4V'a çıkar ve yüksek voltaj darbeleri (load dump) üretir; bu yüzden otomotiv sınıfı TVS diyotlu 12V->5V regülatör kullanılmalı ve CAN hattına SADECE okuma/standart PID sorgusu gönderilmelidir.", "wiring": [{"mcu": "3V3", "mod": "SN65HVD230 CAN Modül", "pin": "3.3V (VCC)", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "SN65HVD230 CAN Modül", "pin": "GND", "type": "Araç Şasesi (OBD Pin 4/5)"}, {"mcu": "GPIO 5", "mod": "SN65HVD230 CAN Modül", "pin": "CTX (TX)", "type": "TWAI CAN Gönderim"}, {"mcu": "GPIO 4", "mod": "SN65HVD230 CAN Modül", "pin": "CRX (RX)", "type": "TWAI CAN Alım"}, {"mcu": "SN65 CAN_H / L", "mod": "OBD-II Araç Soketi", "pin": "Pin 6 (CAN-H) / Pin 14 (CAN-L)", "type": "500 kbps Diferansiyel Hat"}, {"mcu": "GPIO 21 / 22", "mod": "1.3 OLED Ekran", "pin": "SDA / SCL", "type": "Kokpit Ekranı"}], "libraries": ["driver/twai.h (ESP32 Dahili)", "U8g2 (OLED Grafik Kütüphanesi)"], "tools": ["ESP32 DevKit V1", "SN65HVD230 3.3V CAN Bus Transceiver", "Erkek OBD-II 16-Pin Konnektör", "12V-24V -> 5V Otomotiv Buck Regülatör", "Burgu Çiftli (Twisted Pair) Kablo"], "pros": ["Harici SPI MCP2515 çipine gerek duymadan ESP32'nin kendi silikonundaki donanımsal CAN kontrolcüsünü kullanır.", "ELM327 Bluetooth adaptörlerden çok daha hızlı (saniyede 50+ çerçeve) veri tazeleme hızına ulaşır."], "cons": ["2008 öncesi eski araçlarda CAN-Bus yerine K-Line (ISO 9141) bulunabilir; o araçlarda çalışmaz.", "OBD soketinde sürekli takılı bırakılacaksa aküyü bitirmemek için kontak kapandığında Deep-Sleep moduna girmelidir."], "code": "#include \"driver/twai.h\"\n\nvoid obdSorguGonder(uint8_t pid) {\n  twai_message_t txMsg = {};\n  txMsg.identifier = 0x7DF; // Standart OBD-II Broadcast ID\n  txMsg.data_length_code = 8;\n  txMsg.data[0] = 0x02; // 2 byte veri\n  txMsg.data[1] = 0x01; // Mode 01: Guncel Veri\n  txMsg.data[2] = pid;\n  twai_transmit(&txMsg, pdMS_TO_TICKS(50));\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  twai_general_config_t g_cfg = TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_5, GPIO_NUM_4, TWAI_MODE_NORMAL);\n  twai_timing_config_t t_cfg = TWAI_TIMING_CONFIG_500KBITS();\n  twai_filter_config_t f_cfg = TWAI_FILTER_CONFIG_ACCEPT_ALL();\n\n  twai_driver_install(&g_cfg, &t_cfg, &f_cfg);\n  twai_start();\n}\n\nvoid loop() {\n  obdSorguGonder(0x0C); // Motor RPM iste\n  twai_message_t rxMsg;\n  if (twai_receive(&rxMsg, pdMS_TO_TICKS(100)) == ESP_OK) {\n    if (rxMsg.identifier >= 0x7E8 && rxMsg.data[2] == 0x0C) {\n      int rpm = ((rxMsg.data[3] * 256) + rxMsg.data[4]) / 4;\n      Serial.printf(\"Motor Devri: %d RPM\\n\", rpm);\n    }\n  }\n  delay(150);\n}"}, {"id": "ESP-11", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Tarım & Çevre", "purposeType": "Hibrit", "purposeLabel": "Akıllı Tarım & Sera", "difficulty": "Başlangıç", "power": "Güneş Paneli + 18650 Pil", "title": "Güneş Enerjili Kapasitif Toprak Nem, Işık & Otomatik Damla Sulama", "summary": "Paslanmayan kapasitif toprak nem sensörü ve BH1750 lüksmetre ile toprağın su ihtiyacını analiz edip yalnızca güneş batarken sulama pompasını çalıştıran tarım düğümü.", "whatItDoes": "Klasik dirençli çatal sensörler toprakta elektroliz nedeniyle birkaç haftada çürürken, Kapasitif Toprak Nem Sensörü v1.2 toprağın dielektrik sabitini korozyonsuz ölçer. ESP8266 ayrıca BH1750 ile güneş şiddetini okur; yaprakların kavrulmaması için kavurucu öğle güneşinde sulamayı erteler, akşam serinliğinde IRLZ44N MOSFET üzerinden mini su pompasını devreye alır ve ardından Deep-Sleep uyku moduna geçer.", "sensors": ["Kapasitif Toprak Nem v1.2", "BH1750 Işık Sensörü", "IRLZ44N MOSFET + Pompa"], "sectors": ["Akıllı Sera & Dikey Tarım", "Belediye Park & Bahçe Sulama", "Ev Bitkileri Tatil Bakım Otomasyonu"], "sectorNote": "Hem tarımsal üretimde su tasarrufu sağlayan sektörel bir çözüm hem de evde çiçek yetiştirenler için çok pratik bir projedir.", "wiringNote": "Deep-Sleep'ten otomatik uyanabilmesi için ESP8266'nın **D0 (GPIO16)** pini **RST** pinine bağlanmalıdır (kod yüklerken bu kablo geçici çıkarılır). Pompa uçlarına 1N4007 ters diyot zorunludur.", "wiring": [{"mcu": "3V3", "mod": "Kapasitif Nem Sensörü", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "Kapasitif Nem Sensörü", "pin": "GND", "type": "Şase"}, {"mcu": "A0", "mod": "Kapasitif Nem Sensörü", "pin": "AOUT", "type": "Analog Nem Gerilimi"}, {"mcu": "D1 / D2", "mod": "BH1750 Lüksmetre", "pin": "SCL / SDA", "type": "I2C Güneş Şiddeti"}, {"mcu": "D6 (GPIO12)", "mod": "IRLZ44N MOSFET Sürücü", "pin": "Gate (220Ω ile)", "type": "Pompa Anahtarlama"}, {"mcu": "D0 (GPIO16)", "mod": "NodeMCU Üzeri", "pin": "RST", "type": "Deep-Sleep Uyandırma"}], "libraries": ["BH1750 (by Christopher Laws)", "Wire (Dahili)", "ESP8266WiFi (Dahili)"], "tools": ["ESP8266 NodeMCU", "Kapasitif Toprak Nem Sensörü v1.2 (Kenarları epoksiyle yalıtılmış)", "BH1750 Dijital Işık Sensörü", "5V Dalgıç/Diyafram Mini Su Pompası + Silikon Hortum", "TP4056 Şarj Modülü + 6V Güneş Paneli + 18650 Pil"], "pros": ["Kapasitif ölçüm sayesinde toprakta metal çözünmesi ve paslanma yaşanmaz.", "Deep-Sleep mimarisi ile iki ölçüm arasında mikroamper seviyesine düşerek güneş enerjisiyle kesintisiz çalışır."], "cons": ["ESP8266'da yalnızca 1 adet analog pin (A0) bulunduğu için birden fazla saksı ölçülecekse ADS1115 veya CD74HC4067 çoğullayıcı gerekir.", "Sensörün üst kısmındaki elektronik devre suya gömülmemesi için şeffaf vernik/epoksi ile kaplanmalıdır."], "code": "#include <Wire.h>\n#include <BH1750.h>\n\n#define PUMP_PIN D6\nconst int KURU_DEGER = 780;\nconst int ISLAK_DEGER = 390;\n\nBH1750 isikMetre;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PUMP_PIN, OUTPUT);\n  digitalWrite(PUMP_PIN, LOW);\n\n  Wire.begin(D2, D1);\n  isikMetre.begin();\n\n  int hamNem = analogRead(A0);\n  int nemYuzde = constrain(map(hamNem, KURU_DEGER, ISLAK_DEGER, 0, 100), 0, 100);\n  float lux = isikMetre.readLightLevel();\n\n  Serial.printf(\"Toprak Nemi: %%%d | Isik: %.0f lx\\n\", nemYuzde, lux);\n\n  // Toprak kuruysa VE kavurucu öğle güneşi yoksa sula\n  if (nemYuzde < 32 && lux < 15000) {\n    digitalWrite(PUMP_PIN, HIGH);\n    delay(4000); // 4 saniye damla sulama\n    digitalWrite(PUMP_PIN, LOW);\n  }\n\n  // 30 dakika derin uykuya geç (D0 -> RST bağlı olmalı)\n  ESP.deepSleep(30ULL * 60ULL * 1000000ULL);\n}\n\nvoid loop() {}"}, {"id": "ESP-12", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Endüstriyel", "purposeLabel": "Otomasyon & Robotik", "difficulty": "Orta", "power": "3.3V / ~120mA", "title": "Lazer Uçuş Süresi (ToF) Milimetrik Sıvı / Silo Seviye & Engel Sensörü", "summary": "Ses dalgalarının yankı yapıp yanıldığı dar boru ve tanklarda 940nm görünmez lazer fotonlarının gidiş-dönüş süresini ölçen VL53L0X milimetrik mesafe sistemi.", "whatItDoes": "Ultrasonik sensörler (HC-SR04) geniş koni açısı nedeniyle dar tank duvarlarından yansıyarak hatalı ölçüm verir. VL53L0X VCSEL lazer modülü ise ışığın hızını baz alan SPAD dedektörüyle yüzeyin renginden bağımsız olarak 30mm–2000mm aralığını milimetre çözünürlükte I2C üzerinden ESP32'ye aktarır.", "sensors": ["VL53L0X Lazer ToF", "SSD1306 OLED", "Uyarı LED/Buzzer"], "sectors": ["Kimyasal Tank & Kahve/Otomat Hazne Seviye Kontrolü", "Otonom AGV Robot Engel Algılama", "Konveyör Bant Ürün Sayma"], "sectorNote": "Endüstriyel otomasyon, otomat makineleri ve robotikte ultrasonik sensörlerin yerini alan modern optik ölçüm projesidir.", "wiringNote": "Sensör üzerindeki koruyucu sarı kapton bant ilk kurulumdan sonra mutlaka sökülmelidir; aksi takdirde lazer içeriden yansır ve sabit 20-40mm hatalı okuma üretir!", "wiring": [{"mcu": "3V3", "mod": "VL53L0X Lazer ToF", "pin": "VIN", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "VL53L0X Lazer ToF", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 21 (SDA)", "mod": "VL53L0X Lazer ToF", "pin": "SDA", "type": "I2C Veri (0x29)"}, {"mcu": "GPIO 22 (SCL)", "mod": "VL53L0X Lazer ToF", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "GPIO 25", "mod": "VL53L0X Lazer ToF", "pin": "XSHUT", "type": "Çoklu Sensör Adres Seçimi"}, {"mcu": "GPIO 21 / 22", "mod": "SSD1306 OLED", "pin": "SDA / SCL", "type": "Mesafe Gösterge Ekranı"}], "libraries": ["Adafruit_VL53L0X", "Adafruit SSD1306", "Wire (Dahili)"], "tools": ["ESP32 DevKit V1", "GY-VL53L0X Lazer Mesafe Modülü", "0.96 OLED Ekran", "Kumpas veya Şerit Metre (Doğrulama için)"], "pros": ["25 derecelik dar görüş açısı sayesinde dar boruların ve haznelerin içine takılmadan ölçüm yapar.", "Sınıf 1 (Class 1) 940nm lazer olduğu için insan gözü için tamamen güvenlidir ve karanlıkta tam performans çalışır."], "cons": ["Tam şeffaf su yüzeyinde lazer kırılmaya uğrayabilir; şeffaf sıvılarda şamandıra plakası veya ultrasonik tercih edilmelidir.", "Doğrudan yoğun güneş ışığı altında maksimum menzili 2 metreden ~1.2 metreye düşer."], "code": "#include <Wire.h>\n#include \"Adafruit_VL53L0X.h\"\n\nAdafruit_VL53L0X lox = Adafruit_VL53L0X();\nconst int TANK_YUKSEKLIGI_MM = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  if (!lox.begin()) {\n    Serial.println(\"VL53L0X bulunamadi!\");\n    while (1);\n  }\n}\n\nvoid loop() {\n  VL53L0X_RangingMeasurementData_t olcum;\n  lox.rangingTest(&olcum, false);\n\n  if (olcum.RangeStatus != 4) {\n    int mesafeMm = olcum.RangeMilliMeter;\n    int doluluk = constrain(map(mesafeMm, TANK_YUKSEKLIGI_MM, 50, 0, 100), 0, 100);\n    Serial.printf(\"Mesafe: %d mm | Tank Doluluk: %%%d\\n\", mesafeMm, doluluk);\n  } else {\n    Serial.println(\"Menzil disi!\");\n  }\n  delay(200);\n}"}, {"id": "ESP-13", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Endüstriyel", "purposeLabel": "Kestirimci Bakım (IIoT)", "difficulty": "İleri", "power": "5V Endüstriyel / ~150mA", "title": "Kestirimci Bakım (Predictive Maintenance) Motor Titreşim & Isı Dedektörü", "summary": "Sanayi tipi elektrik motorlarının gövdesine mıknatısla tutturularak MPU6050 3-eksen ivme RMS titreşimini ve DS18B20 gövde sıcaklığını izleyip rulman arızasını önceden haber veren sistem.", "whatItDoes": "Fabrikalarda bir pompa veya fan motorunun rulmanı dağılmadan haftalar önce yüksek frekanslı titreşim genliği ve gövde ısısı artmaya başlar. ESP32 saniyede 500 örnek hızla X-Y-Z ivme vektörünün RMS titreşim şiddetini (g) ve su geçirmez DS18B20 probuyla motor gövde sıcaklığını ölçer; eşik aşıldığında bakım ekibine erken arıza uyarısı gönderir.", "sensors": ["MPU6050 6-Eksen IMU", "DS18B20 Çelik Prob", "Durum RGB LED"], "sectors": ["Fabrika Pompa, Kompresör & Fan Bakımı", "CNC Tezgah Mil (Spindle) Sağlığı", "Asansör Makine Dairesi İzleme"], "sectorNote": "Plansız üretim duruşlarını önleyen Endüstri 4.0 Kestirimci Bakım (PdM) alanında çok yüksek katma değerli bir projedir.", "wiringNote": "DS18B20 OneWire veri hattı (GPIO 4) ile 3.3V arasına **4.7kΩ pull-up direnci** bağlanması zorunludur. MPU6050 motor gövdesine gevşek bantla değil sert vida veya neodimyum mıknatısla sabitlenmelidir.", "wiring": [{"mcu": "3V3", "mod": "MPU6050 İvme/Gyro", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "MPU6050 İvme/Gyro", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 21 (SDA)", "mod": "MPU6050 İvme/Gyro", "pin": "SDA", "type": "I2C Veri (400kHz)"}, {"mcu": "GPIO 22 (SCL)", "mod": "MPU6050 İvme/Gyro", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "3V3", "mod": "DS18B20 Çelik Prob", "pin": "Kırmızı (VCC)", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "DS18B20 Çelik Prob", "pin": "Siyah (GND)", "type": "Şase"}, {"mcu": "GPIO 4", "mod": "DS18B20 Çelik Prob", "pin": "Sarı (DQ + 4.7kΩ Pull-up)", "type": "1-Wire Dijital Isı"}], "libraries": ["Adafruit MPU6050", "OneWire", "DallasTemperature"], "tools": ["ESP32 DevKit V1", "GY-521 MPU6050 Modülü", "Su Geçirmez Paslanmaz Çelik DS18B20", "4.7kΩ Direnç", "Neodimyum Montaj Mıknatısı + Ekranlı Kablo"], "pros": ["Binlerce dolarlık motor yanmalarını ve üretim hattı duruşlarını çok düşük maliyetle önceden yakalar.", "Hem mekanik (titreşim) hem termal (sıcaklık) korelasyonu aynı anda yapar."], "cons": ["Çok yüksek frekanslı (>1 kHz) rulman bilya çatlakları için MPU6050 yerine endüstriyel SPI ADXL345 / IIS3DWB ivmeölçer daha yüksek bant genişliği sunar.", "Motor klemens kutusu yakınında elektromanyetik parazit nedeniyle ekranlı (shielded) I2C kablosu gerekir."], "code": "#include <Wire.h>\n#include <Adafruit_MPU6050.h>\n#include <Adafruit_Sensor.h>\n#include <OneWire.h>\n#include <DallasTemperature.h>\n\nAdafruit_MPU6050 mpu;\nOneWire oneWire(4);\nDallasTemperature tempSensor(&oneWire);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  Wire.setClock(400000);\n  mpu.begin();\n  mpu.setAccelerometerRange(MPU6050_RANGE_8_G);\n  tempSensor.begin();\n}\n\nvoid loop() {\n  double toplamKare = 0;\n  const int N = 128;\n\n  for (int i = 0; i < N; i++) {\n    sensors_event_t a, g, t;\n    mpu.getEvent(&a, &g, &t);\n    double buyukluk = sqrt(a.acceleration.x * a.acceleration.x +\n                           a.acceleration.y * a.acceleration.y +\n                           a.acceleration.z * a.acceleration.z) - 9.81;\n    toplamKare += buyukluk * buyukluk;\n    delayMicroseconds(2000);\n  }\n\n  double vibRms = sqrt(toplamKare / N);\n  tempSensor.requestTemperatures();\n  float govdeIsi = tempSensor.getTempCByIndex(0);\n\n  Serial.printf(\"Titresim RMS: %.2f m/s2 | Motor Isisi: %.1f C %s\\n\",\n                vibRms, govdeIsi, (vibRms > 4.5 || govdeIsi > 75.0) ? \"[BAKIM UYARISI!]\" : \"[NORMAL]\");\n  delay(1000);\n}"}, {"id": "ESP-14", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Akıllı Bina & Güvenlik", "purposeType": "Hibrit", "purposeLabel": "Akıllı Ev & Ofis Konfor", "difficulty": "Orta", "power": "5V USB / ~120mA", "title": "Evrensel Öğrenebilen Kızılötesi (IR) Klima & TV Wi-Fi Akıllı Köprüsü", "summary": "Eski nesil klimaların, televizyonların ve projeksiyonların kumanda kodlarını VS1838B ile kopyalayıp yüksek güçlü 940nm IR LED ile telefondan kontrol ettiren akıllı köprü.", "whatItDoes": "Wi-Fi özelliği olmayan standart klimaların uzun ve karmaşık kızılötesi protokollerini (Arçelik, Daikin, Mitsubishi, Samsung vb.) `IRremoteESP8266` kütüphanesiyle çözer ve kaydeder. Eve gelmeden önce telefonunuzdan verdiğiniz komutla 2N2222/BC337 NPN transistör üzerinden yüksek akımla sürülen 940nm IR LED'ler odaya kızılötesi sinyali yayar.", "sensors": ["VS1838B 38kHz IR Alıcı", "940nm IR Verici LED + NPN Transistör", "DHT11 Oda Sıcaklığı"], "sectors": ["Akıllı Ev & Otel Odası İklimlendirme", "Okul & Toplantı Salonu Projeksiyon Otomasyonu", "Sunucu Odası Yedek Klima Kontrolü"], "sectorNote": "Hem ev otomasyonu meraklıları hem de eski klimaları merkezi otomasyona katmak isteyen işletmeler için çok pratik bir köprüdür.", "wiringNote": "IR LED doğrudan ESP8266 pinine bağlanırsa menzili 1 metreyi geçmez! Mutlaka **NPN transistör (2N2222 / S8050)** ile 5V hattından sürülmelidir; böylece 8-10 metre menzile ulaşır.", "wiring": [{"mcu": "3V3", "mod": "VS1838B IR Alıcı", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "VS1838B IR Alıcı", "pin": "GND", "type": "Şase"}, {"mcu": "D5 (GPIO14)", "mod": "VS1838B IR Alıcı", "pin": "OUT", "type": "38kHz Kumanda Okuma"}, {"mcu": "D2 (GPIO4)", "mod": "2N2222 NPN Transistör", "pin": "Base (1kΩ Direnç ile)", "type": "IR Gönderim Sürücüsü"}, {"mcu": "VU (5V)", "mod": "940nm IR LED", "pin": "Anot (+, 22Ω Direnç ile)", "type": "Yüksek Güçlü IR Işıma"}, {"mcu": "D6 (GPIO12)", "mod": "DHT11 / DHT22", "pin": "DATA", "type": "Oda Sıcaklık Geri Bildirimi"}], "libraries": ["IRremoteESP8266 (by David Conran / crankyoldgit)", "ESP8266WebServer (Dahili)", "DHT sensor library"], "tools": ["ESP8266 NodeMCU", "VS1838B 38kHz Kızılötesi Alıcı", "2 adet 5mm 940nm IR Verici LED (Geniş açı için çapraz yerleştirilmiş)", "2N2222 NPN Transistör + 1kΩ ve 22Ω Direnç"], "pros": ["On binlerce liralık akıllı klima yenileme maliyetini ortadan kaldırır.", "Oda sıcaklığını DHT sensörle okuduğu için kapalı çevrim termostat gibi çalışabilir."], "cons": ["Kızılötesi ışık duvarlardan geçemez; her oda için ayrı bir küçük modül gerekir.", "Kumandadan yapılan manuel değişiklikleri klimadan geri okuyamaz (tek yönlü IR)."], "code": "#include <Arduino.h>\n#include <IRremoteESP8266.h>\n#include <IRsend.h>\n#include <IRrecv.h>\n#include <IRutils.h>\n\nconst uint16_t kRecvPin = D5;\nconst uint16_t kIrLed = D2;\n\nIRrecv irrecv(kRecvPin);\nIRsend irsend(kIrLed);\ndecode_results results;\n\nvoid setup() {\n  Serial.begin(115200);\n  irrecv.enableIRIn();\n  irsend.begin();\n  Serial.println(\"IR Koprusu Hazir: Kumanda kodunu okutabilirsiniz.\");\n}\n\nvoid loop() {\n  if (irrecv.decode(&results)) {\n    serialPrintUint64(results.value, HEX);\n    Serial.println(\" -> Kod yakalandi!\");\n    irrecv.resume();\n  }\n  if (Serial.available() && Serial.read() == 'g') {\n    irsend.sendNEC(0x20DF10EF, 32); // Örnek TV Güç Kodu Gönder\n    Serial.println(\"IR Sinyali Gonderildi!\");\n  }\n}"}, {"id": "ESP-15", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Endüstriyel", "purposeLabel": "Lojistik & Akıllı Depo", "difficulty": "Orta", "power": "5V USB / ~110mA", "title": "24-Bit HX711 Yük Hücresi (Load Cell) Akıllı Terazi & Otomatik Parça Sayıcı", "summary": "Wheatstone köprüsü prensibiyle çalışan alüminyum yük hücresini 24-bit HX711 enstrümantasyon yükselteci ile okuyup kutudaki vida/elektronik malzeme adedini otomatik sayan depo terazisi.", "whatItDoes": "Depo raflarındaki küçük parçaları (civata, somun, konnektör) tek tek saymak yerine birim parça ağırlığını (örn. 2.45 gram) referans alır. HX711 24-bit ADC mikrovolt seviyesindeki gerinim (strain gauge) değişimini yükseltir; ESP32 medyan filtreyle titreşimi temizler ve rafta kaç adet ürün kaldığını hem OLED ekrana hem de stok veritabanına yazar.", "sensors": ["5kg Alüminyum Load Cell", "HX711 24-Bit ADC", "SSD1306 OLED + Dara Butonu"], "sectors": ["Üretim Hattı & Elektronik Depo Stok Takibi", "Restoran/Bar Fıçı & Tüp Doluluk İzleme", "Akıllı Arı Kovanı Bal Verimi Takibi"], "sectorNote": "Lojistik, üretim envanter otomasyonu ve hassas dozajlama sistemlerinde doğrudan kullanılan endüstriyel bir çözümdür.", "wiringNote": "ESP32 3.3V lojik kullandığı için çift beslemeli HX711 kartlarında VCC'ye 5V, VDD lojik pinine 3.3V verilmeli (veya tamamı temiz 3.3V ile beslenmeli) ve veri pinlerinde giriş-sadece pinler (GPIO34-39) SCK olarak seçilmemelidir.", "wiring": [{"mcu": "3V3", "mod": "HX711 Yükselteç", "pin": "VCC / VDD", "type": "3.3V Temiz Besleme"}, {"mcu": "GND", "mod": "HX711 Yükselteç", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 18", "mod": "HX711 Yükselteç", "pin": "DT (DOUT)", "type": "24-Bit Seri Veri"}, {"mcu": "GPIO 19", "mod": "HX711 Yükselteç", "pin": "SCK (PD_SCK)", "type": "Saat Darbesi"}, {"mcu": "HX711 E+/E-/A+/A-", "mod": "5kg Load Cell", "pin": "Kırmızı/Siyah/Yeşil/Beyaz", "type": "Wheatstone Köprüsü"}, {"mcu": "GPIO 23", "mod": "Dara (Tare) Butonu", "pin": "Pin 1 (Diğer uç GND)", "type": "Sıfırlama Girişi"}], "libraries": ["HX711 (by Bogdan Necula)", "Adafruit SSD1306"], "tools": ["ESP32 DevKit V1", "5kg Çubuk Yük Hücresi + HX711 Modülü", "Alt ve üst akrilik terazi tablası + M4/M5 vidalar", "Bilinen ağırlık (Kalibrasyon için 100g/500g kütle)"], "pros": ["24-bit çözünürlük sayesinde 5kg kapasitede bile 0.5 gram altındaki değişimleri yakalar.", "Raftan malzeme eksildiğinde otomatik satın alma siparişi tetikleyebilir."], "cons": ["Yük hücresi üzerinde sürekli aylarca sabit yük kaldığında mekanik sünme (creep) kayması oluşur; periyodik dara/kompanzasyon gerekir.", "Sıcaklık değişimleri strain gauge direncini hafifçe etkiler."], "code": "#include \"HX711.h\"\n\n#define LOADCELL_DOUT 18\n#define LOADCELL_SCK  19\n#define TARE_BTN      23\n\nHX711 scale;\nfloat kalibrasyonFaktoru = 420.5; // Kalibrasyon kütlesiyle ayarlanır\nfloat birimParcaGram = 2.50;      // Örn: 1 adet M5 somun = 2.5g\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TARE_BTN, INPUT_PULLUP);\n  scale.begin(LOADCELL_DOUT, LOADCELL_SCK);\n  scale.set_scale(kalibrasyonFaktoru);\n  scale.tare();\n}\n\nvoid loop() {\n  if (digitalRead(TARE_BTN) == LOW) {\n    scale.tare();\n    Serial.println(\"Dara alindi (0.0 g)\");\n    delay(400);\n  }\n  float agirlik = scale.get_units(10);\n  if (agirlik < 0.3) agirlik = 0;\n  int adet = round(agirlik / birimParcaGram);\n  Serial.printf(\"Agirlik: %.1f g | Tahmini Stok: %d Adet\\n\", agirlik, adet);\n  delay(500);\n}"}, {"id": "ESP-16", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Tarım & Çevre", "purposeType": "Endüstriyel", "purposeLabel": "Afet & Çevre Güvenliği", "difficulty": "İleri", "power": "Güneş Paneli + LiFePO4", "title": "Uzun Menzilli LoRa (433MHz) Orman Yangını & Duman Erken İhbar Düğümü", "summary": "GSM şebekesinin çekmediği sarp ormanlık vadilerde SX1278 LoRa modülü ile 5–10 km uzağa ani sıcaklık sıçraması, nem düşüşü ve duman alarmı gönderen erken uyarı istasyonu.", "whatItDoes": "Orman yangınlarının ilk dakikalarında bağıl nem hızla düşer, sıcaklık yükselir ve karbonmonoksit/duman yoğunluğu artar. Ağaç gövdesine yerleştirilen güneş enerjili ESP32 düğümü BME280 ve duman sensörünü okur; tehlike eşiği aşıldığında LoRa Chirp Spread Spectrum modülasyonu ile kilometrelerce uzaktaki gözetleme kulesine GPS/istasyon kimliğiyle alarm paketi fırlatır.", "sensors": ["Ra-02 SX1278 LoRa (433MHz)", "BME280 Isı/Nem", "MQ-2 Duman Sensörü"], "sectors": ["Orman Genel Müdürlüğü & Milli Park Güvenliği", "Uzak Trafo ve Maden Sahası İzleme", "Kırsal Afet Erken Uyarı Ağları"], "sectorNote": "Kamu güvenliği, çevre koruma ve kırsal altyapı sektörlerinde hayati öneme sahip uzun menzilli RF haberleşme projesidir.", "wiringNote": "UYARI: SX1278 LoRa modülüne **433MHz yay/çubuk anten takılmadan kesinlikle güç vermeyin!** Antensiz gönderim yapılırsa yansıyan RF gücü modülün PA (Power Amplifier) katını yakar.", "wiring": [{"mcu": "3V3", "mod": "Ra-02 SX1278 LoRa", "pin": "3.3V", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "Ra-02 SX1278 LoRa", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 18", "mod": "Ra-02 SX1278 LoRa", "pin": "SCK", "type": "SPI Saat"}, {"mcu": "GPIO 19", "mod": "Ra-02 SX1278 LoRa", "pin": "MISO", "type": "SPI Veri Giriş"}, {"mcu": "GPIO 23", "mod": "Ra-02 SX1278 LoRa", "pin": "MOSI", "type": "SPI Veri Çıkış"}, {"mcu": "GPIO 5", "mod": "Ra-02 SX1278 LoRa", "pin": "NSS (CS)", "type": "SPI Chip Select"}, {"mcu": "GPIO 14", "mod": "Ra-02 SX1278 LoRa", "pin": "RST", "type": "Donanım Reset"}, {"mcu": "GPIO 2", "mod": "Ra-02 SX1278 LoRa", "pin": "DIO0", "type": "Paket Kesme Pini"}, {"mcu": "GPIO 34 (ADC1)", "mod": "MQ-2 Duman Sensörü", "pin": "A0 (Bölücü ile)", "type": "Analog Duman Eşiği"}], "libraries": ["LoRa (by Sandeep Mistry)", "Adafruit BME280 Library", "SPI (Dahili)"], "tools": ["2x ESP32 DevKit V1 (Verici Düğüm + Kule Alıcısı)", "2x Ai-Thinker Ra-02 SX1278 433MHz Modül + 3dBi Anten", "BME280 Sensör", "IP65 Su Geçirmez Dış Ortam Buat Kutusu"], "pros": ["SIM kart ve aylık operatör faturası olmadan kilometrelerce mesafeye veri taşır.", "Spreading Factor (SF12) ayarıyla gürültü tabanının altındaki çok zayıf sinyalleri bile çözebilir."], "cons": ["MQ-2 ısıtıcı bobini sürekli açık kalırsa çok akım çeker; pille kullanımda MOSFET ile sadece ölçüm anında beslenmeli veya düşük güçlü optik duman sensörü seçilmelidir.", "Yoğun tepe ve dağ engelleri varsa araya bir adet güneş enerjili LoRa Repeater (tekrarlayıcı) düğüm konmalıdır."], "code": "#include <SPI.h>\n#include <LoRa.h>\n\n#define LORA_SS   5\n#define LORA_RST  14\n#define LORA_DIO0 2\n#define SMOKE_PIN 34\n\nvoid setup() {\n  Serial.begin(115200);\n  LoRa.setPins(LORA_SS, LORA_RST, LORA_DIO0);\n  if (!LoRa.begin(433E6)) {\n    Serial.println(\"LoRa baslatilamadi!\");\n    while (1);\n  }\n  LoRa.setSpreadingFactor(10); // Uzun menzil modu\n}\n\nvoid loop() {\n  int duman = analogRead(SMOKE_PIN);\n  bool alarm = (duman > 1850);\n\n  LoRa.beginPacket();\n  LoRa.printf(\"ISTASYON:KUZEY-04|DUMAN:%d|DURUM:%s\", duman, alarm ? \"ACIL_YANGIN\" : \"NORMAL\");\n  LoRa.endPacket();\n\n  Serial.printf(\"LoRa Paketi Gonderildi -> Duman ADC: %d\\n\", duman);\n  delay(alarm ? 2000 : 10000);\n}"}, {"id": "ESP-17", "mcu": "ESP8266", "boardModel": "ESP8266 Wemos D1 Mini", "category": "Endüstriyel IoT", "purposeType": "Hibrit", "purposeLabel": "Ağ Teşhis & Siber Saha Aracı", "difficulty": "Başlangıç", "power": "3.7V Cep Pili / ~80mA", "title": "Taşınabilir 2.4GHz Wi-Fi Kanal Yoğunluk & RSSI Spektrum Analizörü", "summary": "Harici hiçbir sensör gerektirmeden yalnızca ESP8266'nın kendi RF radyosunu ve 1.3 inç OLED ekranı kullanarak 1–13 arası Wi-Fi kanallarındaki çakışmaları grafiksel çizen cep aracı.", "whatItDoes": "Apartmanlarda ve fabrikalarda kablosuz kopmaların en büyük sebebi komşu modemlerle aynı kanalda (örn. Kanal 6) üst üste binmektir. Cihaz çevredeki tüm erişim noktalarını tarar, her birinin kanal numarasını ve dBm sinyal gücünü (RSSI) çıkarır ve 1'den 13'e kadar en boş/temiz kanalı sütun grafiğiyle ekranda gösterir.", "sensors": ["ESP8266 Dahili 2.4GHz RF", "SH1106 1.3 OLED Ekran"], "sectors": ["IT & Ağ Kurulum Teknisyenleri", "Akıllı Ev IoT Saha Kurulumu", "Elektronik Haberleşme Eğitimi"], "sectorNote": "Minimum donanımla maksimum mühendislik faydası sağlayan cep tipi profesyonel teşhis ve hobi aracıdır.", "wiringNote": "1.3 inç ekranların büyük kısmı SSD1306 değil **SH1106** sürücü entegresi kullanır; ekranda sağ kenarda kayma veya dikey çizgi görürseniz `U8G2_SH1106_128X64_NONAME_F_HW_I2C` sınıfını seçin.", "wiring": [{"mcu": "3V3", "mod": "SH1106 1.3 OLED", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "SH1106 1.3 OLED", "pin": "GND", "type": "Şase"}, {"mcu": "D1 (GPIO5)", "mod": "SH1106 1.3 OLED", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "D2 (GPIO4)", "mod": "SH1106 1.3 OLED", "pin": "SDA", "type": "I2C Veri"}], "libraries": ["ESP8266WiFi (Dahili)", "U8g2 (by olikraus)"], "tools": ["Wemos D1 Mini veya NodeMCU ESP8266", "1.3 inç I2C Beyaz/Mavi OLED", "Küçük 500mAh Li-Po Pil + Anahtarlı Cep Kutusu"], "pros": ["Yalnızca 4 kablo ile 10 dakikada kurulur, sensör maliyeti sıfırdır.", "Fabrika sahasında ESP/PLC Wi-Fi kopmalarını teşhis etmek için çantada taşınabilir."], "cons": ["ESP8266 yalnızca 2.4 GHz bandını destekler; 5 GHz Wi-Fi ağlarını göremez (çift bant için ESP32-C5 gerekir).", "Wi-Fi dışındaki 2.4GHz mikrodalga fırın gürültüsünü doğrudan SSID bazlı taramada listelemez."], "code": "#include <ESP8266WiFi.h>\n#include <Wire.h>\n#include <U8g2lib.h>\n\nU8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);\n\nvoid setup() {\n  WiFi.mode(WIFI_STA);\n  WiFi.disconnect();\n  u8g2.begin();\n}\n\nvoid loop() {\n  int n = WiFi.scanNetworks(false, true);\n  int kanalYuk[14] = {0};\n\n  for (int i = 0; i < n; i++) {\n    int ch = WiFi.channel(i);\n    int guc = constrain(100 + WiFi.RSSI(i), 5, 50);\n    if (ch >= 1 && ch <= 13) kanalYuk[ch] += guc;\n  }\n\n  u8g2.clearBuffer();\n  u8g2.setFont(u8g2_font_5x8_tr);\n  u8g2.drawStr(0, 8, \"2.4GHz KANAL SPEKTRUMU\");\n\n  for (int c = 1; c <= 13; c++) {\n    int x = (c - 1) * 9 + 6;\n    int h = constrain(kanalYuk[c] / 2, 0, 42);\n    u8g2.drawBox(x, 54 - h, 6, h);\n    char buf[3]; sprintf(buf, \"%d\", c);\n    u8g2.drawStr(x, 63, buf);\n  }\n  u8g2.sendBuffer();\n  delay(1500);\n}"}, {"id": "ESP-18", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Akıllı Bina & Güvenlik", "purposeType": "Hibrit", "purposeLabel": "Varlık Takibi & Akıllı Ev", "difficulty": "Orta", "power": "5V USB / ~130mA", "title": "BLE (Bluetooth Low Energy) Yakınlık Radarlı Otomatik Masa/Bilgisayar Kilidi", "summary": "Akıllı saatinizin veya BLE anahtarlığınızın sinyal şiddetini (RSSI) sürekli izleyerek masaya yaklaştığınızda çalışma alanını açan, uzaklaştığınızda ise otomatik kilitleyen sistem.", "whatItDoes": "ESP32'nin dahili Bluetooth Low Energy (BLE 4.2/5.0) tarayıcısı ortamdaki iBeacon/akıllı bileklik MAC adresini dinler. Kalman benzeri üstel hareketli ortalama ile RSSI dalgalanmasını yumuşatır; cihaz 2 metreden yakındaysa masa aydınlatmasını/röleyi aktif eder, koridora çıktığınızda ise güvenli şekilde kapatır.", "sensors": ["ESP32 Dahili BLE Radyo", "BLE Etiket / Akıllı Saat", "Röle + Durum LED"], "sectors": ["Hastane & Banka Bilgisayar Güvenliği", "Depo Pahalı Ekipman Çıkış Alarmı", "Akıllı Ev Karşılama Senaryoları"], "sectorNote": "Hem kişisel çalışma masası otomasyonunda eğlenceli bir proje hem de kurumsal varlık takibinde (Asset Tracking) kullanılan bir teknolojidir.", "wiringNote": "iOS/Android telefonlar gizlilik için rastgele MAC adresi (MAC Randomization) kullanır; kararlı kimlik tespiti için sabit MAC yayınlayan ucuz bir BLE iBeacon anahtarlık veya sabit servis UUID'si kullanılmalıdır.", "wiring": [{"mcu": "GPIO 25", "mod": "Masa / Kilit Rölesi", "pin": "IN", "type": "Yakınlık Tetik Çıkışı"}, {"mcu": "GPIO 26", "mod": "Yeşil Durum LED", "pin": "Anot (220Ω ile)", "type": "Menzil İçi Göstergesi"}, {"mcu": "GPIO 27", "mod": "Kırmızı Uyarı LED", "pin": "Anot (220Ω ile)", "type": "Uzaklaştı Uyarısı"}, {"mcu": "GND", "mod": "LED & Röle Grubu", "pin": "GND", "type": "Ortak Şase"}], "libraries": ["BLEDevice.h (ESP32 Dahili)", "BLEScan.h (ESP32 Dahili)"], "tools": ["ESP32 DevKit V1", "BLE 4.0/5.0 iBeacon Anahtarlık (veya nRF Connect yüklü telefon)", "5V Röle Modülü + LED'ler"], "pros": ["Kart okutmaya veya şifre girmeye gerek kalmadan eller serbest (hands-free) yetkilendirme sağlar.", "BLE etiketler tek bir CR2032 düğme pille 1–2 yıl yayın yapabilir."], "cons": ["BLE ve Wi-Fi aynı 2.4GHz anteni paylaştığı için ikisi aynı anda yoğun kullanıldığında tarama penceresi dikkatli ayarlanmalıdır.", "İnsan vücudu 2.4GHz sinyali soğurduğu için etiket arka cepteyken RSSI düşebilir."], "code": "#include <BLEDevice.h>\n#include <BLEScan.h>\n#include <BLEAdvertisedDevice.h>\n\n#define RELAY_PIN 25\nString hedefMAC = \"a4:c1:38:12:34:56\"; // BLE anahtarlık adresi\nBLEScan* pBLEScan;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(RELAY_PIN, OUTPUT);\n  BLEDevice::init(\"\");\n  pBLEScan = BLEDevice::getScan();\n  pBLEScan->setActiveScan(true);\n}\n\nvoid loop() {\n  BLEScanResults *sonuclar = pBLEScan->start(3, false);\n  bool yakinda = false;\n\n  for (int i = 0; i < sonuclar->getCount(); i++) {\n    BLEAdvertisedDevice dev = sonuclar->getDevice(i);\n    if (String(dev.getAddress().toString().c_str()) == hedefMAC) {\n      int rssi = dev.getRSSI();\n      Serial.printf(\"Etiket Bulundu! RSSI: %d dBm\\n\", rssi);\n      if (rssi > -72) yakinda = true;\n    }\n  }\n  digitalWrite(RELAY_PIN, yakinda ? HIGH : LOW);\n  pBLEScan->clearResults();\n  delay(500);\n}"}, {"id": "ESP-19", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Tarım & Çevre", "purposeType": "Endüstriyel", "purposeLabel": "Çevre & İş Güvenliği", "difficulty": "Orta", "power": "5V USB / ~200mA", "title": "Lazer Saçılımlı PM2.5 / PM10 İnce Toz & Hava Kirliliği İstasyonu", "summary": "PMS5003 lazer partikül sensörü ile havadaki 1.0, 2.5 ve 10 mikronluk görünmez toz taneciklerini sayıp Dünya Sağlık Örgütü (AQI) indeksine göre raporlayan istasyon.", "whatItDoes": "PMS5003 içindeki mikro fan havayı lazer odacığından geçirir; havadaki mikroskobik duman, lehim buharı ve toz taneciklerinin lazer ışığını saçma miktarından µg/m³ cinsinden PM1.0, PM2.5 ve PM10 yoğunluğunu hesaplar ve ESP32'ye UART üzerinden 32-baytlık veri çerçevesi olarak gönderir.", "sensors": ["Plantower PMS5003", "BME280 Isı/Nem", "ILI9341 / OLED Ekran"], "sectors": ["Marangozhane, Kaynak & Lehim Atölyesi Havalandırma Otomasyonu", "Belediye Şehir Hava Kalitesi Ağı", "Temiz Oda (Cleanroom) Partikül İzleme"], "sectorNote": "İş sağlığı ve güvenliği (İSG) ile akıllı şehir çevre izleme projelerinde standart kabul edilen profesyonel bir sensör uygulamasıdır.", "wiringNote": "PMS5003 içindeki fan 5V ile çalışır, ancak veri pinleri (TX/RX) 3.3V seviyesindedir. Sensörün lazer ömrünü uzatmak için sürekli çalıştırmak yerine `SET` pini üzerinden 5 dakikada bir 30 saniye uyandırılması önerilir.", "wiring": [{"mcu": "VIN (5V)", "mod": "PMS5003 Lazer Sensör", "pin": "VCC (Pin 1)", "type": "5V Fan & Lazer Gücü"}, {"mcu": "GND", "mod": "PMS5003 Lazer Sensör", "pin": "GND (Pin 2)", "type": "Şase"}, {"mcu": "GPIO 25", "mod": "PMS5003 Lazer Sensör", "pin": "SET (Pin 3)", "type": "Uyku / Aktif Kontrolü"}, {"mcu": "GPIO 16 (RX2)", "mod": "PMS5003 Lazer Sensör", "pin": "TXD (Pin 5)", "type": "9600 Baud Veri Alım"}, {"mcu": "GPIO 17 (TX2)", "mod": "PMS5003 Lazer Sensör", "pin": "RXD (Pin 4)", "type": "Komut Gönderim"}, {"mcu": "GPIO 21 / 22", "mod": "OLED / BME280", "pin": "SDA / SCL", "type": "I2C Ekran ve Nem"}], "libraries": ["PMS Library (by Mariusz Kacki)", "Adafruit BME280 Library"], "tools": ["ESP32 DevKit V1", "Plantower PMS5003 veya PMS7003 + 1.27mm->2.54mm Dönüştürücü Aparat", "BME280 Sensör", "Hava giriş/çıkış ızgaralı muhafaza kutusu"], "pros": ["Ucuz kızılötesi toz sensörlerine (GP2Y1010) kıyasla gerçek lazer saçılımıyla laboratuvar cihazlarına çok yakın doğruluk verir.", "Atölyede lehim dumanı veya toz arttığında aspiratörü otomatik çalıştırabilir."], "cons": ["%85 üzeri yoğun sis/nem ortamında su damlacıklarını toz partikülü sanabilir; BME280 nem kompanzasyonu eklenmelidir.", "1.27mm ince konnektör yapısına sahip olduğu için mutlaka breakout adaptör kablosuyla alınmalıdır."], "code": "#include \"PMS.h\"\n\nPMS pms(Serial2);\nPMS::DATA data;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial2.begin(9600, SERIAL_8N1, 16, 17);\n  Serial.println(\"PMS5003 Lazer Partikul Istasyonu Baslatildi...\");\n}\n\nvoid loop() {\n  if (pms.read(data)) {\n    Serial.printf(\"PM1.0: %u ug/m3 | PM2.5: %u ug/m3 | PM10: %u ug/m3\\n\",\n                  data.PM_AE_UG_1_0, data.PM_AE_UG_2_5, data.PM_AE_UG_10_0);\n  }\n}"}, {"id": "ESP-20", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Eğlence & Sahne", "purposeType": "Eğlence", "purposeLabel": "Eğlence & Temassız Kontrol", "difficulty": "Orta", "power": "5V USB / ~250mA", "title": "APDS-9960 El Hareketi (Gesture) İle Temassız Masa Lambası & Efekt Kontrolü", "summary": "Hiçbir düğmeye dokunmadan elinizi havada sağa-sola veya yukarı-aşağı sallayarak renk modunu ve parlaklığı değiştirebildiğiniz büyüleyici masaüstü ambiyans lambası.", "whatItDoes": "APDS-9960 sensörü üzerinde yönlü 4 adet fotodiyot ve kızılötesi LED bulunur. Eliniz sensörün 5–15 cm üzerinden geçerken yansıyan ışığın hangi diyota daha önce ulaştığını milisaniyeler içinde analiz ederek YUKARI, AŞAĞI, SOL ve SAĞ el hareketlerini tanır; sol/sağ ile RGB animasyon modunu, yukarı/aşağı ile parlaklığı yumuşak geçişle değiştirir.", "sensors": ["APDS-9960 Gesture/RGB Sensör", "WS2812B Adreslenebilir Şerit"], "sectors": ["Akıllı Mobilya & Tasarım Aydınlatma", "Ameliyathane / Mutfak (Islak/Kirli Elle Temassız Kontrol)", "Etkileşimli Müze & Sergi Standları"], "sectorNote": "İlk bakışta sihir gibi görünen çok eğlenceli bir proje olmasının yanında, hijyen gerektiren mutfak ve klinik ortamlarda temassız anahtar olarak da kullanılır.", "wiringNote": "APDS-9960 **yalnızca 3.3V** ile çalışır ve hareket (INT) pini ESP8266 üzerinde D6 (GPIO12) gibi kesme destekli güvenli bir pine bağlanmalıdır.", "wiring": [{"mcu": "3V3", "mod": "APDS-9960 Gesture", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "APDS-9960 Gesture", "pin": "GND", "type": "Şase"}, {"mcu": "D1 (GPIO5)", "mod": "APDS-9960 Gesture", "pin": "SCL", "type": "I2C Saat"}, {"mcu": "D2 (GPIO4)", "mod": "APDS-9960 Gesture", "pin": "SDA", "type": "I2C Veri (0x39)"}, {"mcu": "D6 (GPIO12)", "mod": "APDS-9960 Gesture", "pin": "INT", "type": "Hareket Kesme Çıkışı"}, {"mcu": "D5 (GPIO14)", "mod": "WS2812B LED Şerit", "pin": "DIN (330Ω ile)", "type": "Ambiyans Işık Verisi"}], "libraries": ["Adafruit APDS9960 Library", "FastLED", "Wire (Dahili)"], "tools": ["ESP8266 NodeMCU", "GY-9960LLC (APDS-9960) Modülü", "16–30 LED'li WS2812B Şerit", "Buzlu silindir lamba gövdesi (Sensör üst kapağa bakacak şekilde)"], "pros": ["Aynı minik çip üzerinde El Hareketi + Yakınlık + Ortam Işığı + RGB Renk okuma yeteneği bir aradadır.", "Islak veya eldivenli ellerle kusursuz temassız kontrol sağlar."], "cons": ["Sensörün önü buzlu camla kapatılamaz; IR pencerede şeffaf açıklık bırakılmalıdır.", "Piyasadaki bazı klon APDS-9960 çiplerinde IR LED akım direnci zayıftır; menzil 10 cm civarında kalır."], "code": "#include \"Adafruit_APDS9960.h\"\n#include <FastLED.h>\n\n#define NUM_LEDS 16\n#define DATA_PIN D5\n\nAdafruit_APDS9960 apds;\nCRGB leds[NUM_LEDS];\nuint8_t renkIndex = 0;\nuint8_t parlaklik = 120;\n\nvoid guncelleLamba() {\n  fill_solid(leds, NUM_LEDS, CHSV(renkIndex, 220, parlaklik));\n  FastLED.show();\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  FastLED.addLeds<WS2812B, DATA_PIN, GRB>(leds, NUM_LEDS);\n  if (apds.begin()) {\n    apds.enableProximity(true);\n    apds.enableGesture(true);\n  }\n  guncelleLamba();\n}\n\nvoid loop() {\n  uint8_t g = apds.readGesture();\n  if (g == APDS9960_LEFT)  { renkIndex -= 32; guncelleLamba(); }\n  if (g == APDS9960_RIGHT) { renkIndex += 32; guncelleLamba(); }\n  if (g == APDS9960_UP)    { parlaklik = min(255, parlaklik + 40); guncelleLamba(); }\n  if (g == APDS9960_DOWN)  { parlaklik = max(15, parlaklik - 40); guncelleLamba(); }\n}"}, {"id": "ESP-21", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Akıllı Bina & Güvenlik", "purposeType": "Endüstriyel", "purposeLabel": "Biyometrik Güvenlik", "difficulty": "Orta", "power": "12V Kilit + 5V MCU", "title": "AS608 Optik Parmak İzi Okuyuculu Kasa & Laboratuvar Yetki Terminali", "summary": "Kayıp veya kopyalanabilen kart derdini bitiren; dahili DSP işlemcisiyle 127 farklı parmak izi şablonunu 0.8 saniyede eşleştiren yüksek güvenlikli biyometrik kilit sistemi.", "whatItDoes": "AS608 / R307 optik parmak izi modülü, parmak sırt izlerinin çatal ve uç noktalarını (minutiae) kendi içindeki dijital sinyal işlemcide şifreleyerek saklar. ESP32 UART2 hattı üzerinden eşleşme skorunu (`confidence score`) sorgular; eşleşme onaylandığında solenoid kasa kilidini açar ve giriş yapan kişinin ID numarasını buluta bildirir.", "sensors": ["AS608 / R307 Optik Parmak İzi", "12V Solenoid Kilit + Röle", "SSD1306 OLED"], "sectors": ["Ar-Ge Laboratuvarı & Sunucu Odası Erişimi", "Özel Evrak Kasası & İlaç Dolabı Güvenliği", "Fabrika Tehlikeli Makine Operatör Yetkilendirme"], "sectorNote": "Kartların birbirine ödünç verilmesini kesin olarak engellediği için endüstriyel makine yetkilendirme ve yüksek güvenlikli geçişte tercih edilir.", "wiringNote": "AS608 kabloları genellikle renksiz ince konnektörle gelir; kartın arkasındaki `V+, TX, RX, GND` baskısını mutlaka büyüteçle kontrol ederek bağlayın, ters besleme sensörü bozar.", "wiring": [{"mcu": "3V3", "mod": "AS608 Parmak İzi", "pin": "VCC (3.3V)", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "AS608 Parmak İzi", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 16 (RX2)", "mod": "AS608 Parmak İzi", "pin": "TX (Verici)", "type": "57600 Baud UART Alım"}, {"mcu": "GPIO 17 (TX2)", "mod": "AS608 Parmak İzi", "pin": "RX (Alıcı)", "type": "57600 Baud UART Gönderim"}, {"mcu": "GPIO 25", "mod": "Röle + 12V Solenoid", "pin": "IN", "type": "Kasa Kilidi Açma"}, {"mcu": "GPIO 21 / 22", "mod": "SSD1306 OLED", "pin": "SDA / SCL", "type": "Kullanıcı Karşılama Ekranı"}], "libraries": ["Adafruit Fingerprint Sensor Library", "Adafruit SSD1306"], "tools": ["ESP32 DevKit V1", "AS608 veya Kapasitif R503 Parmak İzi Modülü", "12V DC Solenoid Sürgülü Kilit + 5V Röle", "12V 2A Adaptör + Buck Dönüştürücü"], "pros": ["Parmak izi şablonları ESP32'de değil sensörün korumalı flash belleğinde tutulduğu için hızlı ve güvenlidir.", "Kart unutma veya kopyalatma riskini tamamen ortadan kaldırır."], "cons": ["Optik AS608 modelleri çok ıslak veya yağlı parmaklarda zorlanabilir; sanayi ortamında kapasitif **R503** modeli daha başarılıdır.", "Dış cephede doğrudan yağmur altında bırakılmamalıdır."], "code": "#include <Adafruit_Fingerprint.h>\n\n#define RELAY_PIN 25\nAdafruit_Fingerprint finger = Adafruit_Fingerprint(&Serial2);\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(RELAY_PIN, OUTPUT);\n  digitalWrite(RELAY_PIN, LOW);\n\n  Serial2.begin(57600, SERIAL_8N1, 16, 17);\n  if (finger.verifyPassword()) {\n    Serial.println(\"Parmak izi sensoru hazir!\");\n  }\n}\n\nvoid loop() {\n  if (finger.getImage() != FINGERPRINT_OK) return;\n  if (finger.image2Tz() != FINGERPRINT_OK) return;\n\n  if (finger.fingerFastSearch() == FINGERPRINT_OK) {\n    Serial.printf(\"Yetkili ID #%d | Guven Skoru: %d\\n\", finger.fingerID, finger.confidence);\n    digitalWrite(RELAY_PIN, HIGH);\n    delay(3000);\n    digitalWrite(RELAY_PIN, LOW);\n  } else {\n    Serial.println(\"Yetkisiz parmak izi!\");\n    delay(1000);\n  }\n}"}, {"id": "ESP-22", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Otomotiv & Ulaşım", "purposeType": "Endüstriyel", "purposeLabel": "Akıllı Otopark & Kampüs", "difficulty": "Başlangıç", "power": "5V 2A Adaptör", "title": "Su Geçirmez Ultrasonik Akıllı Otopark Peron Doluluk & Bariyer Kontrolü", "summary": "JSN-SR04T su geçirmez ultrasonik sensör ile park peronundaki aracı algılayıp tavan LED'ini yeşilden kırmızıya çeviren ve bulut doluluk haritasını güncelleyen modül.", "whatItDoes": "AVM ve üniversite otoparklarında her peronun üstüne yerleştirilen JSN-SR04T ultrasonik prob zemine ses dalgası gönderir. Mesafe 160 cm'nin altına düştüğünde (araç park ettiğinde) tavan yönlendirme lambasını kırmızıya çevirir ve merkezi Firebase/web otopark haritasına (`BOS` / `DOLU`) anlık durum gönderir.", "sensors": ["JSN-SR04T / HC-SR04 Ultrasonik", "SG90 Bariyer Servo", "Kırmızı/Yeşil Yönlendirme LED"], "sectors": ["AVM, Hastane & Üniversite Kapalı Otoparkları", "Site Giriş Bariyer Otomasyonu", "Yükleme Rampası Tır Yanaşma Asistanı"], "sectorNote": "Akıllı şehir ve kampüs ulaşım projelerinde (Ege Üni Otopark sistemi gibi) ölçeklenebilir uç sensör düğümü olarak kullanılır.", "wiringNote": "5V ile çalışan HC-SR04 / JSN-SR04T modülünün **ECHO** çıkışı 5V üretir! ESP8266 pinini korumak için ECHO hattına **1kΩ + 2kΩ gerilim bölücü direnç** konularak 3.3V'a düşürülmelidir.", "wiring": [{"mcu": "VU / VIN (5V)", "mod": "JSN-SR04T Ultrasonik", "pin": "5V", "type": "5V Sensör Gücü"}, {"mcu": "GND", "mod": "JSN-SR04T Ultrasonik", "pin": "GND", "type": "Şase"}, {"mcu": "D5 (GPIO14)", "mod": "JSN-SR04T Ultrasonik", "pin": "TRIG", "type": "10µs Tetik Darbesi"}, {"mcu": "D6 (GPIO12)", "mod": "JSN-SR04T Ultrasonik", "pin": "ECHO (1kΩ/2kΩ Bölücü)", "type": "Yankı Süresi Ölçümü"}, {"mcu": "D1 (GPIO5)", "mod": "Yeşil Peron LED", "pin": "Anot (+)", "type": "BOŞ Durum Işığı"}, {"mcu": "D2 (GPIO4)", "mod": "Kırmızı Peron LED", "pin": "Anot (+)", "type": "DOLU Durum Işığı"}], "libraries": ["ESP8266WiFi (Dahili)", "ESP8266HTTPClient (Dahili)"], "tools": ["ESP8266 NodeMCU", "JSN-SR04T Su Geçirmez Ultrasonik Sensör (veya iç mekan prototip için HC-SR04)", "1kΩ ve 2kΩ Dirençler", "Yüksek Parlaklıklı 10mm Kırmızı & Yeşil LED"], "pros": ["Kamera tabanlı sistemlerin aksine zifiri karanlıkta ve dumanlı otoparklarda %100 çalışır.", "JSN-SR04T otomotiv park sensörü probu kullandığı için nem ve egzoz gazından etkilenmez."], "cons": ["Tek proplu JSN-SR04T'nin kör noktası ~22 cm'dir; sensör araç tavanına 25 cm'den daha yakın monte edilmemelidir.", "Yan yana çok sık dizilen ultrasonik sensörler birbirinin yankısını duymaması için sırayla tetiklenmelidir."], "code": "#define TRIG_PIN D5\n#define ECHO_PIN D6\n#define LED_BOS  D1\n#define LED_DOLU D2\n\nlong mesafeOlcCm() {\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(3);\n  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(12);\n  digitalWrite(TRIG_PIN, LOW);\n  long sure = pulseIn(ECHO_PIN, HIGH, 30000);\n  return (sure == 0) ? 400 : (sure * 0.0343 / 2);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pinMode(LED_BOS, OUTPUT);\n  pinMode(LED_DOLU, OUTPUT);\n}\n\nvoid loop() {\n  long cm = mesafeOlcCm();\n  bool aracVar = (cm > 22 && cm < 165);\n\n  digitalWrite(LED_DOLU, aracVar ? HIGH : LOW);\n  digitalWrite(LED_BOS,  aracVar ? LOW  : HIGH);\n  Serial.printf(\"Mesafe: %ld cm -> Peron: %s\\n\", cm, aracVar ? \"DOLU\" : \"BOS\");\n  delay(1000);\n}"}, {"id": "ESP-23", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Endüstriyel", "purposeLabel": "Isıl İşlem & Endüstriyel Fırın", "difficulty": "Orta", "power": "5V Pano Beslemesi", "title": "1024°C K-Tipi Termokupl Endüstriyel Fırın & Ekstrüder PID Isı Kontrolcüsü", "summary": "Standart yarıiletken sensörlerin eridiği 200°C–1000°C yüksek sıcaklıklarda MAX6675 soğuk nokta kompanzasyonlu dönüştürücü ve SSR röle ile hassas sıcaklık kontrolü.", "whatItDoes": "Kromel-Alümel alaşımlı K-Tipi termokupl probunun ürettiği mikrovolt seviyesindeki Seebeck gerilimini MAX6675 12-bit çözünürlükle (0.25°C adım) dijitalleştirip SPI üzerinden ESP32'ye verir. ESP32 hedef sıcaklığa (Setpoint) göre Solid State Relay (SSR) üzerinden rezistansı oransal darbe genişliğiyle sürer.", "sensors": ["MAX6675 Termokupl Yükselteci", "K-Tipi Fiberglas/Çelik Prob", "SSR-40DA Katı Hal Rölesi"], "sectors": ["Seramik & Cam Tavlama Fırınları", "Plastik Enjeksiyon & 3D Filament Ekstrüderleri", "SMD Reflow Lehimleme Fırını & Kahve Kavurma"], "sectorNote": "Ağır sanayi ısıl işlem ve üretim makinelerinde doğrudan kullanılan yüksek sıcaklık kontrol projesidir.", "wiringNote": "Mekanik röleler dakikada onlarca kez aç-kapa yaparsa kontakları yapışır; PID ısıtıcı kontrolünde mutlaka sıfır geçişli **SSR (örn. Fotek/Omron SSR-40DA, 3-32V DC girişli)** ve alüminyum soğutucu kullanılmalıdır!", "wiring": [{"mcu": "3V3", "mod": "MAX6675 Modülü", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "MAX6675 Modülü", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 19", "mod": "MAX6675 Modülü", "pin": "SO (MISO)", "type": "SPI Seri Veri Çıkışı"}, {"mcu": "GPIO 5", "mod": "MAX6675 Modülü", "pin": "CS", "type": "SPI Chip Select"}, {"mcu": "GPIO 18", "mod": "MAX6675 Modülü", "pin": "SCK", "type": "SPI Saat"}, {"mcu": "GPIO 26", "mod": "SSR Katı Hal Rölesi", "pin": "DC+ (3-32V Giriş)", "type": "Isıtıcı Rezistans Kontrolü"}, {"mcu": "GND", "mod": "SSR Katı Hal Rölesi", "pin": "DC-", "type": "SSR Kontrol Şasesi"}], "libraries": ["MAX6675 library (by Adafruit)", "PID_v1 (by Brett Beauregard)"], "tools": ["ESP32 DevKit V1", "MAX6675 + M6 Vidalı K-Tipi Termokupl", "SSR-25DA / SSR-40DA Röle + Alüminyum Soğutucu Blok", "Termal Macun & Yanmaz Fiberglas Makaron"], "pros": ["DS18B20'nin 125°C sınırını aşarak 1024°C'ye kadar güvenle ölçüm yapar.", "MAX6675 prob koptuğunda (Open Thermocouple Detection) bunu algılayıp ısıtıcıyı acil kapatabilir."], "cons": ["MAX6675 okumaları arasında dönüştürme için en az 220ms beklenmelidir; daha hızlı okunursa eski değeri tekrarlar.", "Termokupl metal zırhı şaseye veya 220V rezistans gövdesine temas ederse ölçüm parazitlenir (izole uçlu prob seçilmelidir)."], "code": "#include \"max6675.h\"\n\n#define THERMO_SO  19\n#define THERMO_CS   5\n#define THERMO_SCK 18\n#define SSR_PIN    26\n\nMAX6675 thermocouple(THERMO_SCK, THERMO_CS, THERMO_SO);\nfloat hedefSicaklik = 215.0; // Örn: Reflow / Ekstrüder hedefi\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(SSR_PIN, OUTPUT);\n  digitalWrite(SSR_PIN, LOW);\n  delay(500);\n}\n\nvoid loop() {\n  float sicaklik = thermocouple.readCelsius();\n  if (isnan(sicaklik)) {\n    digitalWrite(SSR_PIN, LOW); // Güvenlik: Prob koptuysa ısıtıcıyı kes!\n    Serial.println(\"HATA: Termokupl baglantisi koptu!\");\n  } else {\n    bool isit = (sicaklik < hedefSicaklik - 1.5);\n    digitalWrite(SSR_PIN, isit ? HIGH : LOW);\n    Serial.printf(\"Firin: %.2f C | Hedef: %.1f C | SSR: %s\\n\", sicaklik, hedefSicaklik, isit ? \"ACIK\" : \"KAPALI\");\n  }\n  delay(300);\n}"}, {"id": "ESP-24", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Otomotiv & Ulaşım", "purposeType": "Hibrit", "purposeLabel": "Havacılık, Drone & Araç Kara Kutusu", "difficulty": "Orta", "power": "5V / ~145mA", "title": "NEO-6M GPS + MicroSD Kart Çevrimdışı Rota & Hız Kara Kutusu (Data Logger)", "summary": "Hücresel şebekenin olmadığı dağ yürüyüşleri, ralli araçları ve drone uçuşlarında saniye saniye koordinat, hız ve irtifayı MicroSD karta CSV/GPX olarak kaydeden kara kutu.", "whatItDoes": "NEO-6M uydu alıcısından gelen NMEA cümlelerini `TinyGPSPlus` ile ayrıştırarak enlem, boylam, UTC saat, bağlı uydu sayısı ve yer hızını elde eder. Her saniye MicroSD kart modülündeki günlük dosyasına (`ROTA_LOG.CSV`) yazar; gezi bittiğinde kartı bilgisayara veya Google Earth'e atarak tüm rotayı 3 boyutlu izleyebilirsiniz.", "sensors": ["NEO-6M GPS + Seramik Anten", "SPI MicroSD Modül", "SSD1306 OLED"], "sectors": ["Soğuk Zincir & Lojistik Rota Denetimi", "İHA / Drone Uçuş Telemetri Kaydı", "Doğa Sporları, Bisiklet & Motosiklet Gezi Kaydedici"], "sectorNote": "Hem havacılık/otomotiv projelerinde kara kutu olarak hem de doğa sporları hobisinde GPS iz kaydedici olarak kullanılır.", "wiringNote": "NEO-6M ilk açılışta (Cold Start) uydu almanak verisini indirmek için **açık gökyüzü gören bir pencere/dış ortamda** 1–2 dakika beklemelidir; kapalı beton odada GPS kilidi gerçekleşmez.", "wiring": [{"mcu": "3V3", "mod": "NEO-6M GPS Modülü", "pin": "VCC", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "NEO-6M GPS Modülü", "pin": "GND", "type": "Şase"}, {"mcu": "GPIO 16 (RX2)", "mod": "NEO-6M GPS Modülü", "pin": "TX", "type": "9600 Baud NMEA Verisi"}, {"mcu": "GPIO 17 (TX2)", "mod": "NEO-6M GPS Modülü", "pin": "RX", "type": "Yapılandırma"}, {"mcu": "VIN (5V)", "mod": "MicroSD Kart Modülü", "pin": "VCC", "type": "5V (Regülatörlü Modül)"}, {"mcu": "GPIO 5 / 18 / 19 / 23", "mod": "MicroSD Kart Modülü", "pin": "CS / SCK / MISO / MOSI", "type": "VSPI Kayıt Hattı"}], "libraries": ["TinyGPSPlus (by Mikal Hart)", "SD.h (ESP32 Dahili)", "SPI.h (Dahili)"], "tools": ["ESP32 DevKit V1", "GY-NEO6MV2 GPS Modülü + Aktif Seramik Anten", "SPI MicroSD Kart Okuyucu + FAT32 Formatlı MicroSD Kart (≤32GB)"], "pros": ["SIM kart ve internet gerektirmeden dünyanın her yerinde ücretsiz uydu kaydı yapar.", "CSV çıktısı doğrudan Excel ve Google Earth Pro içine sürüklenip açılabilir."], "cons": ["Kapalı tünellerde ve yüksek binaların arasında çoklu yansıma (multipath) nedeniyle konum birkaç metre sapabilir.", "MicroSD kart yazma anında güç aniden kesilirse son satır bozulabilir; her kayıttan sonra `file.flush()` veya `file.close()` çağrılmalıdır."], "code": "#include <TinyGPSPlus.h>\n#include <SPI.h>\n#include <SD.h>\n\n#define SD_CS 5\nTinyGPSPlus gps;\nunsigned long sonKayit = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial2.begin(9600, SERIAL_8N1, 16, 17);\n  if (SD.begin(SD_CS)) {\n    File f = SD.open(\"/rota_log.csv\", FILE_APPEND);\n    if (f && f.size() == 0) f.println(\"Saat,Enlem,Boylam,Hiz_kmh,Irtifa_m,Uydu\");\n    if (f) f.close();\n  }\n}\n\nvoid loop() {\n  while (Serial2.available() > 0) gps.encode(Serial2.read());\n\n  if (gps.location.isValid() && millis() - sonKayit >= 2000) {\n    sonKayit = millis();\n    File f = SD.open(\"/rota_log.csv\", FILE_APPEND);\n    if (f) {\n      f.printf(\"%02d:%02d:%02d,%.6f,%.6f,%.1f,%.1f,%d\\n\",\n               gps.time.hour(), gps.time.minute(), gps.time.second(),\n               gps.location.lat(), gps.location.lng(),\n               gps.speed.kmph(), gps.altitude.meters(), gps.satellites.value());\n      f.close();\n    }\n  }\n}"}, {"id": "ESP-25", "mcu": "ESP8266", "boardModel": "ESP8266 NodeMCU V3", "category": "Tarım & Çevre", "purposeType": "Hibrit", "purposeLabel": "Hidroponik Tarım & Su Kalitesi", "difficulty": "Orta", "power": "5V USB / ~90mA", "title": "Sıcaklık Kompanzasyonlu Su Saflığı (TDS / ppm) & Akvaryum Kalite Ölçer", "summary": "İçme suyu arıtma filtrelerinin ömrünü, akvaryum sağlığını ve topraksız (hidroponik) tarım besin çözeltisi yoğunluğunu sıcaklık düzeltmeli ppm cinsinden ölçen analizör.", "whatItDoes": "Suyun elektriksel iletkenliği hem çözünmüş mineral miktarına (TDS) hem de suyun sıcaklığına bağlıdır (su ısındıkça iletkenlik artar). Bu proje su geçirmez DS18B20 probuyla önce suyun gerçek sıcaklığını ölçer, ardından TDS probunun analog çıkışına `1 + 0.02 * (T - 25.0)` sıcaklık kompanzasyon formülünü uygulayarak laboratuvar doğruluğunda ppm sonucu üretir.", "sensors": ["Analog TDS Su İletkenlik Probu", "DS18B20 Su Geçirmez Isı", "SSD1306 OLED"], "sectors": ["Topraksız (Hidroponik) Sera Besin Otomasyonu", "Ev/Sanayi Reverse Osmosis Su Arıtma Filtre Takibi", "Akvaryum & Balık Çiftliği İzleme"], "sectorNote": "Modern topraksız tarım girişimlerinde ve evsel su arıtma kontrolünde doğrudan kullanılan çok değerli bir ölçüm sistemidir.", "wiringNote": "TDS probunun iki metal ucu su içinde kutuplanma yapmaması için alternatif akımla uyarılır (modül kartı bunu kendi içinde yapar). Prob kenarlara değmeyecek şekilde kabın ortasına daldırılmalıdır.", "wiring": [{"mcu": "3V3", "mod": "TDS Sinyal Dönüştürücü", "pin": "VCC (+)", "type": "3.3V Besleme"}, {"mcu": "GND", "mod": "TDS Sinyal Dönüştürücü", "pin": "GND (-)", "type": "Şase"}, {"mcu": "A0", "mod": "TDS Sinyal Dönüştürücü", "pin": "A (Analog Out)", "type": "0–2.3V İletkenlik Sinyali"}, {"mcu": "D5 (GPIO14)", "mod": "DS18B20 Su İçi Prob", "pin": "DQ (4.7kΩ Pull-up ile)", "type": "1-Wire Su Sıcaklığı"}, {"mcu": "D1 / D2", "mod": "SSD1306 OLED", "pin": "SCL / SDA", "type": "ppm & °C Ekranı"}], "libraries": ["OneWire", "DallasTemperature", "Adafruit SSD1306"], "tools": ["ESP8266 NodeMCU", "Gravity Uyumlu Analog TDS Sensör Kiti", "Paslanmaz Çelik Su Geçirmez DS18B20 + 4.7kΩ Direnç", "Bilinen ppm değerinde içme suyu (Kalibrasyon kontrolü için)"], "pros": ["Sıcaklık kompanzasyonu yaptığı için kışın soğuk suda da yazın ılık suda da doğru ppm değeri verir.", "Reverse Osmosis arıtma membranı eskidiğinde (>50 ppm) telefondan filtre değişim bildirimi atabilir."], "cons": ["55°C üzerindeki kaynar sularda TDS probu zarar görür.", "Sudaki mineralin türünü (kalsiyum mu, nitrat mı) ayırt etmez; toplam iyon yoğunluğunu ölçer."], "code": "#include <OneWire.h>\n#include <DallasTemperature.h>\n\n#define ONE_WIRE_BUS D5\nOneWire oneWire(ONE_WIRE_BUS);\nDallasTemperature sensors(&oneWire);\n\nvoid setup() {\n  Serial.begin(115200);\n  sensors.begin();\n}\n\nvoid loop() {\n  sensors.requestTemperatures();\n  float suSicaklik = sensors.getTempCByIndex(0);\n  if (suSicaklik < -10) suSicaklik = 25.0; // Prob hatasında varsayılan\n\n  float voltaj = analogRead(A0) * (3.2 / 1024.0);\n  float sicaklikKatsayisi = 1.0 + 0.02 * (suSicaklik - 25.0);\n  float duzeltilmisV = voltaj / sicaklikKatsayisi;\n\n  float tdsPpm = (133.42 * pow(duzeltilmisV, 3) - 255.86 * pow(duzeltilmisV, 2) + 857.39 * duzeltilmisV) * 0.5;\n  Serial.printf(\"Su Isisi: %.1f C | TDS Saflik: %.0f ppm\\n\", suSicaklik, tdsPpm);\n  delay(1200);\n}"}, {"id": "ESP-26", "mcu": "ESP32", "boardModel": "ESP32 DevKit V1", "category": "Endüstriyel IoT", "purposeType": "Hibrit", "purposeLabel": "Yenilenebilir Enerji & Ar-Ge", "difficulty": "İleri", "power": "5V Harici Servo Hattı", "title": "2 Eksenli Güneş Takip Sistemi (Dual-Axis Solar Tracker) & INA219 Verim Analizörü", "summary": "Dört kadranlı LDR ışık sensör dizisi ve iki eksenli servo mekanizmasıyla güneş panelini gün boyu güneşe dik tutan, üretilen mW gücü INA219 ile canlı ölçen enerji sistemi.", "whatItDoes": "Artı (+) şeklinde bir gölgeleme perdesiyle ayrılmış 4 adet LDR (Sol-Üst, Sağ-Üst, Sol-Alt, Sağ-Alt) ESP32'nin ADC1 kanallarına bağlıdır. Güneş hareket ettikçe gölge düşen tarafın gerilimi değişir; ESP32 yatay (Azimuth) ve dikey (Elevation) servoları sürerek ışık farkını sıfırlar ve INA219 akım/gerilim sensörüyle panelden elde edilen gerçek enerji kazancını raporlar.", "sensors": ["4x LDR + 10kΩ Bölücü", "2x MG996R / SG90 Servo", "INA219 DC Güç Sensörü"], "sectors": ["Güneş Enerji Santralleri (GES) Ar-Ge Prototipleme", "Karavan & Tekne Otonom Şarj Sistemleri", "Üniversite Yenilenebilir Enerji Laboratuvarları"], "sectorNote": "Sabit panellere göre günlük enerji üretimini %25–35 artıran prensibi hem akademik sergilerde hem de yenilenebilir enerji eğitiminde en dikkat çekici projelerden biridir.", "wiringNote": "ÖNEMLİ: ESP32 üzerinde Wi-Fi açıkken ADC2 pinleri çalışmaz! Bu yüzden 4 adet LDR mutlaka **ADC1 pinlerine (GPIO 32, 33, 34, 35)** bağlanmalı ve servolar harici 5V kaynaktan beslenmelidir.", "wiring": [{"mcu": "GPIO 32 / 33 / 34 / 35", "mod": "4'lü LDR Işık Dizisi", "pin": "LU / RU / LD / RD (10kΩ Bölücü)", "type": "ADC1 12-Bit Işık Ölçümü"}, {"mcu": "GPIO 18", "mod": "Yatay (Pan) Servo", "pin": "PWM Sinyal (Turuncu)", "type": "50Hz Azimuth Açısı"}, {"mcu": "GPIO 19", "mod": "Dikey (Tilt) Servo", "pin": "PWM Sinyal (Turuncu)", "type": "50Hz Elevation Açısı"}, {"mcu": "GPIO 21 / 22", "mod": "INA219 Güç Sensörü", "pin": "SDA / SCL", "type": "Panel Voltaj & Akım (mW)"}, {"mcu": "GND", "mod": "Harici 5V Servo Gücü & MCU", "pin": "GND", "type": "Ortak Şase"}], "libraries": ["ESP32Servo (by Kevin Harrington)", "Adafruit INA219", "Wire (Dahili)"], "tools": ["ESP32 DevKit V1", "2 Eksenli Pan-Tilt Servo Mekanizması + 2x Servo Motor", "6V Mini Güneş Paneli + INA219 Akım/Gerilim Modülü", "4 adet Özdeş 5mm LDR + 4 adet 10kΩ %1 Metal Film Direnç"], "pros": ["Sabit güneş panellerinin sabah ve ikindi saatlerindeki açı kaybını ortadan kaldırır.", "INA219 sayesinde 'takip açıkken ve kapalıyken kaç mW üretildi' sorusunu sayısal kanıtla gösterir."], "cons": ["Büyük boyutlu ağır panellerde hobi servosu yerine lineer aktüatör ve H-köprüsü sürücü gerekir.", "Bulutlu havalarda sürekli küçük açı araması yapmaması için yazılımda ölü bölge (deadband toleransı) tanımlanmalıdır."], "code": "#include <ESP32Servo.h>\n#include <Wire.h>\n#include <Adafruit_INA219.h>\n\nServo servoX, servoY;\nAdafruit_INA219 ina219;\n\nint aciX = 90, aciY = 45;\nconst int TOLERANS = 80; // Bulutlu hava ölü bölge eşiği\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  ina219.begin();\n  servoX.attach(18);\n  servoY.attach(19);\n  servoX.write(aciX);\n  servoY.write(aciY);\n}\n\nvoid loop() {\n  int lu = analogRead(32), ru = analogRead(33);\n  int ld = analogRead(34), rd = analogRead(35);\n\n  int ustOrt = (lu + ru) / 2, altOrt = (ld + rd) / 2;\n  int solOrt = (lu + ld) / 2, sagOrt = (ru + rd) / 2;\n\n  if (abs(ustOrt - altOrt) > TOLERANS) {\n    aciY = constrain(aciY + (ustOrt > altOrt ? 1 : -1), 15, 165);\n    servoY.write(aciY);\n  }\n  if (abs(solOrt - sagOrt) > TOLERANS) {\n    aciX = constrain(aciX + (solOrt > sagOrt ? 1 : -1), 10, 170);\n    servoX.write(aciX);\n  }\n\n  float gucMw = ina219.getPower_mW();\n  Serial.printf(\"Aci [X:%d Y:%d] | Panel Uretimi: %.1f mW\\n\", aciX, aciY, gucMw);\n  delay(60);\n}"}];
+
+        let activeProjectIdx = 0;
+        let activeTab = 'overview';
+        let activeSecFilter = 'all';
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // Dynamic Gold & Matte-Black SVG Wiring Schematic Generator
+        function renderWiringSvg(proj, largeMode) {
+            const wires = proj.wiring || [];
+            // Group pins by target sensor/module
+            const groups = [];
+            wires.forEach(w => {
+                let g = groups.find(x => x.mod === w.mod);
+                if (!g) { g = { mod: w.mod, items: [] }; groups.push(g); }
+                g.items.push(w);
+            });
+
+            const totalRows = Math.max(wires.length, 4);
+            const svgH = Math.max(290, 90 + totalRows * 38 + groups.length * 18);
+            const mcuH = Math.max(190, 62 + wires.length * 34);
+            const mcuY = 36;
+
+            function wireColor(sig) {
+                const s = (sig || '').toUpperCase();
+                if (s.includes('VCC') || s.includes('5V') || s.includes('3.3V') || s.includes('3V3') || s.includes('GÜÇ')) return '#ef4444';
+                if (s.includes('GND') || s.includes('ŞASE')) return '#94a3b8';
+                if (s.includes('SCL') || s.includes('SCK') || s.includes('CLK') || s.includes('SAAT')) return '#f1d382';
+                if (s.includes('SDA') || s.includes('MOSI') || s.includes('TX') || s.includes('RX') || s.includes('DATA')) return '#34d399';
+                return '#38bdf8';
+            }
+
+            let mcuPads = '';
+            let sensorBoxes = '';
+            let traceLines = '';
+
+            let globalIdx = 0;
+            let currentRightY = 36;
+
+            groups.forEach((grp, gIdx) => {
+                const boxH = 44 + grp.items.length * 32;
+                const boxX = 560;
+                const boxW = 285;
+                const boxY = currentRightY;
+
+                sensorBoxes += `
+                    <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="12" fill="#10131b" stroke="#d4af37" stroke-width="1.5"/>
+                    <rect x="${boxX}" y="${boxY}" width="${boxW}" height="30" rx="12" fill="rgba(212,175,55,0.14)"/>
+                    <text x="${boxX + 16}" y="${boxY + 20}" fill="#f1d382" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="700">${escapeHtml(grp.mod)}</text>
+                `;
+
+                grp.items.forEach((w, pIdx) => {
+                    const leftPadY = mcuY + 56 + globalIdx * 32;
+                    const rightPadY = boxY + 48 + pIdx * 30;
+                    const col = wireColor(w.type + ' ' + w.mcu + ' ' + w.pin);
+                    const isData = !(col === '#ef4444' || col === '#94a3b8');
+                    const midX = 330 + (globalIdx * 19) % 180;
+
+                    // MCU Right-side Pin Pad
+                    mcuPads += `
+                        <rect x="236" y="${leftPadY - 6}" width="14" height="12" rx="3" fill="#d4af37"/>
+                        <text x="228" y="${leftPadY + 4}" fill="#f5f6f8" font-size="11" font-family="JetBrains Mono, monospace" font-weight="600" text-anchor="end">${escapeHtml(w.mcu)}</text>
+                    `;
+
+                    // Sensor Left-side Pin Pad
+                    sensorBoxes += `
+                        <rect x="${boxX - 8}" y="${rightPadY - 6}" width="14" height="12" rx="3" fill="${col}"/>
+                        <text x="${boxX + 14}" y="${rightPadY + 4}" fill="#e5e7eb" font-size="11" font-family="JetBrains Mono, monospace">${escapeHtml(w.pin)}</text>
+                        <text x="${boxX + boxW - 12}" y="${rightPadY + 4}" fill="#9ca3af" font-size="9.5" font-family="Inter, sans-serif" text-anchor="end">${escapeHtml(w.type)}</text>
+                    `;
+
+                    // Orthogonal Trace
+                    const pathD = `M 250 ${leftPadY} L ${midX} ${leftPadY} L ${midX} ${rightPadY} L ${boxX - 8} ${rightPadY}`;
+                    traceLines += `
+                        <path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" opacity="0.42"/>
+                        <path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" class="${isData ? 'anim-wire' : ''}"/>
+                        <circle cx="${midX}" cy="${leftPadY}" r="3" fill="${col}"/>
+                    `;
+                    globalIdx++;
+                });
+
+                currentRightY += boxH + 18;
+            });
+
+            const finalH = Math.max(svgH, currentRightY + 20, mcuY + mcuH + 24);
+
+            return `
+                <svg viewBox="0 0 875 ${finalH}" width="100%" style="min-width:${largeMode ? '760px' : '660px'}; display:block;">
+                    <defs>
+                        <pattern id="pcbGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(212,175,55,0.05)" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="875" height="${finalH}" rx="12" fill="url(#pcbGrid)"/>
+
+                    <!-- MCU Board -->
+                    <rect x="28" y="${mcuY}" width="214" height="${mcuH}" rx="14" fill="#0d1017" stroke="#f1d382" stroke-width="2"/>
+                    <rect x="88" y="${mcuY - 8}" width="94" height="18" rx="4" fill="#272b36" stroke="#9ca3af" stroke-width="1"/>
+                    <text x="135" y="${mcuY + 4}" fill="#e5e7eb" font-size="8.5" font-family="monospace" text-anchor="middle">USB-UART</text>
+                    <text x="44" y="${mcuY + 30}" fill="#f1d382" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="800">${escapeHtml(proj.boardModel)}</text>
+                    <line x1="42" y1="${mcuY + 40}" x2="228" y2="${mcuY + 40}" stroke="rgba(212,175,55,0.25)" stroke-width="1"/>
+
+                    ${traceLines}
+                    ${mcuPads}
+                    ${sensorBoxes}
+                </svg>
+            `;
+        }
+
+        function getFilteredList() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const mcu = document.getElementById('mcuSelect').value;
+            const purp = document.getElementById('purposeSelect').value;
+
+            return ESP_PROJECTS.filter(p => {
+                if (mcu !== 'all' && p.mcu !== mcu) return false;
+                if (purp !== 'all' && p.purposeType !== purp) return false;
+                if (activeSecFilter !== 'all' && p.category !== activeSecFilter) return false;
+                if (q) {
+                    const hay = (p.id + ' ' + p.title + ' ' + p.summary + ' ' + p.sensors.join(' ') + ' ' + p.sectors.join(' ')).toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderGrid() {
+            const list = getFilteredList();
+            document.getElementById('resultCount').textContent = `${list.length} / ${ESP_PROJECTS.length} Proje Gösteriliyor`;
+
+            const grid = document.getElementById('espGrid');
+            if (!list.length) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px; color:var(--text-secondary);">Arama kriterlerine uygun proje bulunamadı. Filtreleri sıfırlamayı deneyin.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const realIdx = ESP_PROJECTS.findIndex(x => x.id === p.id);
+                const mcuCls = p.mcu === 'ESP32' ? 'mcu-esp32' : 'mcu-esp8266';
+                const purpCls = p.purposeType === 'Eğlence' ? 'fun' : (p.purposeType === 'Endüstriyel' ? 'ind' : '');
+                return `
+                    <article class="esp-card" onclick="openBlueprint(${realIdx})">
+                        <div>
+                            <div class="card-badges">
+                                <span class="mcu-badge ${mcuCls}">${p.id} • ${p.mcu}</span>
+                                <span class="purpose-pill ${purpCls}">${p.purposeLabel}</span>
+                            </div>
+                            <h3>${p.title}</h3>
+                            <p>${p.summary}</p>
+                        </div>
+                        <div>
+                            <div class="sensor-tags">
+                                ${p.sensors.slice(0, 4).map(s => `<span class="s-tag">${s}</span>`).join('')}
+                            </div>
+                            <div class="card-foot">
+                                <span>ŞEMA • KOD • SEKTÖR</span>
+                                <span>AÇ →</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openBlueprint(idx, tabName) {
+            activeProjectIdx = (idx + ESP_PROJECTS.length) % ESP_PROJECTS.length;
+            activeTab = tabName || 'overview';
+            const p = ESP_PROJECTS[activeProjectIdx];
+
+            const mcuEl = document.getElementById('bpMcuBadge');
+            mcuEl.textContent = `${p.id} • ${p.boardModel}`;
+            mcuEl.className = 'mcu-badge ' + (p.mcu === 'ESP32' ? 'mcu-esp32' : 'mcu-esp8266');
+
+            document.getElementById('bpPurposeBadge').textContent = `${p.purposeLabel} • ${p.category}`;
+            document.getElementById('bpDiffBadge').textContent = `Zorluk: ${p.difficulty} | Güç: ${p.power}`;
+            document.getElementById('bpTitle').textContent = p.title;
+            document.getElementById('bpIndexTxt').textContent = `${activeProjectIdx + 1} / ${ESP_PROJECTS.length}`;
+
+            renderBpTab();
+            document.getElementById('bpBackdrop').classList.add('open');
+            if (history.replaceState) history.replaceState(null, '', '#' + p.id);
+        }
+
+        function renderBpTab() {
+            const p = ESP_PROJECTS[activeProjectIdx];
+            document.querySelectorAll('#bpTabs .bp-tab').forEach(b => {
+                b.classList.toggle('active', b.dataset.tab === activeTab);
+            });
+
+            const box = document.getElementById('bpContent');
+
+            if (activeTab === 'overview') {
+                box.innerHTML = `
+                    <div class="bp-box" style="border-color:var(--gold-border);">
+                        <h4>📌 Proje Ne Yapar &amp; Çalışma Prensibi</h4>
+                        <p style="color:#e5e7eb; font-size:0.95rem; line-height:1.75;">${p.whatItDoes}</p>
+                    </div>
+
+                    <div class="info-grid-2">
+                        <div class="bp-box">
+                            <h4>🏭 Hangi Sektörlerde Kullanılabilir?</h4>
+                            <ul>${p.sectors.map(s => `<li><strong style="color:#fff;">${s}</strong></li>`).join('')}</ul>
+                        </div>
+                        <div class="bp-box">
+                            <h4>🎯 Kullanım Amacı &amp; Karakteristiği</h4>
+                            <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:10px;">
+                                <strong style="color:var(--gold-200);">Sınıf:</strong> ${p.purposeLabel} (${p.purposeType})
+                            </p>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">${p.sectorNote}</p>
+                        </div>
+                    </div>
+                `;
+            } else if (activeTab === 'wiring') {
+                box.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                        <div class="mono" style="font-size:0.76rem; color:var(--gold-200);">
+                            // OTOMATİK ÇİZİLEN PİN-TO-PİN BAĞLANTI ŞEMASI (KIRMIZI: GÜÇ, GRİ: GND, ALTIN/YEŞİL: VERİ)
+                        </div>
+                        <button type="button" class="btn-gold" onclick="openNestedSchematic()">
+                            🔍 Tam Ekran Şema &amp; Elektriksel Güvenlik Denetimi (Alt Pencere)
+                        </button>
+                    </div>
+
+                    <div class="schematic-stage">
+                        ${renderWiringSvg(p, false)}
+                    </div>
+
+                    <div class="bp-box" style="margin-bottom:16px; border-color:rgba(245,158,11,0.4);">
+                        <h4 style="color:#fbbf24;">⚡ Kritik Donanım &amp; Besleme Notu</h4>
+                        <p style="font-size:0.88rem; color:#fde68a;">${p.wiringNote}</p>
+                    </div>
+
+                    <div class="bp-box">
+                        <h4>🔌 Pin-to-Pin Bağlantı Noktaları Tablosu</h4>
+                        <table class="pin-table">
+                            <thead>
+                                <tr>
+                                    <th>${p.mcu} Pini</th>
+                                    <th>Hedef Sensör / Modül</th>
+                                    <th>Modül Pini</th>
+                                    <th>Sinyal / Görev</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${p.wiring.map(w => `
+                                    <tr>
+                                        <td class="mono" style="color:var(--gold-200); font-weight:700;">${escapeHtml(w.mcu)}</td>
+                                        <td><strong>${escapeHtml(w.mod)}</strong></td>
+                                        <td class="mono">${escapeHtml(w.pin)}</td>
+                                        <td style="color:var(--text-secondary);">${escapeHtml(w.type)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (activeTab === 'libs') {
+                box.innerHTML = `
+                    <div class="info-grid-2" style="margin-top:0;">
+                        <div class="bp-box" style="border-color:var(--gold-border);">
+                            <h4>📚 Arduino IDE Gerekli Kütüphaneler</h4>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+                                Arduino IDE → Tools → Manage Libraries ekranından aratıp kuracağınız kütüphaneler:
+                            </p>
+                            <ul>
+                                ${p.libraries.map(l => `<li><code class="mono" style="color:var(--gold-200);">${escapeHtml(l)}</code></li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="bp-box">
+                            <h4>🧰 Sensörler &amp; Gerekli Ek Araçlar (BOM)</h4>
+                            <ul>
+                                ${p.tools.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bp-box" style="margin-top:16px;">
+                        <h4>⚙️ Arduino IDE Kart Yöneticisi (Board Manager) Hazırlığı</h4>
+                        <p style="font-size:0.86rem; color:var(--text-secondary);">
+                            <strong>File → Preferences → Additional Boards Manager URLs</strong> satırına
+                            <code class="mono" style="color:var(--gold-200);">${p.mcu === 'ESP32' ? 'https://espressif.github.io/arduino-esp32/package_esp32_index.json' : 'http://arduino.esp8266.com/stable/package_esp8266com_index.json'}</code>
+                            adresini ekleyip <strong>Boards Manager</strong> üzerinden <strong>${p.mcu === 'ESP32' ? 'esp32 by Espressif Systems' : 'esp8266 by ESP8266 Community'}</strong> paketini yükleyin. Detaylı kurulum ve yasaklı boot pinleri için <a href="donanim-rehberi.html" style="color:var(--gold-200);">Pinout &amp; IDE Rehberi</a> sayfasını açabilirsiniz.
+                        </p>
+                    </div>
+                `;
+            } else if (activeTab === 'code') {
+                box.innerHTML = `
+                    <div class="code-box-wrap">
+                        <div class="code-box-head">
+                            <span class="mono" style="font-size:0.76rem; color:var(--gold-200);">
+                                ${p.id.toLowerCase()}_${p.mcu.toLowerCase()}.ino • Arduino IDE C++
+                            </span>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn-matte" id="copyInoBtn" onclick="copyCurrentCode()" style="padding:6px 12px; font-size:0.72rem;">
+                                    📋 Kodu Kopyala
+                                </button>
+                                <button type="button" class="btn-gold" onclick="downloadCurrentIno()" style="padding:6px 12px; font-size:0.72rem;">
+                                    📥 .ino İndir
+                                </button>
+                            </div>
+                        </div>
+                        <pre class="code-pre">${escapeHtml(p.code)}</pre>
+                    </div>
+                `;
+            } else if (activeTab === 'proscons') {
+                box.innerHTML = `
+                    <div class="info-grid-2" style="margin-top:0;">
+                        <div class="bp-box" style="border-color:rgba(16,185,129,0.4);">
+                            <h4 style="color:#34d399;">✓ Projenin Artıları (Güçlü Yönleri)</h4>
+                            <ul>${p.pros.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+                        </div>
+                        <div class="bp-box" style="border-color:rgba(239,68,68,0.4);">
+                            <h4 style="color:#f87171;">− Projenin Eksileri &amp; Sınırları</h4>
+                            <ul>${p.cons.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function openNestedSchematic() {
+            const p = ESP_PROJECTS[activeProjectIdx];
+            document.getElementById('nestedTitle').textContent = `${p.id} — ${p.title} (Büyütülmüş Devre & Pin Güvenlik Raporu)`;
+            const bootWarn = p.mcu === 'ESP32'
+                ? 'ESP32 üzerinde GPIO 34, 35, 36 (VP) ve 39 (VN) yalnızca GİRİŞ (Input-Only) pinleridir; çıkış veya dahili pull-up verilemez. Wi-Fi aktifken ADC2 pinleri yerine ADC1 (GPIO 32–39) tercih edilmelidir.'
+                : 'ESP8266 NodeMCU üzerinde D8 (GPIO15) açılışta LOW, D3 (GPIO0) ve D4 (GPIO2) ise HIGH olmalıdır; aksi halde kart yükleme modunda takılı kalır. Analog giriş (A0) maksimum 3.2V (NodeMCU bölücü ile) kabul eder.';
+
+            document.getElementById('nestedBody').innerHTML = `
+                <div class="schematic-stage">
+                    ${renderWiringSvg(p, true)}
+                </div>
+                <div class="info-grid-2">
+                    <div class="bp-box">
+                        <h4>🛡️ ${p.mcu} Elektriksel Koruma Kuralları</h4>
+                        <p style="font-size:0.86rem; color:var(--text-secondary);">${bootWarn}</p>
+                    </div>
+                    <div class="bp-box">
+                        <h4>🔧 Saha Devreye Alma Notu</h4>
+                        <p style="font-size:0.86rem; color:#fde68a;">${escapeHtml(p.wiringNote)}</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('nestedBackdrop').classList.add('open');
+        }
+
+        function copyCurrentCode() {
+            const p = ESP_PROJECTS[activeProjectIdx];
+            navigator.clipboard.writeText(p.code).then(() => {
+                const btn = document.getElementById('copyInoBtn');
+                if (btn) {
+                    btn.textContent = '✓ Kopyalandı';
+                    setTimeout(() => { btn.textContent = '📋 Kodu Kopyala'; }, 1800);
+                }
+            });
+        }
+
+        function downloadCurrentIno() {
+            const p = ESP_PROJECTS[activeProjectIdx];
+            const blob = new Blob([p.code], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${p.id.toLowerCase()}_${p.mcu.toLowerCase()}.ino`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function stepProject(dir) {
+            openBlueprint(activeProjectIdx + dir, activeTab);
+        }
+
+        function closeBpModal() {
+            document.getElementById('bpBackdrop').classList.remove('open');
+        }
+
+        function closeNestedModal() {
+            document.getElementById('nestedBackdrop').classList.remove('open');
+        }
+
+        document.querySelectorAll('#bpTabs .bp-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTab = btn.dataset.tab;
+                renderBpTab();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderGrid);
+        document.getElementById('mcuSelect').addEventListener('change', renderGrid);
+        document.getElementById('purposeSelect').addEventListener('change', renderGrid);
+
+        document.querySelectorAll('#catChips .s-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('#catChips .s-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                activeSecFilter = chip.dataset.sec;
+                renderGrid();
+            });
+        });
+
+        document.getElementById('bpBackdrop').addEventListener('click', e => { if (e.target.id === 'bpBackdrop') closeBpModal(); });
+        document.getElementById('nestedBackdrop').addEventListener('click', e => { if (e.target.id === 'nestedBackdrop') closeNestedModal(); });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('nestedBackdrop').classList.contains('open')) closeNestedModal();
+                else if (document.getElementById('bpBackdrop').classList.contains('open')) closeBpModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGrid();
+            const hash = window.location.hash.replace('#', '').toUpperCase();
+            if (hash) {
+                const idx = ESP_PROJECTS.findIndex(p => p.id === hash);
+                if (idx !== -1) openBlueprint(idx);
+            }
+        });
+    </script>
+</body>
+</html>

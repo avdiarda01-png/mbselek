@@ -343,26 +343,56 @@
     <div id="aas-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="aas-gate-heading">
         <div class="aas-gate-card">
             <div class="aas-gate-badge">A</div>
-            <div class="aas-gate-kicker">AVDİ ARDA SANCAKLI • TECRÜBE &amp; DENEYİM</div>
-            <h2 id="aas-gate-heading" class="aas-gate-title">Tecrübe ve Deneyim Portfolyosu</h2>
+            <div class="aas-gate-kicker">ARDA SANCAKLI • MÜHENDİSLİK &amp; AR-GE PORTFOLYOSU</div>
+            <h2 id="aas-gate-heading" class="aas-gate-title">Tecrübe, Sistem Mimarisi &amp; Proje Laboratuvarı</h2>
             <p class="aas-gate-desc">
-                Donanım, otomasyon ve yazılım alanındaki saha tecrübemi, geliştirdiğim sistemleri ve deneyimlerimi incelemek için <strong>EVET</strong>, Ege MYO Proje Portalı'nda kalmak için <strong>HAYIR</strong> seçin.
+                Gömülü sistemler, yüksek hızlı veritabanı mimarisi ve 26 detaylı ESP32/ESP8266 projesini içeren portfolyoyu açmak için <strong>EVET</strong>, Ege Üniversitesi MYO Proje Portalı'na devam etmek için <strong>HAYIR</strong> seçin.
             </p>
             <div class="aas-gate-actions">
-                <button type="button" id="aas-btn-yes" class="aas-gate-btn aas-gate-btn-yes">EVET</button>
-                <button type="button" id="aas-btn-no" class="aas-gate-btn aas-gate-btn-no">HAYIR</button>
+                <button type="button" id="aas-btn-yes" class="aas-gate-btn aas-gate-btn-yes" onclick="window.location.href='portfoy.html'">EVET</button>
+                <button type="button" id="aas-btn-no" class="aas-gate-btn aas-gate-btn-no" onclick="window.__enterEgePortal && window.__enterEgePortal()">HAYIR (Ege Portalı)</button>
             </div>
         </div>
     </div>
-    <script>
+    <a id="aas-floating-switch" href="portfoy.html" style="display:none; position:fixed; right:18px; bottom:18px; z-index:9990; background:linear-gradient(135deg,#14161d,#090a0d); color:#DFC06E; border:1px solid rgba(200,164,77,0.55); padding:10px 16px; border-radius:999px; font-family:system-ui,sans-serif; font-size:12px; font-weight:700; letter-spacing:0.04em; text-decoration:none; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+        ⚡ Arda Sancaklı Portfolyo &#8594;
+    </a>
+    <script data-cfasync="false">
         (function () {
             var overlay = document.getElementById('aas-gate-overlay');
-            var btnYes = document.getElementById('aas-btn-yes');
-            var btnNo = document.getElementById('aas-btn-no');
+            var switchBtn = document.getElementById('aas-floating-switch');
 
-            if (window.location.search.indexOf('portal=1') !== -1) {
-                overlay.remove();
-                if (window.history && window.history.replaceState) {
+            function unlockAndShowPortal(saveSession) {
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                if (overlay) {
+                    overlay.style.transition = 'opacity 0.22s ease';
+                    overlay.style.opacity = '0';
+                    overlay.style.pointerEvents = 'none';
+                    setTimeout(function () {
+                        if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                    }, 230);
+                }
+                if (switchBtn) switchBtn.style.display = 'inline-flex';
+                if (saveSession) {
+                    try { sessionStorage.setItem('mbselek_ege_portal', '1'); } catch (e) {}
+                }
+            }
+
+            window.__enterEgePortal = function () {
+                unlockAndShowPortal(true);
+            };
+
+            var fromPortalParam = window.location.search.indexOf('portal=1') !== -1;
+            var hasSession = false;
+            try { hasSession = sessionStorage.getItem('mbselek_ege_portal') === '1'; } catch (e) {}
+
+            if (fromPortalParam || hasSession) {
+                if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                if (switchBtn) switchBtn.style.display = 'inline-flex';
+                if (fromPortalParam && window.history && window.history.replaceState) {
                     window.history.replaceState({}, document.title, window.location.pathname);
                 }
                 return;
@@ -371,15 +401,19 @@
             document.documentElement.style.overflow = 'hidden';
             document.body.style.overflow = 'hidden';
 
-            btnYes.addEventListener('click', function () {
-                window.location.href = 'portfoy.html';
-            });
-
-            btnNo.addEventListener('click', function () {
-                overlay.remove();
-                document.documentElement.style.overflow = '';
-                document.body.style.overflow = '';
-            });
+            var btnYes = document.getElementById('aas-btn-yes');
+            var btnNo = document.getElementById('aas-btn-no');
+            if (btnYes) {
+                btnYes.addEventListener('click', function () {
+                    window.location.href = 'portfoy.html';
+                });
+            }
+            if (btnNo) {
+                btnNo.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    unlockAndShowPortal(true);
+                });
+            }
         })();
     </script>
 
