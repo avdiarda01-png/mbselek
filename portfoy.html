@@ -217,49 +217,52 @@
         .brand-id {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             text-decoration: none;
+            flex-shrink: 0;
         }
 
         .crest-hex {
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: linear-gradient(145deg, #1b1e26, #090a0d);
             border: 1.5px solid var(--gold-300);
-            border-radius: 12px;
+            border-radius: 11px;
             color: var(--gold-200);
             font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
             flex-shrink: 0;
         }
 
         .brand-name {
             font-family: var(--font-display);
-            font-size: 1.05rem;
+            font-size: 0.98rem;
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             color: #fff;
+            white-space: nowrap;
         }
 
         .brand-role {
-            font-size: 0.66rem;
+            font-size: 0.62rem;
             color: var(--gold-200);
-            letter-spacing: 0.1em;
+            letter-spacing: 0.07em;
             text-transform: uppercase;
             display: block;
+            white-space: nowrap;
         }
 
         .nav-menu {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             background: rgba(255, 255, 255, 0.025);
-            padding: 5px;
+            padding: 4px;
             border-radius: 12px;
             border: 1px solid var(--subtle-border);
         }
@@ -267,11 +270,11 @@
         .nav-menu a {
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            padding: 8px 13px;
+            padding: 7px 10px;
             border-radius: 8px;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.02em;
             transition: all 0.2s;
             white-space: nowrap;
         }
@@ -1004,7 +1007,7 @@
         /* =========================================
            RESPONSIVE BREAKPOINTS
            ========================================= */
-        @media (max-width: 1120px) {
+        @media (max-width: 1220px) {
             .nav-menu { display: none; }
             .mob-toggle { display: inline-flex; align-items: center; justify-content: center; }
             .hero-grid, .lab-mega-banner, .contact-panel { grid-template-columns: 1fr; }
