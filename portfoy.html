@@ -1005,6 +1005,31 @@
             color: var(--text-secondary);
         }
 
+        @keyframes pfWireDraw1 {
+            0%, 10% { stroke-dashoffset: 260; opacity: 0.18; }
+            28%, 88% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.22; }
+        }
+        @keyframes pfWireDraw2 {
+            0%, 30% { stroke-dashoffset: 260; opacity: 0.18; }
+            48%, 88% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.22; }
+        }
+        @keyframes pfWireDraw3 {
+            0%, 50% { stroke-dashoffset: 260; opacity: 0.18; }
+            68%, 88% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.22; }
+        }
+        @keyframes pfWireDraw4 {
+            0%, 68% { stroke-dashoffset: 260; opacity: 0.18; }
+            85%, 92% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.22; }
+        }
+        .pf-w1 { stroke-dasharray: 260; animation: pfWireDraw1 4.6s ease-in-out infinite; }
+        .pf-w2 { stroke-dasharray: 260; animation: pfWireDraw2 4.6s ease-in-out infinite; }
+        .pf-w3 { stroke-dasharray: 260; animation: pfWireDraw3 4.6s ease-in-out infinite; }
+        .pf-w4 { stroke-dasharray: 260; animation: pfWireDraw4 4.6s ease-in-out infinite; }
+
         /* =========================================
            GOLD MATTE PRIVATE ACCESS ("ÖZEL GİRİŞ")
            ========================================= */
@@ -1284,7 +1309,7 @@
 
             <nav class="nav-menu" aria-label="Ana Portfolyo Menüsü">
                 <a href="#mimari">Mimari</a>
-                <a href="esp-laboratuvar.html" class="highlight-lab">⚡ 26 ESP Lab</a>
+                <a href="esp-laboratuvar.html" class="highlight-lab">⚡ 40 ESP Proje</a>
                 <a href="donanim-rehberi.html">🔌 Pinout</a>
                 <a href="#protokoller">Protokoller</a>
                 <a href="#envanter">Envanter (13)</a>
@@ -1301,7 +1326,7 @@
         </div>
 
         <div class="mob-drawer" id="mobDrawer">
-            <a href="esp-laboratuvar.html" style="border-color: var(--gold-300); color: var(--gold-200);">⚡ 26 ESP32 &amp; ESP8266 Proje Laboratuvarı (Şemalı + Kodlu)</a>
+            <a href="esp-laboratuvar.html" style="border-color: var(--gold-300); color: var(--gold-200);">⚡ 40 ESP32 &amp; ESP8266 Projesi (Adım Adım Kablo Animasyonlu)</a>
             <a href="donanim-rehberi.html">🔌 ESP32 &amp; ESP8266 Pinout ve Arduino IDE Rehberi</a>
             <a href="#protokoller">📡 Haberleşme &amp; Veri Protokolleri</a>
             <a href="#envanter">🗂️ 13 Saha &amp; Akademik Proje Envanteri</a>
@@ -1329,7 +1354,7 @@
 
                 <div class="cta-cluster">
                     <a href="esp-laboratuvar.html" class="btn-gold">
-                        ⚡ 26 ESP32 &amp; ESP8266 PROJE LABORATUVARINI AÇ ↗
+                        ⚡ 40 ESP32 &amp; ESP8266 PROJE MERKEZİNİ AÇ ↗
                     </a>
                     <a href="donanim-rehberi.html" class="btn-matte">
                         🔌 PINOUT &amp; ARDUINO IDE REHBERİ
@@ -1341,8 +1366,8 @@
 
                 <div class="kpi-strip">
                     <div class="kpi-box">
-                        <div class="val">26 Lab + 13 Saha</div>
-                        <div class="lbl">Şemalı &amp; Kodlu Mühendislik Projesi</div>
+                        <div class="val">40 ESP + 13 Saha</div>
+                        <div class="lbl">Animasyonlu Şema &amp; Doğrulanmış Kod</div>
                     </div>
                     <div class="kpi-box">
                         <div class="val">Milyar+ Satır</div>
@@ -1416,21 +1441,50 @@
         </div>
     </section>
 
-    <!-- 2. MEGA LAUNCHPAD: 26 ESP32 & ESP8266 PROJECTS LAB -->
+    <!-- 2. MEGA LAUNCHPAD: 40 ESP32 & ESP8266 PROJECTS LAB -->
     <section class="sec-wrap">
         <div class="container">
             <div class="lab-mega-banner">
                 <div>
-                    <div class="sec-eyebrow">// YENİ NESİL GÖMÜLÜ SİSTEM ANSİKLOPEDİSİ</div>
+                    <div class="sec-eyebrow">// 1 SAYFA = 1 PROJE • ADIM ADIM KABLO ÇEKİMİ &amp; ARDUINO IDE KODU</div>
                     <h2 class="sec-heading" style="margin-bottom: 14px;">
-                        ESP32 &amp; ESP8266 İle Yapılan <span class="gold-text">26 Detaylı Mühendislik Projesi</span>
+                        ESP32 &amp; ESP8266 İle <span class="gold-text">40 Sade, Animasyonlu ve Doğrulanmış Proje</span>
                     </h2>
-                    <p style="color: var(--text-secondary); font-size: 0.96rem; margin-bottom: 24px;">
-                        Her biri için <strong>pin-to-pin bağlantı tablosu</strong>, otomatik çizilen <strong>altın/siyah SVG bağlantı şeması</strong>, <strong>Arduino IDE kütüphaneleri</strong>, tek tıkla kopyalanabilir ve indirilebilir <strong>tam `.ino` kaynak kodu</strong>, gerekli ölçüm/montaj araçları, <strong>artıları &amp; eksileri</strong> ve <strong>eğlence mi yoksa hangi endüstriyel sektörde kullanılabileceği</strong> ayrıntılı olarak hazırlandı.
+                    <p style="color: var(--text-secondary); font-size: 0.96rem; margin-bottom: 18px;">
+                        Her proje <strong>kendi tam ekran sayfasında</strong> açılır. Kart üzerinden sensöre hangi kablonun hangi pine bağlanacağını <strong>tek tek çizilen animasyonla</strong> izleyebilir, malzeme ve kütüphane listesini görebilir ve %100 pin kontrolünden geçmiş çalışır <strong>`.ino` kaynak kodunu</strong> tek tıkla kopyalayabilirsiniz.
                     </p>
+
+                    <!-- Live Step-by-Step Cable Drawing Mini Preview -->
+                    <div style="background:#080b11; border:1px solid rgba(212,175,55,0.28); border-radius:14px; padding:12px 14px; margin-bottom:20px;">
+                        <div class="mono" style="font-size:0.7rem; color:var(--gold-200); display:flex; justify-content:space-between; margin-bottom:8px;">
+                            <span>CANLI KABLO ÇEKİMİ ÖNİZLEMESİ</span>
+                            <span>TEK TEK PİN EŞLEŞME</span>
+                        </div>
+                        <svg viewBox="0 0 460 132" width="100%" style="display:block;">
+                            <rect x="10" y="10" width="122" height="112" rx="10" fill="#101826" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="71" y="30" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">ESP32 / ESP8266</text>
+                            <text x="22" y="52" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">3V3 / 5V</text>
+                            <text x="22" y="70" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GND</text>
+                            <text x="22" y="88" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GPIO 21 / D2</text>
+                            <text x="22" y="106" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GPIO 22 / D1</text>
+
+                            <path d="M 132 49 L 210 49 L 210 44 L 316 44" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" class="pf-w1"/>
+                            <path d="M 132 67 L 228 67 L 228 64 L 316 64" fill="none" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round" class="pf-w2"/>
+                            <path d="M 132 85 L 246 85 L 246 84 L 316 84" fill="none" stroke="#eab308" stroke-width="2.8" stroke-linecap="round" class="pf-w3"/>
+                            <path d="M 132 103 L 264 103 L 264 104 L 316 104" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" class="pf-w4"/>
+
+                            <rect x="316" y="12" width="134" height="108" rx="10" fill="#131926" stroke="#d4af37" stroke-width="1.5"/>
+                            <text x="383" y="29" fill="#f1d382" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">SENSÖR &amp; MODÜL</text>
+                            <text x="328" y="47" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">VCC (Besleme)</text>
+                            <text x="328" y="67" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">GND (Şase)</text>
+                            <text x="328" y="87" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">SDA / TRIG / OUT</text>
+                            <text x="328" y="107" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">SCL / ECHO / PWM</text>
+                        </svg>
+                    </div>
+
                     <div style="display: flex; flex-wrap: wrap; gap: 12px;">
                         <a href="esp-laboratuvar.html" class="btn-gold">
-                            🔬 26 PROJELİK LABORATUVARI TAM EKRAN AÇ ↗
+                            ⚡ TÜM 40 PROJEYİ GÖRÜNTÜLE ↗
                         </a>
                         <a href="donanim-rehberi.html" class="btn-matte">
                             📐 KART PIN HARİTASI &amp; ARDUINO KURULUMU ↗
@@ -1439,25 +1493,35 @@
                 </div>
 
                 <div class="lab-preview-cards">
-                    <a href="esp-laboratuvar.html#ESP-01" class="mini-esp-card">
-                        <span>ESP32 • LD2410C RADAR</span>
-                        <strong>24GHz mmWave Nefes &amp; Varlık Radarı</strong>
-                        <small>Akıllı Bina &amp; Yaşlı Bakım • Şema + Kod →</small>
+                    <a href="esp-proje.html?id=ESP-27" class="mini-esp-card">
+                        <span>#27 • ESP8266 • DHT22</span>
+                        <strong>DHT22 Sıcaklık &amp; Nem Canlı Web Sunucusu</strong>
+                        <small>3 Kablo • Tek Tek Animasyon + Kod →</small>
                     </a>
-                    <a href="esp-laboratuvar.html#ESP-06" class="mini-esp-card">
-                        <span>ESP32 • INMP441 I2S FFT</span>
-                        <strong>Gerçek Zamanlı Ses Spektrum Matrisi</strong>
-                        <small>Eğlence &amp; Sahne Sistemleri • Şema + Kod →</small>
+                    <a href="esp-proje.html?id=ESP-28" class="mini-esp-card">
+                        <span>#28 • ESP32 • 4 KANAL RÖLE</span>
+                        <strong>Telefondan 4 Kanallı Akıllı Ev Röle Panosu</strong>
+                        <small>6 Kablo • Tek Tek Animasyon + Kod →</small>
                     </a>
-                    <a href="esp-laboratuvar.html#ESP-07" class="mini-esp-card">
-                        <span>ESP32 • MAX485 MODBUS</span>
-                        <strong>RS485 Endüstriyel PLC Bulut Geçidi</strong>
-                        <small>Fabrika Otomasyonu (IIoT) • Şema + Kod →</small>
+                    <a href="esp-proje.html?id=ESP-29" class="mini-esp-card">
+                        <span>#29 • ESP8266 • HC-SR04 + LCD</span>
+                        <strong>Ultrasonik Su Seviye &amp; 16x2 I2C LCD Ekran</strong>
+                        <small>8 Kablo • Tek Tek Animasyon + Kod →</small>
                     </a>
-                    <a href="esp-laboratuvar.html#ESP-02" class="mini-esp-card">
-                        <span>ESP8266 • SCT-013 + ADS1115</span>
-                        <strong>Kelepçe Akım Trafolu Enerji Analizörü</strong>
-                        <small>Enerji Yönetimi • Şema + Kod →</small>
+                    <a href="esp-proje.html?id=ESP-34" class="mini-esp-card">
+                        <span>#34 • ESP32 • L298N SÜRÜCÜ</span>
+                        <strong>Telefon Kumandalı Wi-Fi Akıllı Robot Araç</strong>
+                        <small>8 Kablo • Tek Tek Animasyon + Kod →</small>
+                    </a>
+                    <a href="esp-proje.html?id=ESP-01" class="mini-esp-card">
+                        <span>#01 • ESP32 • LD2410C RADAR</span>
+                        <strong>24GHz mmWave İnsan Varlığı &amp; Nefes Radarı</strong>
+                        <small>11 Kablo • Tek Tek Animasyon + Kod →</small>
+                    </a>
+                    <a href="esp-proje.html?id=ESP-38" class="mini-esp-card">
+                        <span>#38 • ESP32 • 4x4 KEYPAD + OLED</span>
+                        <strong>4x4 Tuş Takımı &amp; OLED Şifreli Kasa Kilidi</strong>
+                        <small>15 Kablo • Tek Tek Animasyon + Kod →</small>
                     </a>
                 </div>
             </div>
@@ -1593,7 +1657,7 @@
                     </p>
 
                     <a href="esp-laboratuvar.html" class="quick-link-tile" style="border-color: var(--gold-border);">
-                        <span>⚡ 26 ESP32 &amp; ESP8266 Proje Laboratuvarı</span>
+                        <span>⚡ 40 ESP32 &amp; ESP8266 Projesi (Adım Adım Kablo Animasyonlu)</span>
                         <span class="mono" style="color: var(--gold-200);">Aç ↗</span>
                     </a>
                     <a href="donanim-rehberi.html" class="quick-link-tile">
@@ -1648,7 +1712,7 @@
                 <strong style="color:#fff;">Arda Sancaklı</strong> © 2026 — Gömülü Sistemler, Veritabanı &amp; Otomasyon Portfolyosu
             </div>
             <div style="display:flex; gap:12px; align-items:center;">
-                <a href="esp-laboratuvar.html" style="color:var(--gold-200); text-decoration:none; font-weight:700;">26 ESP Proje Lab ↗</a>
+                <a href="esp-laboratuvar.html" style="color:var(--gold-200); text-decoration:none; font-weight:700;">40 ESP Proje Merkezi ↗</a>
                 <span>•</span>
                 <a href="index.html?portal=1" style="color:var(--text-secondary); text-decoration:none;">← Ege Proje Portalı</a>
             </div>
