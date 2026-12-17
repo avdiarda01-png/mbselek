@@ -341,26 +341,22 @@
 <body>
 
     <div id="aas-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="aas-gate-heading">
-        <div class="aas-gate-card">
-            <div class="aas-gate-badge">A</div>
-            <div class="aas-gate-kicker">ARDA SANCAKLI • MÜHENDİSLİK &amp; AR-GE PORTFOLYOSU</div>
-            <h2 id="aas-gate-heading" class="aas-gate-title">Tecrübe, Sistem Mimarisi &amp; Proje Laboratuvarı</h2>
-            <p class="aas-gate-desc">
-                Gömülü sistemler, yüksek hızlı veritabanı mimarisi ve 26 detaylı ESP32/ESP8266 projesini içeren portfolyoyu açmak için <strong>EVET</strong>, Ege Üniversitesi MYO Proje Portalı'na devam etmek için <strong>HAYIR</strong> seçin.
+        <div class="aas-gate-card" style="background: #FFFFFF; border: 1px solid #CBD5E1; box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);">
+            <div class="aas-gate-badge" style="background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8;">AS</div>
+            <div class="aas-gate-kicker" style="color: #1D4ED8;">ARDA SANCAKLI • DONANIM, VERİ &amp; PROJE MERKEZİ</div>
+            <h2 id="aas-gate-heading" class="aas-gate-title" style="color: #0F172A;">Gömülü Sistemler, Veri Mimarisi &amp; Uygulamalı Proje Stüdyosu</h2>
+            <p class="aas-gate-desc" style="color: #475569;">
+                ESP32 / ESP8266 ve STM32F401RETx uygulamalı projeleri, adım adım kurulum rehberleri, kapsamlı teknoloji ansiklopedisi ve saha çözümlerini incelemek için <strong>EVET</strong>, Ege Proje Sitesi'ne devam etmek için <strong>HAYIR</strong> seçin.
             </p>
             <div class="aas-gate-actions">
-                <button type="button" id="aas-btn-yes" class="aas-gate-btn aas-gate-btn-yes" onclick="window.location.href='portfoy.html'">EVET</button>
-                <button type="button" id="aas-btn-no" class="aas-gate-btn aas-gate-btn-no" onclick="window.__enterEgePortal && window.__enterEgePortal()">HAYIR (Ege Portalı)</button>
+                <button type="button" id="aas-btn-yes" class="aas-gate-btn" style="background:#0F172A; color:#FFFFFF; border:1px solid #0F172A;" onclick="window.location.href='portfoy.html'">EVET</button>
+                <button type="button" id="aas-btn-no" class="aas-gate-btn" style="background:#F1F5F9; color:#0F172A; border:1px solid #CBD5E1;" onclick="window.__enterEgePortal && window.__enterEgePortal()">HAYIR (Ege Proje Sitesi)</button>
             </div>
         </div>
     </div>
-    <a id="aas-floating-switch" href="portfoy.html" style="display:none; position:fixed; right:18px; bottom:18px; z-index:9990; background:linear-gradient(135deg,#14161d,#090a0d); color:#DFC06E; border:1px solid rgba(200,164,77,0.55); padding:10px 16px; border-radius:999px; font-family:system-ui,sans-serif; font-size:12px; font-weight:700; letter-spacing:0.04em; text-decoration:none; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
-        ⚡ Arda Sancaklı Portfolyo &#8594;
-    </a>
     <script data-cfasync="false">
         (function () {
             var overlay = document.getElementById('aas-gate-overlay');
-            var switchBtn = document.getElementById('aas-floating-switch');
 
             function unlockAndShowPortal(saveSession) {
                 document.documentElement.style.overflow = '';
@@ -373,7 +369,6 @@
                         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
                     }, 230);
                 }
-                if (switchBtn) switchBtn.style.display = 'inline-flex';
                 if (saveSession) {
                     try { sessionStorage.setItem('mbselek_ege_portal', '1'); } catch (e) {}
                 }
@@ -391,7 +386,6 @@
                 if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
                 document.documentElement.style.overflow = '';
                 document.body.style.overflow = '';
-                if (switchBtn) switchBtn.style.display = 'inline-flex';
                 if (fromPortalParam && window.history && window.history.replaceState) {
                     window.history.replaceState({}, document.title, window.location.pathname);
                 }
@@ -438,7 +432,8 @@
                 <a href="sponsorlar.html" class="nav-item">SPONSORLAR</a>
                 <a href="hakkimizda.html" class="nav-item">HAKKIMIZDA</a>
                 <a href="iletisim.html" class="nav-item">İLETİŞİM</a>
-                <a href="https://www.instagram.com/ege.eht/" target="_blank" class="nav-icon"><i class="fab fa-instagram"></i></a>
+                <a href="portfoy.html" class="nav-item" style="background:rgba(255,255,255,0.14); border-left:1px solid rgba(255,255,255,0.22); border-right:1px solid rgba(255,255,255,0.22);"><i class="fas fa-microchip" style="margin-right:6px;"></i>PROJE STÜDYOSU</a>
+                <a href="https://www.instagram.com/ege.eht/" target="_blank" class="nav-icon" style="color:#ffffff; display:inline-flex; align-items:center; padding:12px 14px;" aria-label="Ege EHT Instagram"><i class="fab fa-instagram"></i></a>
             </div>
         </nav>
     </header>

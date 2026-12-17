@@ -46,7 +46,9 @@
     };
 
     window.studioFormatInline = function (str) {
-        return window.studioEscHtml(str).replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+        return window.studioEscHtml(str)
+            .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     };
 
     window.highlightCodeLine = function (line) {

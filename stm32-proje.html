@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fc">
+    <title>STM32F401RETx Adım Adım Proje Stüdyosu | Arda Sancaklı</title>
+    <meta name="description" content="NUCLEO-F401RE (STM32F401RETx) için adım adım animasyonlu kablo çekimi, STM32CubeMX .ioc ayarları, doğrulanmış HAL C kodu ve canlı ST-LINK seri port simülatörü.">
+    <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+    <script>(function(){try{if(localStorage.getItem('as_studio_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio-theme.css">
+
+    <style>
+        .sub-pager-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: 12px 0; }
+        .sub-pager-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .proj-jump-select {
+            background: var(--bg-subtle); color: var(--ink-primary); border: 1px solid var(--border-strong);
+            border-radius: 10px; padding: 8px 12px; font-family: var(--font-sans); font-size: 0.83rem; font-weight: 600;
+            max-width: 380px; cursor: pointer;
+        }
+
+        .proj-hero { padding: 30px 0 24px; }
+        .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+        .diff-badge-easy { background: rgba(5,150,105,0.13); border: 1px solid rgba(5,150,105,0.42); color: #059669; }
+        .diff-badge-mid  { background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.42); color: #2563eb; }
+        .diff-badge-adv  { background: rgba(234,88,12,0.14); border: 1px solid rgba(220,38,38,0.45); color: #dc2626; }
+        html[data-theme="dark"] .diff-badge-easy { color: #34d399; }
+        html[data-theme="dark"] .diff-badge-mid  { color: #60a5fa; }
+        html[data-theme="dark"] .diff-badge-adv  { color: #fb923c; }
+
+        .proj-title {
+            font-family: var(--font-display); font-size: clamp(1.6rem, 3.1vw, 2.4rem);
+            font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; color: var(--ink-primary); margin-bottom: 14px;
+        }
+
+        .proj-what {
+            background: var(--bg-surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+            border-radius: 14px; padding: 18px 22px; color: var(--ink-secondary); font-size: 0.96rem; line-height: 1.72; box-shadow: var(--shadow-sm);
+        }
+
+        .contrib-strip {
+            margin-top: 12px; background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+            border-left: 4px solid var(--emerald); border-radius: 12px; padding: 13px 18px; font-size: 0.9rem; color: var(--ink-primary); line-height: 1.6;
+        }
+        .contrib-strip strong { color: var(--emerald); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+        .related-concepts { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .concept-link-chip {
+            text-decoration: none; font-family: var(--font-mono); font-size: 0.73rem; font-weight: 700;
+            padding: 5px 11px; border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent-border);
+            color: var(--accent); transition: all 0.16s ease;
+        }
+        .concept-link-chip:hover { background: var(--accent); color: #ffffff; }
+        html[data-theme="dark"] .concept-link-chip:hover { color: #06101f; }
+
+        .section-block {
+            margin-bottom: 24px; background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sm); min-width: 0;
+        }
+
+        .section-head {
+            padding: 15px 22px; background: var(--bg-subtle); border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        }
+        .section-head h2 { font-size: 1.04rem; font-weight: 700; color: var(--ink-primary); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .wiring-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .ctrl-btn {
+            display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 9px;
+            border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary);
+            font-family: var(--font-sans); font-size: 0.79rem; font-weight: 600; cursor: pointer; transition: all 0.16s ease;
+        }
+        .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .ctrl-btn.primary-play { background: var(--accent); color: #ffffff; border-color: var(--accent); font-weight: 700; }
+        html[data-theme="dark"] .ctrl-btn.primary-play { color: #06101f; }
+        .speed-pill { font-family: var(--font-mono); font-size: 0.74rem; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-secondary); cursor: pointer; font-weight: 700; }
+
+        .live-step-banner {
+            margin: 16px 22px 0; padding: 13px 16px; border-radius: 12px; background: var(--accent-soft);
+            border: 1px solid var(--accent-border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.89rem;
+        }
+        .live-counter { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 7px; background: var(--bg-surface); border: 1px solid var(--accent-border); color: var(--accent); white-space: nowrap; }
+        .wire-route-badge { font-family: var(--font-mono); font-weight: 700; color: var(--ink-primary); background: var(--bg-surface); padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border); }
+
+        .workbench-grid { display: grid; grid-template-columns: 1.62fr 1fr; gap: 18px; padding: 18px 22px 22px; align-items: start; }
+        .workbench-grid > * { min-width: 0; }
+        .svg-board-wrap { background: #0b1120; border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 14px; overflow-x: auto; max-width: 100%; }
+        .wire-legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 4px 2px; font-size: 0.74rem; color: var(--ink-muted); }
+        .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+        .leg-dot { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+
+        .cable-bg { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.25s ease; }
+        .cable-line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; opacity: 0.15; transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, stroke-width 0.2s ease; }
+        .cable-line.drawn { stroke-dashoffset: 0; opacity: 0.9; }
+        .cable-line.dimmed { stroke-dashoffset: 0; opacity: 0.18; }
+        .cable-line.active-wire { stroke-dashoffset: 0; opacity: 1; stroke-width: 4; }
+        .cable-bg.active-glow { opacity: 0.3; }
+        .cable-flow { fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 26; opacity: 0; pointer-events: none; }
+        .cable-flow.flowing { opacity: 0.78; animation: pulseFlow 1.05s linear infinite; }
+        @keyframes pulseFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+        .pin-pad-ring { opacity: 0; pointer-events: none; }
+        .pin-pad-ring.pulsing { opacity: 1; animation: ringPulse 0.9s ease-in-out infinite alternate; }
+        @keyframes ringPulse { from { stroke-width: 1.5; opacity: 0.55; } to { stroke-width: 4; opacity: 1; } }
+
+        .steps-sidebar { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 12px; max-height: 520px; overflow-y: auto; }
+        .steps-sidebar-title { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 6px 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+        .wire-step-item { width: 100%; text-align: left; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 7px; color: var(--ink-secondary); cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: all 0.16s ease; }
+        .wire-step-item:hover { border-color: var(--accent); }
+        .wire-step-item.current-step { background: var(--accent-soft); border-color: var(--accent); color: var(--ink-primary); }
+        .w-num { width: 24px; height: 24px; border-radius: 7px; font-family: var(--font-mono); font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; color: #090b10; }
+        .w-route { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--ink-primary); display: block; margin-bottom: 2px; }
+        .w-desc { font-size: 0.78rem; color: var(--ink-secondary); line-height: 1.44; display: block; }
+
+        .safety-callout { margin: 0 22px 22px; padding: 15px 18px; border-radius: 12px; background: var(--copper-soft); border: 1px solid var(--copper-border); color: var(--ink-primary); font-size: 0.88rem; line-height: 1.6; }
+        .safety-callout strong { color: var(--copper); display: block; font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; margin-bottom: 4px; }
+
+        .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 20px 22px; }
+        .three-col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 20px 22px; }
+        .two-col-grid > *, .three-col-grid > * { min-width: 0; }
+        .info-card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+        .info-card h3 { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); margin-bottom: 12px; }
+        .clean-list { list-style: none; display: grid; gap: 9px; font-size: 0.88rem; color: var(--ink-secondary); }
+        .clean-list li { display: flex; align-items: flex-start; gap: 9px; line-height: 1.58; }
+        .bullet-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 9px; flex-shrink: 0; }
+
+        .code-serial-wrap { display: grid; grid-template-columns: 1.45fr 0.85fr; background: var(--bg-code); }
+        .code-serial-wrap > * { min-width: 0; }
+        .code-container { padding: 18px 20px; overflow-x: auto; border-right: 1px solid rgba(148,163,184,0.16); }
+        .code-table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.81rem; line-height: 1.68; width: 100%; }
+        .ln-col { user-select: none; text-align: right; padding-right: 14px; color: #64748b; width: 34px; vertical-align: top; border-right: 1px solid rgba(255,255,255,0.07); }
+        .cd-col { padding-left: 14px; white-space: pre; color: #e2e8f0; }
+
+        .serial-monitor-box { display: flex; flex-direction: column; background: #070d19; }
+        .serial-head { padding: 11px 16px; border-bottom: 1px solid rgba(148,163,184,0.16); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .serial-feed { padding: 14px 16px; font-family: var(--font-mono); font-size: 0.77rem; line-height: 1.65; color: #86efac; height: 320px; overflow-y: auto; flex: 1; }
+        .serial-ts { color: #64748b; margin-right: 8px; }
+
+        .bottom-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 10px 0 64px; }
+        .pager-card { text-decoration: none; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow-sm); transition: all 0.16s ease; }
+        .pager-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .pager-label { font-family: var(--font-mono); font-size: 0.71rem; color: var(--accent); font-weight: 700; display: block; margin-bottom: 5px; }
+        .pager-title { font-size: 0.94rem; font-weight: 700; color: var(--ink-primary); }
+
+        @media (max-width: 1040px) {
+            .workbench-grid, .code-serial-wrap, .three-col-grid { grid-template-columns: minmax(0, 1fr); }
+            .code-container { border-right: none; border-bottom: 1px solid rgba(148,163,184,0.16); }
+            .steps-sidebar { max-height: 320px; }
+        }
+        @media (max-width: 720px) {
+            .two-col-grid, .bottom-pager { grid-template-columns: minmax(0, 1fr); }
+            .sub-pager-controls { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .sub-pager-controls .proj-jump-select { grid-column: 1 / -1; order: -1; max-width: 100%; width: 100%; }
+            .section-head, .workbench-grid, .two-col-grid, .three-col-grid { padding-left: 14px; padding-right: 14px; }
+            .live-step-banner, .safety-callout { margin-left: 14px; margin-right: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="scroll-progress"></div>
+
+    <header class="studio-nav">
+        <div class="container studio-nav-row">
+            <a href="portfoy.html" class="brand-mark">
+                <span class="brand-monogram">AS</span>
+                <span>
+                    <span class="brand-title">ARDA SANCAKLI</span>
+                    <span class="brand-sub">Gömülü • Bulut &amp; Veri</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html" class="active">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleStudioTheme()" aria-label="Tema Değiştir">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                    <span class="theme-label-txt">Gece Modu</span>
+                </button>
+                <a href="esp-laboratuvar.html?tab=stm32" class="btn-outline btn-sm portal-back-desktop">← 20 STM32 Projesi</a>
+                <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="mob-nav-drawer" id="mobNavDrawer">
+            <a href="portfoy.html">Ana Sayfa</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Rehberi (32 Konu)</a>
+            <a href="esp-laboratuvar.html" class="active">60 Yapılabilir Proje (ESP + STM32)</a>
+            <a href="stm32-kurulum.html">STM32F401RETx Sıfırdan Kurulum</a>
+            <a href="donanim-rehberi.html">ESP Pinout &amp; Arduino IDE</a>
+            <a href="portfoy-iletisim.html">İletişim</a>
+            <a href="index.html?portal=1">← Ege Proje Sitesi</a>
+        </div>
+    </header>
+
+    <div class="sub-pager-bar">
+        <div class="container sub-pager-row">
+            <span class="mono" style="font-size:0.74rem; color:var(--ink-muted); font-weight:700;">STM32F401RETx PROJE GEÇİŞİ (20 PROJE):</span>
+            <div class="sub-pager-controls" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-outline btn-sm" id="topPrevBtn">◀ Önceki</button>
+                <select id="projectSelect" class="proj-jump-select" aria-label="STM32 Projesi Seç"></select>
+                <button type="button" class="btn-outline btn-sm" id="topNextBtn">Sonraki ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <section class="proj-hero">
+            <div class="badge-row" id="heroBadges"></div>
+            <h1 class="proj-title" id="heroTitle">Yükleniyor...</h1>
+            <div class="proj-what" id="heroWhat"></div>
+            <div class="contrib-strip" id="heroContrib"></div>
+            <div class="related-concepts" id="relatedConcepts"></div>
+        </section>
+
+        <!-- ADIM 01: ANIMATED WIRING -->
+        <section class="section-block">
+            <div class="section-head">
+                <h2><span class="badge-pill badge-accent">ADIM 01</span><span>NUCLEO-F401RE Animasyonlu Kablo ve Bağlantı Şeması</span></h2>
+                <div class="wiring-controls">
+                    <button type="button" class="ctrl-btn primary-play" id="btnPlayPause" onclick="togglePlayWiring()">▶ Tek Tek Çek</button>
+                    <button type="button" class="speed-pill" id="speedBtn" onclick="cycleSpeed()">1x Hız</button>
+                    <button type="button" class="ctrl-btn" onclick="stepWire(-1)">◀ Önceki</button>
+                    <button type="button" class="ctrl-btn" onclick="stepWire(1)">Sonraki ▶</button>
+                    <button type="button" class="ctrl-btn" onclick="showAllWires()">Tümünü Göster</button>
+                </div>
+            </div>
+            <div class="live-step-banner">
+                <span class="live-counter" id="liveWireCounter">Kablo 1 / 1</span>
+                <span class="wire-route-badge" id="liveWireRoute">—</span>
+                <span id="liveWireNote" style="color:var(--ink-primary);">Bağlantı hazır.</span>
+            </div>
+            <div class="workbench-grid">
+                <div>
+                    <div class="svg-board-wrap" id="svgBoardWrap"></div>
+                    <div class="wire-legend">
+                        <span class="leg-item"><span class="leg-dot" style="background:#ef4444"></span> 5V / Harici Güç</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:#f97316"></span> 3.3V Besleme</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:#94a3b8"></span> GND (Ortak Şase)</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:#eab308"></span> Veri / SDA / ADC / TX</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:#22d3ee"></span> Saat / SCL / RX / SCK</span>
+                        <span class="leg-item"><span class="leg-dot" style="background:#a855f7"></span> PWM / CS / Kontrol</span>
+                    </div>
+                </div>
+                <div class="steps-sidebar">
+                    <div class="steps-sidebar-title">Kablo Adımları (Tıklayıp Tek Kabloyu Vurgulayın)</div>
+                    <div id="wireStepsList"></div>
+                </div>
+            </div>
+            <div class="safety-callout" id="wiringSafetyBox"></div>
+        </section>
+
+        <!-- ADIM 02: CUBEMX (.ioc) & MATERIALS -->
+        <section class="section-block">
+            <div class="section-head">
+                <h2><span class="badge-pill badge-accent">ADIM 02</span><span>STM32CubeMX (<code class="inline-code">.ioc</code>) Proje Ayarları ve Gerekli Malzemeler</span></h2>
+                <a href="stm32-kurulum.html" class="btn-outline btn-sm">Sıfırdan CubeIDE Kurulum Rehberi ↗</a>
+            </div>
+            <div class="two-col-grid">
+                <div class="info-card">
+                    <h3>STM32CubeIDE / CubeMX (<code class="inline-code">.ioc</code>) Yapılandırması</h3>
+                    <ul class="clean-list" id="cubeMxList"></ul>
+                </div>
+                <div class="info-card">
+                    <h3>Gerekli Donanım ve Malzemeler</h3>
+                    <ul class="clean-list" id="toolsList"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADIM 03: VERIFIED HAL C CODE + LIVE ST-LINK SERIAL MONITOR -->
+        <section class="section-block">
+            <div class="section-head">
+                <h2><span class="badge-pill badge-accent">ADIM 03</span><span>Doğrulanmış STM32 HAL Kodu (<span class="mono" id="cFileName">main.c</span>) &amp; ST-LINK VCP Çıktısı</span></h2>
+                <div class="wiring-controls">
+                    <button type="button" class="ctrl-btn" id="copyCodeBtn" onclick="copyStmCode()">Kodu Kopyala</button>
+                    <button type="button" class="ctrl-btn primary-play" onclick="downloadStmC()">.c Olarak İndir</button>
+                </div>
+            </div>
+            <div class="code-serial-wrap">
+                <div class="code-container">
+                    <table class="code-table" id="codeTable"></table>
+                </div>
+                <div class="serial-monitor-box">
+                    <div class="serial-head">
+                        <span class="mono" style="font-size:0.74rem; color:#7dd3fc; font-weight:700;">ST-LINK VCP • USART2 (115200)</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="ctrl-btn" style="padding:4px 9px; font-size:0.72rem;" id="serialToggleBtn" onclick="toggleSerialSim()">Durdur</button>
+                            <button type="button" class="ctrl-btn" style="padding:4px 9px; font-size:0.72rem;" onclick="clearSerialSim()">Temizle</button>
+                        </div>
+                    </div>
+                    <div class="serial-feed" id="serialFeed"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADIM 04: PROS / CONS / SECTORS -->
+        <section class="section-block">
+            <div class="section-head">
+                <h2><span class="badge-pill badge-accent">ADIM 04</span><span>Artıları, Sınırları ve Kullanım Alanları</span></h2>
+            </div>
+            <div class="three-col-grid">
+                <div class="info-card"><h3 style="color:var(--emerald);">+ Artıları ve Güçlü Yönleri</h3><ul class="clean-list" id="prosList"></ul></div>
+                <div class="info-card"><h3 style="color:var(--danger);">− Sınırları ve Dikkat Edilecekler</h3><ul class="clean-list" id="consList"></ul></div>
+                <div class="info-card"><h3>Uygulama ve Kullanım Alanları</h3><ul class="clean-list" id="sectorsList"></ul></div>
+            </div>
+        </section>
+
+        <nav class="bottom-pager" aria-label="Önceki ve Sonraki Proje">
+            <a id="bottomPrevLink" href="#" class="pager-card">
+                <span class="pager-label">← ÖNCEKİ STM32 PROJESİ</span>
+                <span class="pager-title" id="bottomPrevTitle">—</span>
+            </a>
+            <a id="bottomNextLink" href="#" class="pager-card" style="text-align:right;">
+                <span class="pager-label">SONRAKİ STM32 PROJESİ →</span>
+                <span class="pager-title" id="bottomNextTitle">—</span>
+            </a>
+        </nav>
+    </main>
+
+    <footer class="studio-footer">
+        <div class="container studio-footer-row">
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — 20 Doğrulanmış STM32F401RETx Projesi</div>
+            <div class="footer-links">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="esp-laboratuvar.html?tab=stm32">Tüm 60 Proje</a>
+                <a href="stm32-kurulum.html">STM32 Kurulum</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+                <a href="index.html?portal=1">Ege Proje Sitesi</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="studio-ui.js"></script>
+    <script src="stm32-projeler-veri.js"></script>
+    <script>
+        const PROJECTS = window.STM32_PROJECTS || [];
+        const COLOR_MAP = { power5:'#ef4444', power3:'#f97316', gnd:'#94a3b8', data1:'#eab308', data2:'#22d3ee', ctrl:'#a855f7' };
+        let currentIdx = 0, currentWireIdx = -1, animTimer = null, isPlaying = false, spotlightOnly = false;
+        const SPEEDS = [{ label:'1x Hız', ms:1050 }, { label:'2x Hızlı', ms:540 }, { label:'0.5x Yavaş', ms:1850 }];
+        let speedIdx = 0, serialTimer = null, serialRunning = true, serialStep = 0;
+
+        function diffClass(d) {
+            if (d === 'Başlangıç') return 'diff-badge-easy';
+            if (d === 'Orta') return 'diff-badge-mid';
+            return 'diff-badge-adv';
+        }
+
+        function detectConcepts(p) {
+            const hay = (p.code + ' ' + p.title + ' ' + p.cubeMxSteps.join(' ')).toLowerCase();
+            const out = [{ id:'stm32', label:'STM32F401RE Mimarisi' }, { id:'stm32cubeide', label:'STM32CubeIDE & CubeMX' }];
+            const add = (id, label) => { if (!out.some(x => x.id === id)) out.push({ id, label }); };
+            if (hay.includes('i2c')) add('i2c', 'I2C Protokolü');
+            if (hay.includes('spi')) add('spi', 'SPI Veri Yolu');
+            if (hay.includes('modbus') || hay.includes('rs-485') || hay.includes('max3485')) add('rs485', 'RS-485 & Modbus RTU');
+            if (hay.includes('tim') || hay.includes('pwm')) add('pwm-timer', 'Timer & PWM (PSC/ARR)');
+            if (hay.includes('adc')) add('adc-filtre', '12-Bit ADC & Filtre');
+            if (hay.includes('dma') || hay.includes('exti')) add('interrupt-dma', 'Kesmeler & DMA');
+            if (hay.includes('freertos') || hay.includes('osdelay')) add('freertos', 'FreeRTOS');
+            if (hay.includes('iwdg')) add('watchdog-ota', 'Watchdog (IWDG)');
+            if (hay.includes('pid')) add('pid-kontrol', 'PID Kontrol');
+            add('guvenlik', '3.3V / 5V Güvenlik');
+            return out;
+        }
+
+        function appendSerialLine() {
+            const p = PROJECTS[currentIdx];
+            const feed = document.getElementById('serialFeed');
+            if (!p || !feed) return;
+            const now = new Date().toLocaleTimeString('tr-TR');
+            const samples = p.serialSamples || ['[STM32F401RE] Calisiyor...'];
+            const txt = serialStep === 0
+                ? `[BOOT] NUCLEO-F401RE (STM32F401RETx @ 84 MHz) — USART2 115200 8N1`
+                : samples[(serialStep - 1) % samples.length];
+            serialStep++;
+            const row = document.createElement('div');
+            row.innerHTML = `<span class="serial-ts">[${now}]</span>${window.studioEscHtml(txt)}`;
+            feed.appendChild(row);
+            while (feed.children.length > 24) feed.removeChild(feed.firstChild);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function restartSerialSim() {
+            if (serialTimer) clearInterval(serialTimer);
+            const feed = document.getElementById('serialFeed');
+            if (feed) feed.innerHTML = '';
+            serialStep = 0; serialRunning = true;
+            document.getElementById('serialToggleBtn').textContent = 'Durdur';
+            appendSerialLine(); appendSerialLine();
+            serialTimer = setInterval(() => { if (serialRunning) appendSerialLine(); }, 1650);
+        }
+
+        window.toggleSerialSim = () => { serialRunning = !serialRunning; document.getElementById('serialToggleBtn').textContent = serialRunning ? 'Durdur' : 'Başlat'; };
+        window.clearSerialSim = () => { document.getElementById('serialFeed').innerHTML = ''; serialStep = 0; };
+
+        function buildNucleoSvg(proj) {
+            const wires = proj.wiring;
+            const uniqueMcuPins = [];
+            wires.forEach(w => { if (!uniqueMcuPins.includes(w.mcu)) uniqueMcuPins.push(w.mcu); });
+
+            const modGroups = [];
+            wires.forEach((w, wIdx) => {
+                let g = modGroups.find(x => x.mod === w.mod);
+                if (!g) { g = { mod: w.mod, pins: [] }; modGroups.push(g); }
+                g.pins.push({ ...w, wireIndex: wIdx });
+            });
+
+            const boardX = 24, boardW = 226, mcuPinStartOffset = 94, mcuPinGap = 32;
+            const boardH = Math.max(250, mcuPinStartOffset + uniqueMcuPins.length * mcuPinGap + 24);
+            let rightY = 26;
+            const modLayout = modGroups.map(g => {
+                const h = 38 + g.pins.length * 28 + 10;
+                const box = { mod: g.mod, x: 560, y: rightY, w: 280, h, pins: g.pins };
+                rightY += h + 16;
+                return box;
+            });
+
+            const totalH = Math.max(boardH + 46, rightY + 18);
+            const boardY = Math.round((totalH - boardH) / 2);
+
+            const mcuPinY = {};
+            uniqueMcuPins.forEach((p, idx) => { mcuPinY[p] = boardY + mcuPinStartOffset + idx * mcuPinGap; });
+
+            let svg = `<svg viewBox="0 0 868 ${totalH}" width="100%" style="min-width:560px; display:block;" xmlns="http://www.w3.org/2000/svg">`;
+            svg += `<rect x="0" y="0" width="868" height="${totalH}" rx="12" fill="#0b1120"/>`;
+            // NUCLEO-F401RE realistic board silhouette (white/blue ST style)
+            svg += `<rect x="${boardX}" y="${boardY}" width="${boardW}" height="${boardH}" rx="12" fill="#101b30" stroke="#38bdf8" stroke-width="2"/>`;
+            svg += `<rect x="${boardX + 70}" y="${boardY - 7}" width="86" height="14" rx="3" fill="#475569" stroke="#94a3b8"/>`;
+            svg += `<text x="${boardX + 113}" y="${boardY + 3}" fill="#f8fafc" font-size="8" font-family="JetBrains Mono, monospace" text-anchor="middle">CN1 ST-LINK USB</text>`;
+            svg += `<rect x="${boardX + 16}" y="${boardY + 20}" width="118" height="36" rx="6" fill="#172554" stroke="#60a5fa" stroke-width="1"/>`;
+            svg += `<text x="${boardX + 75}" y="${boardY + 36}" fill="#bfdbfe" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">STM32F401RETx</text>`;
+            svg += `<text x="${boardX + 75}" y="${boardY + 49}" fill="#93c5fd" font-size="7.5" font-family="JetBrains Mono, monospace" text-anchor="middle">Cortex-M4 @ 84 MHz</text>`;
+            svg += `<circle cx="${boardX + 196}" cy="${boardY + 36}" r="5" fill="#22c55e"/><text x="${boardX + 196}" y="${boardY + 52}" fill="#86efac" font-size="7" font-family="JetBrains Mono, monospace" text-anchor="middle">LD2</text>`;
+            svg += `<text x="${boardX + 113}" y="${boardY + 74}" fill="#38bdf8" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">NUCLEO-F401RE</text>`;
+
+            uniqueMcuPins.forEach(mp => {
+                const y = mcuPinY[mp];
+                svg += `<rect x="${boardX + boardW - 14}" y="${y - 6}" width="18" height="12" rx="3" fill="#1e293b" stroke="#fbbf24" stroke-width="1.2"/>`;
+                svg += `<circle cx="${boardX + boardW}" cy="${y}" r="8" fill="none" stroke="#38bdf8" class="pin-pad-ring" data-mpin="${window.studioEscHtml(mp)}"/>`;
+                svg += `<text x="${boardX + boardW - 22}" y="${y + 3.5}" fill="#e2e8f0" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="600" text-anchor="end">${window.studioEscHtml(mp)}</text>`;
+            });
+
+            modLayout.forEach(box => {
+                svg += `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" fill="#131d33" stroke="#f59e0b" stroke-width="1.5"/>`;
+                svg += `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="28" rx="10" fill="rgba(245,158,11,0.14)"/>`;
+                svg += `<text x="${box.x + 14}" y="${box.y + 18}" fill="#fcd34d" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">• ${window.studioEscHtml(box.mod)}</text>`;
+
+                box.pins.forEach((p, pi) => {
+                    const py = box.y + 42 + pi * 28;
+                    const clr = COLOR_MAP[p.color] || '#eab308';
+                    const sx = boardX + boardW + 4;
+                    const sy = mcuPinY[p.mcu];
+                    const ex = box.x - 4;
+                    const laneX = 288 + (p.wireIndex * 238) / Math.max(1, wires.length);
+                    const d = `M ${sx} ${sy} L ${laneX.toFixed(1)} ${sy} L ${laneX.toFixed(1)} ${py} L ${ex} ${py}`;
+
+                    svg += `<path id="cbg-${p.wireIndex}" d="${d}" stroke="${clr}" class="cable-bg"/>`;
+                    svg += `<path id="cline-${p.wireIndex}" d="${d}" stroke="${clr}" class="cable-line"/>`;
+                    svg += `<path id="cflow-${p.wireIndex}" d="${d}" class="cable-flow"/>`;
+                    svg += `<circle cx="${box.x}" cy="${py}" r="5" fill="${clr}" stroke="#0b1120" stroke-width="1.5"/>`;
+                    svg += `<circle cx="${box.x}" cy="${py}" r="9" fill="none" stroke="${clr}" class="pin-pad-ring mod-ring-${p.wireIndex}"/>`;
+                    svg += `<text x="${box.x + 14}" y="${py + 3.5}" fill="#f1f5f9" font-size="9.5" font-family="JetBrains Mono, monospace">${window.studioEscHtml(p.pin)}</text>`;
+                    svg += `<text x="${box.x + box.w - 12}" y="${py + 3.5}" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono, monospace" text-anchor="end">#${p.wireIndex + 1}</text>`;
+                });
+            });
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function stopTimer() { if (animTimer) clearInterval(animTimer); animTimer = null; isPlaying = false; document.getElementById('btnPlayPause').textContent = '▶ Tek Tek Çek'; }
+
+        function applyWireVisualState() {
+            const proj = PROJECTS[currentIdx];
+            if (!proj) return;
+            const wires = proj.wiring, total = wires.length;
+            document.querySelectorAll('.pin-pad-ring').forEach(r => r.classList.remove('pulsing'));
+
+            wires.forEach((w, i) => {
+                const line = document.getElementById(`cline-${i}`), bg = document.getElementById(`cbg-${i}`),
+                      flow = document.getElementById(`cflow-${i}`), stepBtn = document.getElementById(`wstep-${i}`);
+                if (!line) return;
+                line.classList.remove('drawn', 'dimmed', 'active-wire');
+                if (bg) bg.classList.remove('active-glow');
+                if (flow) flow.classList.remove('flowing');
+                if (stepBtn) stepBtn.classList.remove('current-step');
+
+                if (currentWireIdx === -1) {
+                    line.classList.add('drawn'); if (flow) flow.classList.add('flowing');
+                } else if (spotlightOnly) {
+                    if (i === currentWireIdx) { line.classList.add('active-wire'); if (bg) bg.classList.add('active-glow'); if (flow) flow.classList.add('flowing'); if (stepBtn) stepBtn.classList.add('current-step'); }
+                    else { line.classList.add('dimmed'); }
+                } else {
+                    if (i < currentWireIdx) line.classList.add('drawn');
+                    else if (i === currentWireIdx) { line.classList.add('active-wire'); if (bg) bg.classList.add('active-glow'); if (flow) flow.classList.add('flowing'); if (stepBtn) stepBtn.classList.add('current-step'); }
+                }
+            });
+
+            const cEl = document.getElementById('liveWireCounter'), rEl = document.getElementById('liveWireRoute'), nEl = document.getElementById('liveWireNote');
+            if (currentWireIdx >= 0 && currentWireIdx < total) {
+                const aw = wires[currentWireIdx];
+                cEl.textContent = `Kablo ${currentWireIdx + 1} / ${total}`;
+                rEl.textContent = `${aw.mcu} ➔ ${aw.mod} [${aw.pin}]`;
+                nEl.textContent = aw.stepNote;
+                const modRing = document.querySelector(`.mod-ring-${currentWireIdx}`);
+                if (modRing) modRing.classList.add('pulsing');
+                document.querySelectorAll('.pin-pad-ring[data-mpin]').forEach(r => { if (r.getAttribute('data-mpin') === aw.mcu) r.classList.add('pulsing'); });
+            } else {
+                cEl.textContent = `Tamamlandı (${total} / ${total} Kablo)`;
+                rEl.textContent = `NUCLEO-F401RE ➔ Tüm Modüller Bağlı`;
+                nEl.textContent = 'Tek bir kabloyu odaklamak için sağdaki listeden üzerine tıklayın.';
+            }
+        }
+
+        function startAutoWiring() {
+            stopTimer();
+            const proj = PROJECTS[currentIdx];
+            if (!proj) return;
+            spotlightOnly = false; currentWireIdx = 0; isPlaying = true;
+            document.getElementById('btnPlayPause').textContent = '⏸ Duraklat';
+            applyWireVisualState();
+            animTimer = setInterval(() => {
+                if (currentWireIdx < proj.wiring.length - 1) { currentWireIdx++; applyWireVisualState(); }
+                else { stopTimer(); currentWireIdx = -1; applyWireVisualState(); }
+            }, SPEEDS[speedIdx].ms);
+        }
+
+        window.cycleSpeed = () => { speedIdx = (speedIdx + 1) % SPEEDS.length; document.getElementById('speedBtn').textContent = SPEEDS[speedIdx].label; if (isPlaying) startAutoWiring(); };
+        window.togglePlayWiring = () => { if (isPlaying) stopTimer(); else startAutoWiring(); };
+        window.focusSingleWire = idx => { stopTimer(); spotlightOnly = true; currentWireIdx = idx; applyWireVisualState(); };
+        window.stepWire = delta => { stopTimer(); const t = PROJECTS[currentIdx].wiring.length; spotlightOnly = false; currentWireIdx = currentWireIdx === -1 ? (delta > 0 ? 0 : t - 1) : (currentWireIdx + delta + t) % t; applyWireVisualState(); };
+        window.showAllWires = () => { stopTimer(); spotlightOnly = false; currentWireIdx = -1; applyWireVisualState(); };
+
+        function loadProject(index, pushUrl = true) {
+            stopTimer();
+            currentIdx = (index + PROJECTS.length) % PROJECTS.length;
+            const p = PROJECTS[currentIdx];
+            document.title = `${p.id}: ${p.title} | Arda Sancaklı`;
+            document.getElementById('projectSelect').value = String(currentIdx);
+
+            document.getElementById('heroBadges').innerHTML = `
+                <span class="badge-pill badge-copper">STM32 PROJE #${String(p.num).padStart(2, '0')} / ${PROJECTS.length}</span>
+                <span class="badge-pill badge-accent">${window.studioEscHtml(p.boardModel)}</span>
+                <span class="badge-pill ${diffClass(p.difficulty)}">Seviye: ${window.studioEscHtml(p.difficulty)}</span>
+                <span class="badge-pill">${window.studioEscHtml(p.category)}</span>
+                <span class="badge-pill">Besleme: ${window.studioEscHtml(p.power)}</span>
+            `;
+            document.getElementById('heroTitle').textContent = p.title;
+            document.getElementById('heroWhat').innerHTML = window.studioFormatInline(p.whatItDoes);
+            document.getElementById('heroContrib').innerHTML = `<strong>Ne İşe Yarar &amp; Sağladığı Katkı</strong>${window.studioFormatInline(p.contribution)}`;
+
+            const concepts = detectConcepts(p);
+            document.getElementById('relatedConcepts').innerHTML =
+                `<span class="mono" style="font-size:0.72rem; color:var(--ink-muted); font-weight:700;">BU PROJEDE KULLANILAN TEKNOLOJİLERİ ÖĞREN:</span>` +
+                concepts.map(c => `<a href="teknoloji-konu.html?id=${c.id}" class="concept-link-chip">${window.studioEscHtml(c.label)} ↗</a>`).join('');
+
+            document.getElementById('svgBoardWrap').innerHTML = buildNucleoSvg(p);
+            document.getElementById('wireStepsList').innerHTML = p.wiring.map((w, i) => `
+                <button type="button" class="wire-step-item" id="wstep-${i}" onclick="focusSingleWire(${i})">
+                    <span class="w-num" style="background:${COLOR_MAP[w.color] || '#eab308'}">${i + 1}</span>
+                    <span>
+                        <span class="w-route">${window.studioEscHtml(w.mcu)} ➔ ${window.studioEscHtml(w.mod)} (${window.studioEscHtml(w.pin)})</span>
+                        <span class="w-desc">${window.studioFormatInline(w.stepNote)}</span>
+                    </span>
+                </button>
+            `).join('');
+
+            document.getElementById('wiringSafetyBox').innerHTML = `<strong>Kritik NUCLEO-F401RE Donanım Notu</strong>${window.studioFormatInline(p.wiringNote)}`;
+            document.getElementById('cubeMxList').innerHTML = p.cubeMxSteps.map(s => `<li><span class="bullet-dot"></span><span>${window.studioFormatInline(s)}</span></li>`).join('');
+            document.getElementById('toolsList').innerHTML = p.tools.map(t => `<li><span class="bullet-dot"></span><span>${window.studioEscHtml(t)}</span></li>`).join('');
+
+            document.getElementById('cFileName').textContent = `${p.id.toLowerCase()}_f401re_main.c`;
+            document.getElementById('codeTable').innerHTML = p.code.split('\n').map((ln, i) => `<tr><td class="ln-col">${i + 1}</td><td class="cd-col">${window.highlightCodeLine(ln)}</td></tr>`).join('');
+            document.getElementById('prosList').innerHTML = p.pros.map(x => `<li><span class="bullet-dot" style="background:var(--emerald)"></span><span>${window.studioFormatInline(x)}</span></li>`).join('');
+            document.getElementById('consList').innerHTML = p.cons.map(x => `<li><span class="bullet-dot" style="background:var(--danger)"></span><span>${window.studioFormatInline(x)}</span></li>`).join('');
+            document.getElementById('sectorsList').innerHTML = p.sectors.map(x => `<li><span class="bullet-dot"></span><span>${window.studioEscHtml(x)}</span></li>`).join('');
+
+            const prevP = PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length];
+            const nextP = PROJECTS[(currentIdx + 1) % PROJECTS.length];
+            document.getElementById('bottomPrevLink').href = `stm32-proje.html?id=${prevP.id}`;
+            document.getElementById('bottomNextLink').href = `stm32-proje.html?id=${nextP.id}`;
+            document.getElementById('bottomPrevTitle').textContent = `${prevP.id}: ${prevP.title}`;
+            document.getElementById('bottomNextTitle').textContent = `${nextP.id}: ${nextP.title}`;
+
+            if (pushUrl && history.replaceState) history.replaceState(null, '', `?id=${p.id}`);
+            restartSerialSim();
+            setTimeout(() => startAutoWiring(), 160);
+        }
+
+        window.copyStmCode = () => {
+            const p = PROJECTS[currentIdx];
+            if (!p) return;
+            navigator.clipboard.writeText(p.code).then(() => {
+                const b = document.getElementById('copyCodeBtn');
+                b.textContent = '✓ Kopyalandı';
+                setTimeout(() => { b.textContent = 'Kodu Kopyala'; }, 1600);
+            });
+        };
+
+        window.downloadStmC = () => {
+            const p = PROJECTS[currentIdx];
+            if (!p) return;
+            const blob = new Blob([p.code], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${p.id.toLowerCase()}_stm32f401re_main.c`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!PROJECTS.length) return;
+            const sel = document.getElementById('projectSelect');
+            sel.innerHTML = PROJECTS.map((p, i) => `<option value="${i}">#${String(p.num).padStart(2, '0')} [${p.difficulty}] ${window.studioEscHtml(p.title)}</option>`).join('');
+            sel.addEventListener('change', () => { loadProject(Number(sel.value)); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            document.getElementById('topPrevBtn').addEventListener('click', () => loadProject(currentIdx - 1));
+            document.getElementById('topNextBtn').addEventListener('click', () => loadProject(currentIdx + 1));
+
+            const qId = (new URLSearchParams(window.location.search).get('id') || 'STM-01').toUpperCase();
+            const foundIdx = PROJECTS.findIndex(p => p.id.toUpperCase() === qId);
+            loadProject(foundIdx >= 0 ? foundIdx : 0, false);
+        });
+    </script>
+</body>
+</html>

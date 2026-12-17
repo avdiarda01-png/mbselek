@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fc">
+    <title>Teknoloji Konu Detayı | Arda Sancaklı</title>
+    <meta name="description" content="1 sayfa = 1 konu derin teknik rehber: seçili konunun mimarisi, adım adım kullanımı, karşılaştırma tablosu, üretim kodu ve canlı simülatörü.">
+    <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+    <script>(function(){try{if(localStorage.getItem('as_studio_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio-theme.css">
+
+    <style>
+        .reader-layout {
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr);
+            gap: 26px;
+            padding: 28px 0 72px;
+            align-items: start;
+        }
+
+        /* Sticky Quick-Access Left Sidebar */
+        .topic-rail {
+            position: sticky;
+            top: 88px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 108px);
+        }
+
+        .rail-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .rail-search {
+            width: 100%;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 9px 12px;
+            color: var(--ink-primary);
+            font-family: var(--font-sans);
+            font-size: 0.83rem;
+            margin-bottom: 10px;
+        }
+
+        .rail-search:focus { outline: none; border-color: var(--accent); }
+
+        .rail-list {
+            overflow-y: auto;
+            display: grid;
+            gap: 3px;
+            padding-right: 4px;
+        }
+
+        .rail-group-title {
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+            padding: 10px 8px 4px;
+        }
+
+        .rail-btn {
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--ink-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.81rem;
+            font-weight: 600;
+            line-height: 1.35;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .rail-btn:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+        .rail-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+        html[data-theme="dark"] .rail-btn.active { color: #06101f; }
+
+        .rail-num {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            opacity: 0.78;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Mobile Quick Topic Switcher */
+        .mob-topic-bar {
+            display: none;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mob-topic-select {
+            width: 100%;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: var(--ink-primary);
+            font-family: var(--font-sans);
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        /* Single Active Topic Article */
+        .topic-stage {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .topic-article {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: clamp(22px, 3vw, 38px);
+            box-shadow: var(--shadow-sm);
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .chap-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .chap-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary);
+            margin-bottom: 16px;
+        }
+
+        .contrib-banner {
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            border-left: 4px solid var(--emerald);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 22px;
+            font-size: 0.92rem;
+            color: var(--ink-primary);
+            line-height: 1.65;
+        }
+
+        .contrib-banner strong {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--emerald);
+            margin-bottom: 4px;
+        }
+
+        .prose-p {
+            color: var(--ink-secondary);
+            font-size: 0.98rem;
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+
+        .arch-box {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin: 18px 0 24px;
+            font-size: 0.93rem;
+            color: var(--ink-primary);
+            line-height: 1.72;
+        }
+
+        .arch-box h3 {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .sub-heading {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin: 26px 0 12px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .step-tile {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.88rem;
+            color: var(--ink-secondary);
+            line-height: 1.62;
+        }
+
+        .step-tile strong { color: var(--ink-primary); }
+
+        .usecase-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .usecase-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            color: var(--ink-primary);
+            line-height: 1.55;
+        }
+
+        .usecase-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 7px;
+            flex-shrink: 0;
+        }
+
+        .table-wrap {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        .spec-table th, .spec-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .spec-table th {
+            background: var(--bg-subtle);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-primary);
+        }
+
+        .spec-table tr:last-child td { border-bottom: none; }
+
+        .pitfall-box {
+            margin-top: 22px;
+            background: var(--copper-soft);
+            border: 1px solid var(--copper-border);
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+
+        .pitfall-box h4 {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--copper);
+            margin-bottom: 10px;
+        }
+
+        .pitfall-box ul {
+            padding-left: 18px;
+            display: grid;
+            gap: 8px;
+            font-size: 0.89rem;
+            color: var(--ink-primary);
+            line-height: 1.62;
+        }
+
+        /* Interactive Widgets (Firebase, PWM, 3.3V Calc) */
+        .interactive-lab {
+            margin-top: 24px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--accent-border);
+            border-radius: 16px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .lab-grid-2 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            gap: 18px;
+            margin-top: 14px;
+            align-items: start;
+        }
+
+        .sim-ctrl-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .sim-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            flex-wrap: wrap;
+        }
+
+        .sim-btn-grp { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .sim-mini-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-primary);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .sim-mini-btn:hover, .sim-mini-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+        html[data-theme="dark"] .sim-mini-btn:hover,
+        html[data-theme="dark"] .sim-mini-btn.active { color: #06101f; }
+
+        .fb-json-screen {
+            background: #0b1120;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            font-family: var(--font-mono);
+            font-size: 0.81rem;
+            line-height: 1.7;
+            white-space: pre;
+            tab-size: 2;
+            max-width: 100%;
+            overflow-x: auto;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        .fb-flash {
+            background: rgba(52, 211, 153, 0.28);
+            color: #6ee7b7;
+            border-radius: 4px;
+            padding: 1px 4px;
+        }
+
+        .calc-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .calc-panel {
+            margin-top: 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .calc-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .calc-field label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .calc-field input, .calc-field select {
+            width: 100%;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: var(--ink-primary);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .calc-result-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-subtle);
+        }
+
+        .verdict-safe {
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.77rem;
+            font-weight: 700;
+        }
+
+        .verdict-danger {
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.77rem;
+            font-weight: 700;
+        }
+
+        /* Related + Prev/Next Navigation */
+        .related-strip {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pager-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .pager-btn {
+            text-align: left;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pager-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .pager-btn span {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .pager-btn strong {
+            font-size: 0.92rem;
+            color: var(--ink-primary);
+            line-height: 1.35;
+        }
+
+        @media (max-width: 1040px) {
+            .reader-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .topic-rail { display: none; }
+            .mob-topic-bar { display: block; }
+            .lab-grid-2 { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        @media (max-width: 700px) {
+            .steps-grid, .usecase-grid, .calc-inputs, .pager-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div id="scroll-progress"></div>
+
+    <header class="studio-nav">
+        <div class="container studio-nav-row">
+            <a href="portfoy.html" class="brand-mark">
+                <span class="brand-monogram">AS</span>
+                <span>
+                    <span class="brand-title">ARDA SANCAKLI</span>
+                    <span class="brand-sub">Gömülü • Bulut &amp; Veri</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html" class="active">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleStudioTheme()" aria-label="Tema Değiştir">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                    <span class="theme-label-txt">Gece Modu</span>
+                </button>
+                <a href="teknoloji-rehberi.html" class="btn-outline btn-sm portal-back-desktop">← 32 Konu Dizini</a>
+                <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="mob-nav-drawer" id="mobNavDrawer">
+            <a href="portfoy.html">Ana Sayfa</a>
+            <a href="teknoloji-rehberi.html" class="active">Teknoloji Rehberi (32 Konu)</a>
+            <a href="esp-laboratuvar.html">60 Yapılabilir Proje (ESP + STM32)</a>
+            <a href="donanim-rehberi.html">Kurulum &amp; Pinout Rehberi</a>
+            <a href="stm32-kurulum.html">STM32F401RETx Sıfırdan Kurulum</a>
+            <a href="portfoy-iletisim.html">İletişim</a>
+            <a href="index.html?portal=1">← Ege Proje Sitesi</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="reader-layout">
+            <!-- Sticky Left Quick-Access Rail -->
+            <aside class="topic-rail" aria-label="32 Teknik Konu Listesi">
+                <div class="rail-top-row">
+                    <span class="mono" style="font-size:0.72rem; font-weight:700; color:var(--accent);">32 KONU • HIZLI GEÇİŞ</span>
+                    <a href="teknoloji-rehberi.html" class="mono" style="font-size:0.7rem; color:var(--ink-muted); text-decoration:none;">Tüm Dizin ↗</a>
+                </div>
+                <input type="search" id="railSearch" class="rail-search" placeholder="Konu filtrele (Firebase, STM32, PID...)">
+                <div class="rail-list" id="railList"></div>
+            </aside>
+
+            <!-- Active Single Topic Stage -->
+            <div class="topic-stage">
+                <div class="mob-topic-bar">
+                    <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:700; margin-bottom:6px;">SEÇİLİ KONUYU DEĞİŞTİR (32 KONU):</div>
+                    <select id="mobTopicSelect" class="mob-topic-select" aria-label="Konu Seç"></select>
+                </div>
+
+                <div id="activeTopicMount"></div>
+                <div class="pager-grid" id="topicPager"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="studio-footer">
+        <div class="container studio-footer-row">
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — 32 Konuluk Teknoloji &amp; Protokol Ansiklopedisi</div>
+            <div class="footer-links">
+                <a href="teknoloji-rehberi.html">32 Konu Dizini</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+                <a href="index.html?portal=1">Ege Proje Sitesi</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="studio-ui.js"></script>
+    <script src="teknoloji-verisi.js"></script>
+    <script>
+        const TOPICS = window.TECH_CHAPTERS || [];
+        let activeTopicId = TOPICS.length ? TOPICS[0].id : 'firebase';
+
+        // 1. Live Firebase Simulator State
+        const fbState = { sicaklik: 24.5, nem: 52, role_salon: false, peron1: "BOS", authMode: "auth" };
+        let lastChangedKey = "";
+
+        function renderFirebaseSimHtml() {
+            return `
+                <div class="interactive-lab" id="fbSimRoot">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span class="badge-pill badge-accent">CANLI SİMÜLATÖR // FIREBASE RTDB JSON AĞACI</span>
+                        <span class="mono" id="fbHttpLine" style="font-size:0.74rem; color:var(--ink-muted);">PATCH /cihazlar/esp01.json → 200 OK (~132 ms)</span>
+                    </div>
+                    <div class="lab-grid-2">
+                        <div class="sim-ctrl-box">
+                            <div class="sim-row">
+                                <span>ESP32 Sensör Sıcaklığı</span>
+                                <div class="sim-btn-grp">
+                                    <button type="button" class="sim-mini-btn" onclick="fbUpdate('temp', -0.5)">− 0.5°C</button>
+                                    <button type="button" class="sim-mini-btn" onclick="fbUpdate('temp', 0.5)">+ 0.5°C</button>
+                                </div>
+                            </div>
+                            <div class="sim-row">
+                                <span>Ortam Nemi (%)</span>
+                                <div class="sim-btn-grp">
+                                    <button type="button" class="sim-mini-btn" onclick="fbUpdate('hum', -5)">− %5</button>
+                                    <button type="button" class="sim-mini-btn" onclick="fbUpdate('hum', 5)">+ %5</button>
+                                </div>
+                            </div>
+                            <div class="sim-row">
+                                <span>Salon Röle Çıkışı</span>
+                                <div class="sim-btn-grp">
+                                    <button type="button" class="sim-mini-btn" id="fbRoleBtn" onclick="fbUpdate('role')">KAPALI (Aç)</button>
+                                </div>
+                            </div>
+                            <div class="sim-row">
+                                <span>Akıllı Otopark Peron-1</span>
+                                <div class="sim-btn-grp">
+                                    <button type="button" class="sim-mini-btn" onclick="fbUpdate('peron')">BOŞ / DOLU</button>
+                                </div>
+                            </div>
+                            <div class="sim-row">
+                                <span>Security Rules Modu</span>
+                                <div class="sim-btn-grp">
+                                    <button type="button" class="sim-mini-btn active" id="fbRuleAuth" onclick="fbSetRule('auth')">Auth Korumalı</button>
+                                    <button type="button" class="sim-mini-btn" id="fbRuleOpen" onclick="fbSetRule('open')">Test (Riskli)</button>
+                                </div>
+                            </div>
+                            <div class="mono" id="fbRulePreview" style="font-size:0.74rem; color:var(--emerald); padding-top:6px; border-top:1px solid var(--border);">
+                                GÜVENLİ: { ".read": "auth != null", ".write": "auth != null" }
+                            </div>
+                        </div>
+                        <div class="fb-json-screen" id="fbJsonDisplay"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function refreshFbView() {
+            const box = document.getElementById('fbJsonDisplay');
+            if (!box) return;
+            const hl = (k, val) => lastChangedKey === k ? `<span class="fb-flash">${val}</span>` : val;
+            box.innerHTML =
+`{
+  "cihazlar": {
+    "esp01": {
+      "sicaklik_c": ${hl('temp', fbState.sicaklik.toFixed(1))},
+      "nem_yuzde": ${hl('hum', String(fbState.nem))},
+      "role_salon": ${hl('role', String(fbState.role_salon))}
+    }
+  },
+  "otopark": {
+    "peron_1": ${hl('peron', '"' + fbState.peron1 + '"')}
+  }
+}`;
+            const roleBtn = document.getElementById('fbRoleBtn');
+            if (roleBtn) roleBtn.textContent = fbState.role_salon ? 'AÇIK (Kapat)' : 'KAPALI (Aç)';
+        }
+
+        window.fbUpdate = function (field, delta) {
+            lastChangedKey = field;
+            let path = '/cihazlar/esp01.json';
+            if (field === 'temp') fbState.sicaklik = Math.round((fbState.sicaklik + delta) * 10) / 10;
+            if (field === 'hum') fbState.nem = Math.min(99, Math.max(10, fbState.nem + delta));
+            if (field === 'role') fbState.role_salon = !fbState.role_salon;
+            if (field === 'peron') { fbState.peron1 = fbState.peron1 === 'BOS' ? 'DOLU' : 'BOS'; path = '/otopark/peron_1.json'; }
+            const httpLine = document.getElementById('fbHttpLine');
+            if (httpLine) httpLine.textContent = `PATCH ${path} → 200 OK (${Math.floor(108 + Math.random() * 58)} ms WebSocket Sync)`;
+            refreshFbView();
+        };
+
+        window.fbSetRule = function (mode) {
+            fbState.authMode = mode;
+            const prev = document.getElementById('fbRulePreview');
+            const bA = document.getElementById('fbRuleAuth');
+            const bO = document.getElementById('fbRuleOpen');
+            if (bA) bA.classList.toggle('active', mode === 'auth');
+            if (bO) bO.classList.toggle('active', mode === 'open');
+            if (prev) {
+                prev.style.color = mode === 'auth' ? 'var(--emerald)' : 'var(--danger)';
+                prev.textContent = mode === 'auth'
+                    ? 'GÜVENLİ: { ".read": "auth != null", ".write": "auth != null" }'
+                    : 'UYARI (Sadece Test): { ".read": true, ".write": true } — Herkese açık!';
+            }
+        };
+
+        // 2. Live STM32 / ESP32 Timer PWM Prescaler & ARR Calculator
+        function renderPwmCalcHtml() {
+            return `
+                <div class="interactive-lab">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span class="badge-pill badge-accent">CANLI HESAPLAYICI // STM32 &amp; ESP TIMER PWM (PSC / ARR)</span>
+                        <div class="sim-btn-grp">
+                            <button type="button" class="sim-mini-btn" onclick="applyPwmPreset(84,83,19999,1500)">50 Hz Servo (84 MHz)</button>
+                            <button type="button" class="sim-mini-btn" onclick="applyPwmPreset(84,83,999,500)">1 kHz LED</button>
+                            <button type="button" class="sim-mini-btn" onclick="applyPwmPreset(84,3,999,650)">21 kHz Sessiz Motor</button>
+                        </div>
+                    </div>
+                    <div class="calc-panel">
+                        <div class="calc-inputs" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+                            <div class="calc-field">
+                                <label for="pClk">Timer Saati (MHz)</label>
+                                <input type="number" id="pClk" value="84" step="1" oninput="calcPwmTimer()">
+                            </div>
+                            <div class="calc-field">
+                                <label for="pPsc">Prescaler (PSC)</label>
+                                <input type="number" id="pPsc" value="83" step="1" oninput="calcPwmTimer()">
+                            </div>
+                            <div class="calc-field">
+                                <label for="pArr">Period (ARR)</label>
+                                <input type="number" id="pArr" value="19999" step="1" oninput="calcPwmTimer()">
+                            </div>
+                            <div class="calc-field">
+                                <label for="pCcr">Darbe (CCR / Pulse)</label>
+                                <input type="number" id="pCcr" value="1500" step="10" oninput="calcPwmTimer()">
+                            </div>
+                        </div>
+                        <div class="calc-result-bar">
+                            <div>
+                                <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">ÇIKIŞ PWM FREKANSI • PERİYOT • GÖREV DÖNGÜSÜ</div>
+                                <strong class="mono" id="pwmOutMain" style="font-size:1.18rem; color:var(--ink-primary);">50.00 Hz • 20.00 ms • %7.50 Duty</strong>
+                            </div>
+                            <span class="verdict-safe" id="pwmOutTick">1 Tick = 1.00 µs (1.00 MHz)</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.applyPwmPreset = function (clk, psc, arr, ccr) {
+            document.getElementById('pClk').value = clk;
+            document.getElementById('pPsc').value = psc;
+            document.getElementById('pArr').value = arr;
+            document.getElementById('pCcr').value = ccr;
+            calcPwmTimer();
+        };
+
+        window.calcPwmTimer = function () {
+            const clk = Math.max(1, parseFloat(document.getElementById('pClk').value) || 84) * 1e6;
+            const psc = Math.max(0, parseInt(document.getElementById('pPsc').value, 10) || 0);
+            const arr = Math.max(1, parseInt(document.getElementById('pArr').value, 10) || 1);
+            const ccr = Math.max(0, parseInt(document.getElementById('pCcr').value, 10) || 0);
+            const tickHz = clk / (psc + 1);
+            const pwmHz = tickHz / (arr + 1);
+            const periodMs = 1000 / pwmHz;
+            const dutyPct = Math.min(100, (ccr / (arr + 1)) * 100);
+            const tickUs = 1e6 / tickHz;
+            document.getElementById('pwmOutMain').textContent = `${pwmHz >= 1000 ? (pwmHz/1000).toFixed(2) + ' kHz' : pwmHz.toFixed(2) + ' Hz'} • ${periodMs.toFixed(2)} ms • %${dutyPct.toFixed(2)} Duty`;
+            document.getElementById('pwmOutTick').textContent = `1 Tick = ${tickUs.toFixed(2)} µs (${(tickHz/1e6).toFixed(2)} MHz)`;
+        };
+
+        // 3. Live Voltage Divider / LED / Battery Calculator
+        function renderCalcSuiteHtml() {
+            return `
+                <div class="interactive-lab">
+                    <span class="badge-pill badge-copper">CANLI HESAPLAYICI // 5V → 3.3V GERİLİM BÖLÜCÜ, LED DİRENCİ &amp; PİL ÖMRÜ</span>
+                    <div class="calc-tabs">
+                        <button type="button" class="sim-mini-btn active" id="tabBtnDiv" onclick="switchCalcTab('div')">5V → 3.3V Gerilim Bölücü</button>
+                        <button type="button" class="sim-mini-btn" id="tabBtnLed" onclick="switchCalcTab('led')">LED Direnci (Ohm)</button>
+                        <button type="button" class="sim-mini-btn" id="tabBtnBat" onclick="switchCalcTab('bat')">Pil Ömrü Hesapla</button>
+                    </div>
+                    <div class="calc-panel" id="calcDivPanel">
+                        <div class="calc-inputs">
+                            <div class="calc-field"><label for="cVin">Giriş Voltajı Vin (V)</label><input type="number" id="cVin" value="5.0" step="0.1" oninput="calcVoltageDivider()"></div>
+                            <div class="calc-field"><label for="cR1">Üst Direnç R1 (Ω)</label><input type="number" id="cR1" value="1000" step="100" oninput="calcVoltageDivider()"></div>
+                            <div class="calc-field"><label for="cR2">Alt Direnç R2 (Ω — GND)</label><input type="number" id="cR2" value="2000" step="100" oninput="calcVoltageDivider()"></div>
+                        </div>
+                        <div class="calc-result-bar">
+                            <div>
+                                <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">HESAPLANAN ÇIKIŞ GERİLİMİ (Vout = Vin × R2 / (R1 + R2))</div>
+                                <strong class="mono" id="divOutVal" style="font-size:1.3rem; color:var(--ink-primary);">3.33 V</strong>
+                            </div>
+                            <span class="verdict-safe" id="divVerdict">ESP32 / ESP8266 / STM32 İÇİN GÜVENLİ</span>
+                        </div>
+                    </div>
+                    <div class="calc-panel" id="calcLedPanel" style="display:none;">
+                        <div class="calc-inputs">
+                            <div class="calc-field"><label for="lVs">Kaynak Voltajı (V)</label><input type="number" id="lVs" value="3.3" step="0.1" oninput="calcLedRes()"></div>
+                            <div class="calc-field"><label for="lVf">LED İleri Gerilimi Vf (V)</label><input type="number" id="lVf" value="2.0" step="0.1" oninput="calcLedRes()"></div>
+                            <div class="calc-field"><label for="lMa">Hedef Akım (mA)</label><input type="number" id="lMa" value="10" step="1" oninput="calcLedRes()"></div>
+                        </div>
+                        <div class="calc-result-bar">
+                            <div>
+                                <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">GEREKLİ SERİ DİRENÇ (R = (Vs − Vf) / I)</div>
+                                <strong class="mono" id="ledOutVal" style="font-size:1.25rem; color:var(--ink-primary);">130 Ω (Önerilen Standart: 220 Ω)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="calc-panel" id="calcBatPanel" style="display:none;">
+                        <div class="calc-inputs">
+                            <div class="calc-field"><label for="bMah">Pil Kapasitesi (mAh)</label><input type="number" id="bMah" value="2500" step="100" oninput="calcBattery()"></div>
+                            <div class="calc-field"><label for="bMa">Ortalama Devre Akımı (mA)</label><input type="number" id="bMa" value="85" step="5" oninput="calcBattery()"></div>
+                            <div class="calc-field"><label for="bEff">Verim Payı (%)</label><input type="number" id="bEff" value="85" step="5" oninput="calcBattery()"></div>
+                        </div>
+                        <div class="calc-result-bar">
+                            <div>
+                                <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">TAHMİNİ KESİNTİSİZ ÇALIŞMA SÜRESİ</div>
+                                <strong class="mono" id="batOutVal" style="font-size:1.25rem; color:var(--ink-primary);">25.0 Saat (~1.0 Gün)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.switchCalcTab = function (tab) {
+            ['div', 'led', 'bat'].forEach(t => {
+                const p = document.getElementById('calc' + t.charAt(0).toUpperCase() + t.slice(1) + 'Panel');
+                const b = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (p) p.style.display = t === tab ? 'block' : 'none';
+                if (b) b.classList.toggle('active', t === tab);
+            });
+        };
+
+        window.calcVoltageDivider = function () {
+            const vin = parseFloat(document.getElementById('cVin').value) || 0;
+            const r1 = parseFloat(document.getElementById('cR1').value) || 1;
+            const r2 = parseFloat(document.getElementById('cR2').value) || 0;
+            const vout = vin * (r2 / (r1 + r2));
+            document.getElementById('divOutVal').textContent = vout.toFixed(2) + ' V';
+            const vEl = document.getElementById('divVerdict');
+            if (vout > 3.55) {
+                vEl.className = 'verdict-danger';
+                vEl.textContent = 'TEHLİKE! 3.3V AŞILDI — MCU PİNİ ZARAR GÖREBİLİR';
+            } else if (vout < 2.2) {
+                vEl.className = 'verdict-safe';
+                vEl.textContent = 'DÜŞÜK SEVİYE (Dijital HIGH eşiği ~2.4V altındadır)';
+            } else {
+                vEl.className = 'verdict-safe';
+                vEl.textContent = 'ESP32 / ESP8266 / STM32 İÇİN GÜVENLİ ARALIK';
+            }
+        };
+
+        window.calcLedRes = function () {
+            const vs = parseFloat(document.getElementById('lVs').value) || 3.3;
+            const vf = parseFloat(document.getElementById('lVf').value) || 2.0;
+            const ma = Math.max(1, parseFloat(document.getElementById('lMa').value) || 10);
+            const r = Math.max(0, ((vs - vf) / (ma / 1000)));
+            const std = [100, 150, 220, 330, 470, 680, 1000].find(v => v >= r) || Math.ceil(r);
+            document.getElementById('ledOutVal').textContent = `${Math.round(r)} Ω (Önerilen Standart: ${std} Ω)`;
+        };
+
+        window.calcBattery = function () {
+            const mah = Math.max(10, parseFloat(document.getElementById('bMah').value) || 2500);
+            const ma = Math.max(0.1, parseFloat(document.getElementById('bMa').value) || 85);
+            const eff = Math.min(100, Math.max(10, parseFloat(document.getElementById('bEff').value) || 85)) / 100;
+            const hrs = (mah * eff) / ma;
+            document.getElementById('batOutVal').textContent = `${hrs.toFixed(1)} Saat (~${(hrs / 24).toFixed(1)} Gün)`;
+        };
+
+        window.copyActiveCode = function (btn) {
+            const c = TOPICS.find(x => x.id === activeTopicId);
+            if (!c) return;
+            navigator.clipboard.writeText(c.code).then(() => {
+                btn.textContent = '✓ Kopyalandı';
+                setTimeout(() => { btn.textContent = 'Kodu Kopyala'; }, 1600);
+            });
+        };
+
+        function renderSidebar(filterText) {
+            const q = (filterText || '').trim().toLowerCase();
+            const listEl = document.getElementById('railList');
+            const filtered = TOPICS.filter(c => !q || (c.num + ' ' + c.title + ' ' + c.group + ' ' + c.shortDesc).toLowerCase().includes(q));
+
+            const groups = [];
+            filtered.forEach(c => {
+                let g = groups.find(x => x.name === c.group);
+                if (!g) { g = { name: c.group, items: [] }; groups.push(g); }
+                g.items.push(c);
+            });
+
+            listEl.innerHTML = groups.map(g => `
+                <div class="rail-group-title">${window.studioEscHtml(g.name)}</div>
+                ${g.items.map(c => `
+                    <button type="button" class="rail-btn ${c.id === activeTopicId ? 'active' : ''}" onclick="selectTopic('${c.id}', true)">
+                        <span class="rail-num">${c.num}</span>
+                        <span>${window.studioEscHtml(c.title.split('(')[0].trim())}</span>
+                    </button>
+                `).join('')}
+            `).join('') || `<div style="padding:14px; font-size:0.8rem; color:var(--ink-muted);">Eşleşen konu yok.</div>`;
+        }
+
+        window.selectTopic = function (id, scrollTop) {
+            const idx = TOPICS.findIndex(x => x.id === id);
+            const safeIdx = idx >= 0 ? idx : 0;
+            const c = TOPICS[safeIdx];
+            if (!c) return;
+            activeTopicId = c.id;
+
+            document.title = `${c.num}. ${c.title} | Arda Sancaklı`;
+            if (history.replaceState) history.replaceState(null, '', `?id=${encodeURIComponent(c.id)}`);
+            const mobSel = document.getElementById('mobTopicSelect');
+            if (mobSel) mobSel.value = c.id;
+
+            const codeHtml = c.code.split('\n').map(ln => window.highlightCodeLine(ln)).join('\n');
+            const widgetHtml = c.widget === 'firebaseSim' ? renderFirebaseSimHtml()
+                : (c.widget === 'pwmCalc' ? renderPwmCalcHtml()
+                : (c.widget === 'calcSuite' ? renderCalcSuiteHtml() : ''));
+
+            const paragraphs = c.whatIsIt.split('\n\n').map(p => `<p class="prose-p">${window.studioFormatInline(p).replace(/\n/g, '<br>')}</p>`).join('');
+            const relatedChips = (c.relatedIds || []).map(rid => {
+                const rt = TOPICS.find(x => x.id === rid);
+                return rt ? `<button type="button" class="sim-mini-btn" onclick="selectTopic('${rt.id}', true)">${rt.num}. ${window.studioEscHtml(rt.title.split('(')[0].trim())} →</button>` : '';
+            }).join('');
+
+            document.getElementById('activeTopicMount').innerHTML = `
+                <article class="topic-article" id="topic-${c.id}">
+                    <div class="chap-meta">
+                        <span class="badge-pill badge-accent">KONU ${c.num} / ${TOPICS.length}</span>
+                        <span class="badge-pill">${window.studioEscHtml(c.group)}</span>
+                        <span class="badge-pill badge-emerald">${window.studioEscHtml(c.metric)}</span>
+                    </div>
+
+                    <h1 class="chap-title">${window.studioEscHtml(c.title)}</h1>
+
+                    <div class="contrib-banner">
+                        <strong>Bu Konunun Sağladığı Katkı</strong>
+                        ${window.studioFormatInline(c.contribution)}
+                    </div>
+
+                    ${paragraphs}
+
+                    <div class="arch-box">
+                        <h3>Altyapı ve Çalışma Mimarisi</h3>
+                        <div>${window.studioFormatInline(c.architecture).replace(/\n/g, '<br>')}</div>
+                    </div>
+
+                    <div class="sub-heading">Adım Adım Nasıl Çalışır ve Nasıl Kullanılır?</div>
+                    <div class="steps-grid">
+                        ${c.howItWorks.map(step => {
+                            const parts = step.split(':');
+                            return `<div class="step-tile"><strong>${window.studioEscHtml(parts[0])}:</strong>${window.studioFormatInline(parts.slice(1).join(':')).replace(/\n/g, '<br>')}</div>`;
+                        }).join('')}
+                    </div>
+
+                    ${widgetHtml}
+
+                    <div class="sub-heading">${window.studioEscHtml(c.tableTitle)}</div>
+                    <div class="table-wrap">
+                        <table class="spec-table">
+                            <thead><tr>${c.tableHeaders.map(h => `<th>${window.studioEscHtml(h)}</th>`).join('')}</tr></thead>
+                            <tbody>
+                                ${c.tableRows.map(r => `<tr>${r.map((cell, ci) => `<td${ci === 0 ? ' class="mono" style="font-weight:700; color:var(--ink-primary);"' : ''}>${window.studioFormatInline(cell)}</td>`).join('')}</tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="sub-heading">Gerçek Saha Kullanım Senaryoları</div>
+                    <div class="usecase-grid">
+                        ${c.useCases.map(u => `<div class="usecase-item"><span class="usecase-dot"></span><span>${window.studioFormatInline(u)}</span></div>`).join('')}
+                    </div>
+
+                    <div class="sub-heading">Doğrulanmış Üretim Kodu</div>
+                    <div class="code-window">
+                        <div class="code-window-head">
+                            <span class="mono" style="font-size:0.75rem; color:#cbd5e1;">${window.studioEscHtml(c.codeLang)}</span>
+                            <button type="button" class="sim-mini-btn" style="background:rgba(255,255,255,0.08); color:#f8fafc; border-color:rgba(255,255,255,0.22);" onclick="copyActiveCode(this)">Kodu Kopyala</button>
+                        </div>
+                        <pre class="code-pre">${codeHtml}</pre>
+                    </div>
+
+                    <div class="pitfall-box">
+                        <h4>Sık Yapılan Hatalar ve Kritik Saha İpuçları</h4>
+                        <ul>${c.pitfalls.map(p => `<li>${window.studioFormatInline(p)}</li>`).join('')}</ul>
+                    </div>
+
+                    <div class="related-strip">
+                        <span class="mono" style="font-size:0.72rem; color:var(--ink-muted); font-weight:700;">İLGİLİ KONULAR:</span>
+                        ${relatedChips}
+                    </div>
+                </article>
+            `;
+
+            const prevT = TOPICS[(safeIdx - 1 + TOPICS.length) % TOPICS.length];
+            const nextT = TOPICS[(safeIdx + 1) % TOPICS.length];
+            document.getElementById('topicPager').innerHTML = `
+                <button type="button" class="pager-btn" onclick="selectTopic('${prevT.id}', true)">
+                    <span>← ÖNCEKİ KONU (${prevT.num})</span>
+                    <strong>${window.studioEscHtml(prevT.title)}</strong>
+                </button>
+                <button type="button" class="pager-btn" style="text-align:right;" onclick="selectTopic('${nextT.id}', true)">
+                    <span>SONRAKİ KONU (${nextT.num}) →</span>
+                    <strong>${window.studioEscHtml(nextT.title)}</strong>
+                </button>
+            `;
+
+            renderSidebar(document.getElementById('railSearch').value);
+            if (c.widget === 'firebaseSim') refreshFbView();
+            if (c.widget === 'pwmCalc') calcPwmTimer();
+            if (c.widget === 'calcSuite') calcVoltageDivider();
+            if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.getElementById('railSearch').addEventListener('input', e => renderSidebar(e.target.value));
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const mobSel = document.getElementById('mobTopicSelect');
+            mobSel.innerHTML = TOPICS.map(c => `<option value="${c.id}">${c.num}. ${window.studioEscHtml(c.title)}</option>`).join('');
+            mobSel.addEventListener('change', e => selectTopic(e.target.value, true));
+
+            const params = new URLSearchParams(window.location.search);
+            const reqId = (params.get('id') || window.location.hash.replace('#', '') || 'firebase').toLowerCase();
+            selectTopic(reqId, false);
+        });
+    </script>
+</body>
+</html>

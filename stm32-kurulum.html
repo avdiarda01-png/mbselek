@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fc">
+    <title>STM32F401RETx (NUCLEO-F401RE) Sıfırdan Kurulum &amp; Proje Açma Rehberi | Arda Sancaklı</title>
+    <meta name="description" content="STM32F401RETx NUCLEO-F401RE kartının PC'ye bağlanmasından STM32CubeIDE kurulumuna, 84 MHz Clock Tree, CubeMX .ioc pin ayarlarına ve ST-LINK yüklemesine kadar adım adım rehber.">
+    <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+    <script>(function(){try{if(localStorage.getItem('as_studio_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio-theme.css">
+
+    <style>
+        .stm-hero { padding: 44px 0 30px; border-bottom: 1px solid var(--border); }
+        .step-timeline { display: grid; gap: 22px; padding: 32px 0 40px; }
+
+        .setup-phase {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: clamp(20px, 3vw, 30px);
+            box-shadow: var(--shadow-sm);
+            min-width: 0;
+        }
+
+        .phase-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .phase-head h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+            color: var(--ink-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .phase-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .detail-tile {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 16px 18px;
+            font-size: 0.89rem;
+            color: var(--ink-secondary);
+            line-height: 1.66;
+        }
+
+        .detail-tile h3 {
+            font-size: 0.96rem;
+            color: var(--ink-primary);
+            margin-bottom: 6px;
+        }
+
+        .checklist-ul {
+            list-style: none;
+            display: grid;
+            gap: 9px;
+            font-size: 0.9rem;
+            color: var(--ink-secondary);
+            margin-top: 10px;
+        }
+
+        .checklist-ul li { display: flex; align-items: flex-start; gap: 10px; line-height: 1.6; }
+        .chk-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 9px; flex-shrink: 0; }
+
+        .warn-callout {
+            margin-top: 16px;
+            background: var(--copper-soft);
+            border: 1px solid var(--copper-border);
+            border-radius: 13px;
+            padding: 15px 18px;
+            font-size: 0.88rem;
+            color: var(--ink-primary);
+            line-height: 1.62;
+        }
+
+        .warn-callout strong {
+            color: var(--copper);
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Interactive NUCLEO-F401RE Pin Inspector */
+        .pin-explorer {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 18px;
+            margin-top: 16px;
+            align-items: start;
+        }
+
+        .pin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .pin-chip {
+            text-align: left;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 11px 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pin-chip:hover, .pin-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+        .pin-chip strong { display: block; font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-primary); }
+        .pin-chip small { font-size: 0.73rem; color: var(--ink-secondary); }
+
+        .st-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .st-safe { background: #10b981; }
+        .st-warn { background: #f59e0b; }
+        .st-adc  { background: #3b82f6; }
+        .st-sys  { background: #ef4444; }
+
+        .pin-inspector-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--accent-border);
+            border-radius: 14px;
+            padding: 20px;
+            position: sticky;
+            top: 94px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-top: 14px;
+        }
+
+        .stm-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        .stm-table th, .stm-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+        .stm-table th { background: var(--bg-subtle); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; color: var(--ink-primary); }
+        .stm-table tr:last-child td { border-bottom: none; }
+
+        @media (max-width: 960px) {
+            .phase-grid-2, .pin-explorer { grid-template-columns: minmax(0, 1fr); }
+            .pin-inspector-box { position: static; }
+        }
+
+        @media (max-width: 640px) {
+            .pin-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div id="scroll-progress"></div>
+
+    <header class="studio-nav">
+        <div class="container studio-nav-row">
+            <a href="portfoy.html" class="brand-mark">
+                <span class="brand-monogram">AS</span>
+                <span>
+                    <span class="brand-title">ARDA SANCAKLI</span>
+                    <span class="brand-sub">Gömülü • Bulut &amp; Veri</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html" class="active">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleStudioTheme()" aria-label="Tema Değiştir">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                    <span class="theme-label-txt">Gece Modu</span>
+                </button>
+                <a href="esp-laboratuvar.html?tab=stm32" class="btn-primary btn-sm portal-back-desktop">20 STM32 Projesi →</a>
+                <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="mob-nav-drawer" id="mobNavDrawer">
+            <a href="portfoy.html">Ana Sayfa</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Rehberi (32 Konu)</a>
+            <a href="esp-laboratuvar.html">60 Yapılabilir Proje (ESP + STM32)</a>
+            <a href="donanim-rehberi.html">ESP32 / ESP8266 Pinout &amp; IDE</a>
+            <a href="stm32-kurulum.html" class="active">STM32F401RETx Sıfırdan Kurulum</a>
+            <a href="portfoy-iletisim.html">İletişim</a>
+            <a href="index.html?portal=1">← Ege Proje Sitesi</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="stm-hero">
+            <div class="sec-kicker">// STM32F401RETx • NUCLEO-F401RE • SIFIRDAN PROFESYONEL KURULUM</div>
+            <h1 class="sec-title">STM32F401RETx (NUCLEO-F401RE) Sıfırdan Kurulum ve Proje Açma Rehberi</h1>
+            <p class="sec-lead">
+                Kutudan yeni çıkan bir <strong>NUCLEO-F401RE</strong> kartını PC'ye bağlamaktan <strong>STM32CubeIDE</strong> kurulumuna, yeni proje açma adımlarına, <strong>84 MHz Clock Tree</strong> ayarına, <code>.ioc</code> çevre birimi yapılandırmalarına ve ST-LINK ile ilk kodu yüklemeye kadar sıfır eksikle eksiksiz kılavuz.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;">
+                <a href="esp-laboratuvar.html?tab=stm32" class="btn-primary">20 Doğrulanmış STM32F401RETx Projesini Aç →</a>
+                <a href="donanim-rehberi.html" class="btn-outline">ESP32 / ESP8266 Pinout &amp; Arduino IDE Rehberi</a>
+            </div>
+        </section>
+
+        <div class="step-timeline">
+            <!-- ADIM 1 -->
+            <section class="setup-phase">
+                <div class="phase-head">
+                    <h2><span class="badge-pill badge-accent">ADIM 01</span> STM32CubeIDE İndirme ve ST-LINK Sürücü Kurulumu</h2>
+                    <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">Ücretsiz Resmi IDE • Windows / macOS / Linux</span>
+                </div>
+                <div class="phase-grid-2">
+                    <div class="detail-tile">
+                        <h3>1. Resmi İndirme ve Kurulum</h3>
+                        <p>ST'nin resmi sitesinden (<strong>st.com → STM32CubeIDE</strong>) işletim sisteminize uygun kurulum paketini indirin. Kurulum sihirbazında <strong>"ST-LINK Drivers"</strong> ve <strong>"Segger J-Link Drivers"</strong> kutucuklarının işaretli olmasına dikkat edin — böylece kartı taktığınızda USB sürücüsü ekstra işlem gerektirmeden tanınır.</p>
+                    </div>
+                    <div class="detail-tile">
+                        <h3>2. Çalışma Klasörü (Workspace) Kuralı</h3>
+                        <p>IDE ilk açıldığında sizden bir Workspace klasörü ister. Klasör yolunda <strong>Türkçe karakter (ğ, ü, ş, ı, ö, ç) ve boşluk olmamasına</strong> özen gösterin! Örnek ideal yol: <code class="inline-code">C:\STM32_Projelerim</code>. Aksi halde ARM-GCC derleyicisi yol hatası verebilir.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADIM 2 -->
+            <section class="setup-phase">
+                <div class="phase-head">
+                    <h2><span class="badge-pill badge-accent">ADIM 02</span> NUCLEO-F401RE Kartını PC'ye Bağlama ve Jumper Kontrolü</h2>
+                    <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">CN1 Mini-USB • ST-LINK/V2-1 Dahili Programlayıcı</span>
+                </div>
+                <ul class="checklist-ul">
+                    <li><span class="chk-dot"></span><span><strong>Doğru Kablo:</strong> Kartın üst kısmındaki <strong>CN1 (Mini-USB)</strong> girişine mutlaka <strong>veri destekli</strong> bir Mini-USB kablo takın. Yalnızca şarj kabloları ışıkları yakar ama PC kartı görmez.</span></li>
+                    <li><span class="chk-dot"></span><span><strong>Donanım Jumper Kontrolü:</strong> Kartın üst bölümündeki <strong>CN2</strong> üzerinde <strong>2 adet siyah jumper takılı</strong> olmalıdır (ST-LINK programlayıcıyı MCU'ya bağlar). Güç jumper'ı <strong>JP5</strong> mutlaka <code class="inline-code">U5V</code> (soldaki iki pin) konumunda, <strong>JP6 (IDD)</strong> ise takılı olmalıdır.</span></li>
+                    <li><span class="chk-dot"></span><span><strong>Işık ve Aygıt Yöneticisi Doğrulaması:</strong> Kabloyu taktığınızda kırmızı <code class="inline-code">LD3 (PWR)</code> sabit, <code class="inline-code">LD1 (COM)</code> kırmızı/yeşil yanar. Windows Aygıt Yöneticisi → <strong>Bağlantı Noktaları (COM ve LPT)</strong> altında <code class="inline-code">STMicroelectronics STLink Virtual COM Port (COMx)</code> görünüyorsa donanım bağlantınız %100 hazırdır!</span></li>
+                </ul>
+                <div class="warn-callout">
+                    <strong>İlk Seferde ST-LINK Firmware Güncellemesi</strong>
+                    IDE ilk kez karta bağlanırken <em>"ST-LINK firmware upgrade required"</em> uyarısı verebilir. <strong>Yes → Open in update mode → Upgrade</strong> adımlarını izleyin; 5 saniye içinde ST-LINK güncellenir ve bir daha sormaz.
+                </div>
+            </section>
+
+            <!-- ADIM 3 -->
+            <section class="setup-phase">
+                <div class="phase-head">
+                    <h2><span class="badge-pill badge-accent">ADIM 03</span> STM32CubeIDE İçinde Yeni Proje Nasıl Açılır?</h2>
+                    <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">Board Selector vs MCU Selector</span>
+                </div>
+                <div class="phase-grid-2">
+                    <div class="detail-tile">
+                        <h3>Önerilen Yol: Board Selector (NUCLEO-F401RE)</h3>
+                        <p><strong>File → New → STM32 Project</strong> tıklayın. Üst sekmelerden <strong>Board Selector</strong>'a geçip arama kutusuna <code class="inline-code">NUCLEO-F401RE</code> yazın. Kartı seçip <strong>Next</strong> deyin, proje adını (boşluksuz/ASCII, ör. <code class="inline-code">F401_IlkProje</code>) yazıp <strong>Finish</strong> tıklayın. Çıkan <em>"Initialize all peripherals with their default Mode?"</em> sorusuna <strong>YES</strong> deyin — böylece <code class="inline-code">LD2 (PA5)</code>, <code class="inline-code">B1 (PC13)</code> ve <code class="inline-code">USART2 (PA2/PA3)</code> otomatik yapılandırılmış olarak açılır!</p>
+                    </div>
+                    <div class="detail-tile">
+                        <h3>Alternatif Yol: MCU Selector (STM32F401RETx)</h3>
+                        <p>Özel PCB tasarımı yapıyorsanız <strong>MCU/MPU Selector</strong> sekmesinde <code class="inline-code">STM32F401RETx</code> (LQFP64) seçebilirsiniz. Bu modda tüm pinler boş başlar: önce <strong>System Core → SYS → Debug: Serial Wire</strong> açmayı sakın unutmayın! Aksi halde ikinci kez kod yüklerken SWD kilitlenir ve NRST tuşuna basılı tutarak kurtarma gerekir.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADIM 4 -->
+            <section class="setup-phase">
+                <div class="phase-head">
+                    <h2><span class="badge-pill badge-accent">ADIM 04</span> Proje İçindeki Kritik <code class="inline-code">.ioc</code> (CubeMX) Ayarları</h2>
+                    <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">84 MHz Clock Tree + Çevre Birimleri</span>
+                </div>
+                <p style="font-size:0.93rem; color:var(--ink-secondary); line-height:1.7;">
+                    Proje açıldığında karşınıza gelen <code class="inline-code">proje.ioc</code> görsel editöründe sol menüden donanım birimlerini, üst sekmeden saat frekansını ayarlarsınız:
+                </p>
+                <div class="table-wrap">
+                    <table class="stm-table">
+                        <thead>
+                            <tr><th>Ayar Bölümü</th><th>Tam Yapılandırma Yolu</th><th>Önerilen Değer / Açıklama</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="mono"><strong>Clock Tree (84 MHz)</strong></td><td>Clock Configuration → HCLK (MHz)</td><td><code class="inline-code">84</code> yazıp Enter'a basın (HSE Bypass 8 MHz → PLL M=8, N=336, P=4 → HCLK=84 MHz, APB1=42 MHz, APB2=84 MHz).</td></tr>
+                            <tr><td class="mono"><strong>SWD Debug (Zorunlu)</strong></td><td>System Core → SYS → Debug</td><td><code class="inline-code">Serial Wire</code> (PA13 SWDIO &amp; PA14 SWCLK korunur; kart asla kilitlenmez).</td></tr>
+                            <tr><td class="mono"><strong>ST-LINK Seri Port</strong></td><td>Connectivity → USART2</td><td>Mode: <code class="inline-code">Asynchronous</code>, Baud: <code class="inline-code">115200</code>, 8N1 (<code class="inline-code">PA2</code> TX, <code class="inline-code">PA3</code> RX).</td></tr>
+                            <tr><td class="mono"><strong>I2C1 Sensör/Ekran</strong></td><td>Connectivity → I2C1</td><td>Mode: <code class="inline-code">I2C</code>, 100 kHz veya 400 kHz (<code class="inline-code">PB8</code> SCL, <code class="inline-code">PB9</code> SDA — 5V FT).</td></tr>
+                            <tr><td class="mono"><strong>SPI2 (Çakışmasız)</strong></td><td>Connectivity → SPI2</td><td>Full-Duplex Master (<code class="inline-code">PB13</code> SCK, <code class="inline-code">PB14</code> MISO, <code class="inline-code">PB15</code> MOSI) — PA5 LED'i bozmaz!</td></tr>
+                            <tr><td class="mono"><strong>FreeRTOS Zaman Tabanı</strong></td><td>System Core → SYS → Timebase</td><td>FreeRTOS açık projelerde <code class="inline-code">SysTick</code> yerine <code class="inline-code">TIM10</code> seçin.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ADIM 5 -->
+            <section class="setup-phase">
+                <div class="phase-head">
+                    <h2><span class="badge-pill badge-accent">ADIM 05</span> Kod Yazma, Build (Ctrl+B), Yükleme ve Seri Monitör</h2>
+                    <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">USER CODE Kuralı &amp; 115200 Baud</span>
+                </div>
+                <div class="phase-grid-2">
+                    <div class="detail-tile">
+                        <h3>1. Altın Kural: USER CODE Blokları</h3>
+                        <p><code class="inline-code">.ioc</code> dosyasını <code class="inline-code">Ctrl + S</code> ile kaydettiğinizde IDE otomatik olarak <code class="inline-code">Core/Src/main.c</code> dosyasını üretir. Kendi kodlarınızı <strong>mutlaka</strong> <code class="inline-code">/* USER CODE BEGIN ... */</code> ile <code class="inline-code">/* USER CODE END ... */</code> satırlarının <strong>arasına</strong> yazın! Bu blokların dışına yazılan kodlar bir sonraki <code class="inline-code">.ioc</code> kaydında silinir.</p>
+                    </div>
+                    <div class="detail-tile">
+                        <h3>2. Derleme, Yükleme ve Canlı Konsol</h3>
+                        <p>Üst araç çubuğundaki çekiç ikonuyla (<code class="inline-code">Ctrl + B</code>) derleyin ve altta <code class="inline-code">0 errors</code> görün. Ardından yeşil <strong>Run</strong> (veya böcek <strong>Debug F11</strong>) tuşuna tıklayın; çıkan pencerede <strong>STM32 C/C++ Application → OK</strong> deyin. Seri çıktıları izlemek için PuTTY / TeraTerm veya IDE içi <strong>Window → Show View → Console → Open Command Shell Console → Serial Port</strong> üzerinden STLink COM portunu <code class="inline-code">115200 8N1</code> açın.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADIM 6: INTERACTIVE PIN INSPECTOR -->
+            <section class="setup-phase">
+                <div class="phase-head">
+                    <h2><span class="badge-pill badge-emerald">CANLI HARİTA</span> NUCLEO-F401RE (STM32F401RETx) Pin İnceleyici</h2>
+                    <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">Tıklayıp 5V Tolerans ve Görevini Görün</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:0.8rem; color:var(--ink-secondary); margin-bottom:14px;">
+                    <span style="display:inline-flex; align-items:center; gap:6px;"><span class="st-dot st-safe"></span> 5V Toleranslı (FT) Güvenli Dijital</span>
+                    <span style="display:inline-flex; align-items:center; gap:6px;"><span class="st-dot st-adc"></span> Analog ADC1 (Maks. 3.3V!)</span>
+                    <span style="display:inline-flex; align-items:center; gap:6px;"><span class="st-dot st-warn"></span> Dahili Kart Görevli / Dikkatli</span>
+                    <span style="display:inline-flex; align-items:center; gap:6px;"><span class="st-dot st-sys"></span> ST-LINK / SWD Ayrılmış Pin</span>
+                </div>
+                <div class="pin-explorer">
+                    <div class="pin-grid" id="stmPinGrid"></div>
+                    <aside class="pin-inspector-box" aria-live="polite">
+                        <span class="badge-pill badge-accent" id="spBadge">PİN İNCELEYİCİ</span>
+                        <h3 id="spName" style="font-family:var(--font-display); font-size:1.45rem; margin:12px 0 6px; color:var(--ink-primary);">Bir STM32 pinine tıklayın</h3>
+                        <div id="spRole" class="mono" style="font-size:0.8rem; color:var(--accent); font-weight:700; margin-bottom:12px;">—</div>
+                        <p id="spDesc" style="font-size:0.9rem; color:var(--ink-secondary); line-height:1.7;">Soldaki NUCLEO-F401RE pinlerinden birine tıklayarak Arduino başlık karşılığını, 5V toleransını (FT), alternatif donanım görevini ve proje ipuçlarını görebilirsiniz.</p>
+                    </aside>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="studio-footer">
+        <div class="container studio-footer-row">
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — STM32F401RETx Kurulum ve Donanım Rehberi</div>
+            <div class="footer-links">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="esp-laboratuvar.html?tab=stm32">20 STM32 Projesi</a>
+                <a href="donanim-rehberi.html">ESP Pinout &amp; IDE</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+                <a href="index.html?portal=1">Ege Proje Sitesi</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="studio-ui.js"></script>
+    <script>
+        const STM_PINS = [
+            { pin: 'PA2 / PA3 (D1 / D0)', sub: 'ST-LINK Virtual COM Port (USART2)', status: 'sys', badge: 'ST-LINK VCP', desc: 'NUCLEO-F401RE üzerinde varsayılan olarak SB13/SB14 köprüleriyle ST-LINK USB seri portuna bağlıdır. Harici sensör bağlamayın; 115200 baud hata ayıklama konsolu olarak kullanın.' },
+            { pin: 'PA13 / PA14', sub: 'SWDIO / SWCLK (Programlama)', status: 'sys', badge: 'SWD DEBUG', desc: 'ST-LINK SWD programlama ve canlı hata ayıklama pinleridir. GPIO olarak atanırsa kart yeniden programlanamaz hale gelir.' },
+            { pin: 'PA5 (D13)', sub: 'Dahili LD2 Yeşil LED / SPI1_SCK', status: 'warn', badge: 'LD2 + SPI1', desc: 'Kart üstündeki yeşil kullanıcı LED\'i LD2 bu pine bağlıdır. Aynı zamanda SPI1_SCK pinidir; SPI kullanırken LED\'i bağımsız tutmak isterseniz SPI2 (PB13/14/15) seçin.' },
+            { pin: 'PC13', sub: 'Dahili B1 Mavi Kullanıcı Butonu', status: 'warn', badge: 'ACTIVE LOW', desc: 'Mavi B1 butonuna bağlıdır. Basıldığında GND (GPIO_PIN_RESET) verir; EXTI13 dış kesmesi için hazırdır.' },
+            { pin: 'PB8 / PB9 (D15 / D14)', sub: 'I2C1_SCL / I2C1_SDA (5V FT)', status: 'safe', badge: 'I2C1 (5V FT)', desc: 'NUCLEO-F401RE\'nin standart I2C1 çiftidir. Her iki pin de 5V toleranslı (FT) olduğundan hem 3.3V OLED/MPU6050 hem 5V I2C LCD ile güvenle çalışır.' },
+            { pin: 'PA0 (A0)', sub: 'ADC1_IN0 / TIM2_CH1 PWM', status: 'adc', badge: 'ADC / PWM', desc: 'Hem 12-bit analog giriş (0–3.3V) hem de 32-bit TIM2_CH1 (Servo/LED PWM) çıkışı olarak en çok kullanılan çok amaçlı pindir. Analog modda kesinlikle maks. 3.3V!' },
+            { pin: 'PA1 / PA4 / PB0 (A1–A3)', sub: 'ADC1_IN1 / IN4 / IN8 (Maks 3.3V)', status: 'adc', badge: '12-BIT ADC1', desc: 'Potansiyometre, LM35, LDR ve 4 kanallı DMA sensör taraması için ideal 12-bit analog giriş kanallarıdır. 5V uygulamayın!' },
+            { pin: 'PA6 / PA7 (D12 / D11)', sub: 'TIM3_CH1–2 PWM / SPI1', status: 'safe', badge: 'PWM / SPI1', desc: '21 kHz sessiz DC motor PWM\'i, pasif buzzer ton üretimi veya SPI1 MISO/MOSI için kusursuz pinlerdir.' },
+            { pin: 'PA8 / PA9 / PA10 (D7/D8/D2)', sub: 'USART1 TX/RX • TIM1 Encoder (5V FT)', status: 'safe', badge: '5V TOLERANSLI', desc: 'Üçü de 5V toleranslı (FT) pinlerdir! PA9/PA10 USART1 (GPS/RS485/Bluetooth), PA8/PA9 ise TIM1 Donanımsal Enkoder veya HC-SR04 için mükemmeldir.' },
+            { pin: 'PB3 / PB4 / PB5 / PB6', sub: 'Genel GPIO / TIM3-4 PWM (5V FT)', status: 'safe', badge: 'GÜVENLİ ÇIKIŞ', desc: 'LED, röle, L298N yön kontrolü ve SSR sürmek için hiçbir boot veya ST-LINK çakışması olmayan tertemiz 5V toleranslı çıkış pinleridir.' },
+            { pin: 'PB12 / PB13 / PB14 / PB15', sub: 'SPI2 (CS / SCK / MISO / MOSI)', status: 'safe', badge: 'SPI2 ÇAKIŞMASIZ', desc: 'PA5 LED\'ine dokunmadan MAX6675 termokupl, MicroSD kart, LoRa veya TFT ekran sürmek için en temiz donanımsal SPI2 grubudur.' },
+            { pin: '3V3 / 5V / E5V / GND', sub: 'Güç ve Ortak Şase Hatları', status: 'warn', badge: 'GÜÇ HATTI', desc: '3.3V sensörleri 3V3 pininden, düşük akımlı 5V sensörleri 5V pininden besleyin. Motor, servo ve röle gruplarında daima harici adaptör + Ortak GND kullanın.' }
+        ];
+
+        function showStmPin(idx) {
+            const p = STM_PINS[idx];
+            document.getElementById('spBadge').textContent = p.badge;
+            document.getElementById('spName').textContent = p.pin;
+            document.getElementById('spRole').textContent = p.sub;
+            document.getElementById('spDesc').textContent = p.desc;
+            document.querySelectorAll('#stmPinGrid .pin-chip').forEach((b, i) => b.classList.toggle('active', i === idx));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('stmPinGrid').innerHTML = STM_PINS.map((p, i) => `
+                <button type="button" class="pin-chip" onclick="showStmPin(${i})">
+                    <span><strong>${window.studioEscHtml(p.pin)}</strong><small>${window.studioEscHtml(p.sub)}</small></span>
+                    <span class="st-dot st-${p.status}"></span>
+                </button>
+            `).join('');
+            showStmPin(0);
+        });
+    </script>
+</body>
+</html>

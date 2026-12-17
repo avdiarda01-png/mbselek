@@ -697,199 +697,6 @@
             cursor: pointer;
         }
 
-        /* =====================================================
-           PROTECTED PRIVATE ACCESS ("ÖZEL GİRİŞ" -> bahce.html)
-           Theme-adaptive Refined Gold & Matte Slate Finish
-           ===================================================== */
-        .gold-matte-private-fab {
-            position: fixed;
-            left: 16px;
-            bottom: 16px;
-            z-index: 1650;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 14px 8px 10px;
-            border-radius: 11px;
-            border: 1px solid var(--gold-btn-border);
-            background: var(--gold-btn-bg);
-            color: var(--gold-btn-text);
-            font-family: var(--font-sans);
-            font-weight: 700;
-            font-size: 0.78rem;
-            letter-spacing: 0.04em;
-            cursor: pointer;
-            opacity: 0.92;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 245, 210, 0.16);
-            transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        }
-
-        .gold-matte-private-fab:hover {
-            opacity: 1;
-            transform: translateY(-2px);
-            border-color: #d4af37;
-            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.36), 0 0 18px rgba(212, 175, 55, 0.22);
-        }
-
-        .gold-matte-fab-emblem {
-            width: 24px;
-            height: 24px;
-            border-radius: 7px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(212, 175, 55, 0.18);
-            border: 1px solid rgba(212, 175, 55, 0.42);
-            color: #f3d689;
-            flex-shrink: 0;
-        }
-
-        .studio-footer { padding-bottom: 76px; }
-
-        .gold-private-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 2300;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(8, 12, 22, 0.8);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-
-        .gold-private-backdrop.open { display: flex; }
-
-        .gold-private-card {
-            position: relative;
-            width: 100%;
-            max-width: 410px;
-            background: linear-gradient(165deg, #171a24 0%, #0d1018 100%);
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 18px;
-            padding: 32px 26px 28px;
-            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), 0 0 34px rgba(212, 175, 55, 0.14);
-        }
-
-        .gold-private-close {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            border: 1px solid rgba(212, 175, 55, 0.28);
-            background: rgba(255, 255, 255, 0.04);
-            color: #cbd5e1;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-
-        .gold-private-crest {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 14px;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(212, 175, 55, 0.16);
-            border: 1px solid rgba(212, 175, 55, 0.45);
-            color: #f3d689;
-        }
-
-        .gold-private-title {
-            text-align: center;
-            font-family: var(--font-display);
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: #f3d689;
-            margin-bottom: 6px;
-        }
-
-        .gold-private-sub {
-            text-align: center;
-            font-size: 0.85rem;
-            color: #94a3b8;
-            margin-bottom: 22px;
-        }
-
-        .gold-private-field { margin-bottom: 15px; }
-        .gold-private-field label {
-            display: block;
-            font-family: var(--font-mono);
-            font-size: 0.71rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #dfc06f;
-            margin-bottom: 6px;
-        }
-
-        .gold-private-input-wrap { position: relative; }
-        .gold-private-input {
-            width: 100%;
-            background: #080b12;
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 10px;
-            padding: 12px 42px 12px 14px;
-            color: #f8fafc;
-            font-family: var(--font-sans);
-            font-size: 15px;
-        }
-
-        .gold-private-input:focus {
-            outline: none;
-            border-color: #d4af37;
-            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
-        }
-
-        .gold-private-eye {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 30px;
-            height: 30px;
-            border: none;
-            background: transparent;
-            color: #94a3b8;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        .gold-private-submit {
-            width: 100%;
-            margin-top: 8px;
-            padding: 13px 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(243, 214, 137, 0.55);
-            background: linear-gradient(135deg, #e0bf62 0%, #be9631 55%, #94711b 100%);
-            color: #090b10;
-            font-family: var(--font-sans);
-            font-weight: 800;
-            font-size: 0.85rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .gold-private-error {
-            display: none;
-            margin-top: 12px;
-            padding: 10px 12px;
-            border-radius: 9px;
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            color: #fca5a5;
-            font-size: 0.8rem;
-            text-align: center;
-        }
-
         /* Responsive */
         @media (max-width: 1120px) {
             .hero-layout, .esp-showcase-banner, .contact-grid { grid-template-columns: 1fr; }
@@ -900,8 +707,25 @@
         @media (max-width: 720px) {
             .hero-kpi-grid, .pipeline-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .encyc-grid, .esp-mini-grid, .inv-grid, .exp-grid, .f-row, .sim-sliders, .sim-mode-bar { grid-template-columns: 1fr; }
-            .studio-footer { padding-bottom: 84px; }
-            .gold-matte-private-fab { left: 12px; bottom: 12px; padding: 7px 12px 7px 8px; font-size: 0.74rem; gap: 7px; }
+        }
+
+        .contrib-mini {
+            margin-top: 10px;
+            background: var(--emerald-soft);
+            border-left: 3px solid var(--emerald);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.77rem;
+            color: var(--ink-primary);
+            line-height: 1.48;
+        }
+        .contrib-mini b {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            color: var(--emerald);
+            margin-bottom: 2px;
         }
     </style>
 </head>
@@ -915,17 +739,16 @@
                 <span class="brand-monogram">AS</span>
                 <span>
                     <span class="brand-title">ARDA SANCAKLI</span>
-                    <span class="brand-sub">Gömülü Donanım • Bulut &amp; Veri Mimarisi</span>
+                    <span class="brand-sub">Gömülü • Bulut &amp; Veri</span>
                 </span>
             </a>
 
-            <nav class="nav-links" aria-label="Ana Portfolyo Menüsü">
+            <nav class="nav-links" aria-label="Ana Menü">
                 <a href="#top" class="active">Portfolyo</a>
-                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
-                <a href="esp-laboratuvar.html">40 ESP Projesi</a>
-                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
-                <a href="#envanter">Saha Projeleri</a>
-                <a href="#iletisim">İletişim</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
             </nav>
 
             <div class="nav-actions">
@@ -933,7 +756,7 @@
                     <span class="theme-icon" aria-hidden="true"></span>
                     <span class="theme-label-txt">Gece Modu</span>
                 </button>
-                <a href="index.html?portal=1" class="btn-outline btn-sm portal-back-desktop">← Ege Portalı</a>
+                <a href="index.html?portal=1" class="btn-outline btn-sm portal-back-desktop">← Ege Proje Sitesi</a>
                 <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
@@ -941,13 +764,14 @@
         </div>
 
         <div class="mob-nav-drawer" id="mobNavDrawer">
-            <a href="portfoy.html" class="active">Ana Portfolyo</a>
-            <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi (Firebase, MQTT, SQL-First...)</a>
-            <a href="esp-laboratuvar.html">40 ESP32 &amp; ESP8266 Projesi (Animasyonlu Kablo)</a>
-            <a href="donanim-rehberi.html">Pinout &amp; Arduino IDE Rehberi</a>
-            <a href="#envanter" onclick="toggleMobDrawer()">13 Uygulamalı Saha Projesi</a>
-            <a href="#iletisim" onclick="toggleMobDrawer()">İletişim</a>
-            <a href="index.html?portal=1">← Ege Üniversitesi MYO Portalı</a>
+            <a href="portfoy.html" class="active">Ana Sayfa</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Rehberi (32 Konu)</a>
+            <a href="esp-laboratuvar.html">60 Yapılabilir Proje (40 ESP + 20 STM32)</a>
+            <a href="donanim-rehberi.html">ESP Pinout &amp; Arduino IDE Rehberi</a>
+            <a href="stm32-kurulum.html">STM32F401RETx Sıfırdan Kurulum</a>
+            <a href="#envanter" onclick="toggleMobDrawer()">12 Uygulamalı Saha Projesi</a>
+            <a href="portfoy-iletisim.html">İletişim</a>
+            <a href="index.html?portal=1">← Ege Proje Sitesi</a>
         </div>
     </header>
 
@@ -969,26 +793,26 @@
                 </p>
 
                 <div class="hero-cta-row">
-                    <a href="esp-laboratuvar.html" class="btn-primary">40 Animasyonlu ESP Projesini Aç →</a>
-                    <a href="teknoloji-rehberi.html" class="btn-outline">Teknoloji Ansiklopedisi (12 Bölüm)</a>
+                    <a href="esp-laboratuvar.html" class="btn-primary">60 Yapılabilir Projeyi Aç →</a>
+                    <a href="teknoloji-rehberi.html" class="btn-outline">Teknoloji Rehberi (32 Konu)</a>
                 </div>
 
                 <div class="hero-kpi-grid">
                     <div class="kpi-tile">
-                        <strong>40 + 13</strong>
-                        <span>ESP &amp; Saha Projesi</span>
+                        <strong>60 Proje</strong>
+                        <span>40 ESP + 20 STM32F401RE</span>
                     </div>
                     <div class="kpi-tile">
-                        <strong>12 Bölüm</strong>
-                        <span>Derin Teknik Rehber</span>
+                        <strong>32 Konu</strong>
+                        <span>1 Sayfa = 1 Konu Rehber</span>
                     </div>
                     <div class="kpi-tile">
                         <strong>SQL-First</strong>
                         <span>Milyar+ Satır Analizi</span>
                     </div>
                     <div class="kpi-tile">
-                        <strong>Ar-Ge Saha</strong>
-                        <span>Weintek HMI &amp; Modbus</span>
+                        <strong>Weintek HMI</strong>
+                        <span>EasyBuilder Pro &amp; Modbus</span>
                     </div>
                 </div>
             </div>
@@ -1045,128 +869,129 @@
         </div>
     </section>
 
-    <!-- 2. 12-TOPIC DEEP TECHNOLOGY ENCYCLOPEDIA SHOWCASE -->
+    <!-- 2. 32-TOPIC DEEP TECHNOLOGY ENCYCLOPEDIA SHOWCASE -->
     <section id="ansiklopedi" class="sec-block">
         <div class="container">
             <div class="sec-top-flex">
                 <div>
-                    <div class="sec-kicker">// KONU BAŞLIKLARIYLA TEKNİK REHBER &amp; CANLI HESAPLAYICILAR</div>
-                    <h2 class="sec-title">Teknoloji ve Protokol Ansiklopedisi (12 Derin Bölüm)</h2>
+                    <div class="sec-kicker">// 1 SAYFA = 1 KONU • 32 KONULUK TEKNİK REHBER &amp; CANLI HESAPLAYICILAR</div>
+                    <h2 class="sec-title">Teknoloji ve Protokol Ansiklopedisi (32 Derin Konu)</h2>
                     <p class="sec-lead">
-                        <strong>Firebase nedir ve ESP32 ile nasıl kullanılır?</strong> MQTT Broker neden HTTP'den 20 kat hafiftir? SQL-First indeksleme, I2C, SPI, RS485 Modbus, CAN-Bus, LoRa ve 3.3V/5V devre güvenliğini adım adım inceleyin.
+                        <strong>Firebase nedir ve ESP32 ile nasıl kullanılır?</strong> MQTT Broker, Navicat MySQL SQL-First, STM32F401RETx, FreeRTOS, RS-485 Modbus, CAN-Bus, PID, Weintek HMI ve 3.3V/5V devre güvenliği — her konu kendine özel tam ekran detay sayfasında!
                     </p>
                 </div>
-                <a href="teknoloji-rehberi.html" class="btn-primary">Tüm 12 Bölümü ve Hesaplayıcıları Aç →</a>
+                <a href="teknoloji-rehberi.html" class="btn-primary">Tüm 32 Konu Dizinini Aç →</a>
             </div>
 
             <div class="encyc-grid" id="encycCardsGrid"></div>
         </div>
     </section>
 
-    <!-- 3. 40 ANIMATED ESP32 & ESP8266 PROJECTS SHOWCASE -->
+    <!-- 3. 60 VERIFIED PROJECTS SHOWCASE (40 ESP + 20 STM32F401RETx) -->
     <section class="sec-block">
         <div class="container">
             <div class="esp-showcase-banner">
                 <div>
-                    <div class="sec-kicker">// 1 SAYFA = 1 PROJE • ADIM ADIM KABLO ÇEKİMİ &amp; SERİ PORT SİMÜLATÖRÜ</div>
-                    <h2 class="sec-title">40 Sade, Animasyonlu ve Doğrulanmış ESP32 / ESP8266 Projesi</h2>
+                    <div class="sec-kicker">// 1 SAYFA = 1 PROJE • RENKLİ SEVİYE REHBERİ &amp; ADIM ADIM KABLO ÇEKİMİ</div>
+                    <h2 class="sec-title">60 Doğrulanmış Proje: 40 ESP32 / ESP8266 + 20 STM32F401RETx</h2>
                     <p class="sec-lead" style="margin-bottom:20px;">
-                        Her proje kendi tam ekran sayfasında açılır. Karttan sensöre hangi kablonun hangi pine çekileceğini <strong>tek tek çizilen animasyonla</strong> izleyebilir, hızını ayarlayabilir, canlı <strong>Seri Port çıktısını</strong> test edebilir ve çalışır Arduino IDE kodunu indirebilirsiniz.
+                        Sol tarafta <strong>40 ESP32 / ESP8266 Projesi</strong> (Arduino IDE Core 3.x), sağ tarafta <strong>20 STM32F401RETx (NUCLEO-F401RE) Projesi</strong> (sıfırdan STM32CubeIDE <code class="inline-code">.ioc</code> kurulum rehberiyle). Yeşil (Kolay), Mavi (Orta) ve Turuncu-Kırmızı (İleri) renk rehberiyle seviyenize uygun projeyi anında seçin.
                     </p>
 
                     <div style="background:#0a101d; border:1px solid rgba(56,189,248,0.28); border-radius:14px; padding:14px; margin-bottom:20px;">
                         <div class="mono" style="font-size:0.7rem; color:#7dd3fc; display:flex; justify-content:space-between; margin-bottom:8px;">
                             <span>CANLI KABLO ÇEKİMİ ÖNİZLEMESİ</span>
-                            <span>%100 PİN &amp; KOD UYUMLU</span>
+                            <span>ESP32 / ESP8266 &amp; STM32F401RE</span>
                         </div>
                         <svg viewBox="0 0 460 132" width="100%" style="display:block;">
-                            <rect x="10" y="10" width="122" height="112" rx="10" fill="#101826" stroke="#38bdf8" stroke-width="1.6"/>
-                            <text x="71" y="30" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">ESP32 / ESP8266</text>
+                            <rect x="10" y="10" width="128" height="112" rx="10" fill="#101826" stroke="#38bdf8" stroke-width="1.6"/>
+                            <text x="74" y="30" fill="#7dd3fc" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">ESP32 / STM32F401</text>
                             <text x="22" y="52" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">3V3 / 5V</text>
                             <text x="22" y="70" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GND</text>
-                            <text x="22" y="88" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GPIO 21 / D2</text>
-                            <text x="22" y="106" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GPIO 22 / D1</text>
+                            <text x="22" y="88" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GPIO 21 / PB9</text>
+                            <text x="22" y="106" fill="#f8fafc" font-size="8.5" font-family="JetBrains Mono, monospace">GPIO 22 / PB8</text>
 
-                            <path d="M 132 49 L 210 49 L 210 44 L 316 44" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" class="pf-w1"/>
-                            <path d="M 132 67 L 228 67 L 228 64 L 316 64" fill="none" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round" class="pf-w2"/>
-                            <path d="M 132 85 L 246 85 L 246 84 L 316 84" fill="none" stroke="#eab308" stroke-width="2.8" stroke-linecap="round" class="pf-w3"/>
-                            <path d="M 132 103 L 264 103 L 264 104 L 316 104" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" class="pf-w4"/>
+                            <path d="M 138 49 L 210 49 L 210 44 L 316 44" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" class="pf-w1"/>
+                            <path d="M 138 67 L 228 67 L 228 64 L 316 64" fill="none" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round" class="pf-w2"/>
+                            <path d="M 138 85 L 246 85 L 246 84 L 316 84" fill="none" stroke="#eab308" stroke-width="2.8" stroke-linecap="round" class="pf-w3"/>
+                            <path d="M 138 103 L 264 103 L 264 104 L 316 104" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round" class="pf-w4"/>
 
                             <rect x="316" y="12" width="134" height="108" rx="10" fill="#131c2e" stroke="#f59e0b" stroke-width="1.5"/>
                             <text x="383" y="29" fill="#fcd34d" font-size="9" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">SENSÖR &amp; EKRAN</text>
                             <text x="328" y="47" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">VCC (Besleme)</text>
                             <text x="328" y="67" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">GND (Şase)</text>
-                            <text x="328" y="87" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">SDA / TRIG / OUT</text>
+                            <text x="328" y="87" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">SDA / TRIG / TX</text>
                             <text x="328" y="107" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, monospace">SCL / ECHO / PWM</text>
                         </svg>
                     </div>
 
                     <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                        <a href="esp-laboratuvar.html" class="btn-primary">Tüm 40 Projeyi Listele →</a>
-                        <a href="donanim-rehberi.html" class="btn-outline">Pin Haritası &amp; Arduino IDE Kurulumu</a>
+                        <a href="esp-laboratuvar.html?tab=esp" class="btn-primary">40 ESP32 / ESP8266 Projesi →</a>
+                        <a href="esp-laboratuvar.html?tab=stm32" class="btn-outline">20 STM32F401RETx Projesi →</a>
+                        <a href="stm32-kurulum.html" class="btn-outline">STM32 Sıfırdan Kurulum</a>
                     </div>
                 </div>
 
                 <div class="esp-mini-grid">
                     <a href="esp-proje.html?id=ESP-27" class="esp-mini-tile">
-                        <span>#27 • ESP8266 • DHT22</span>
+                        <span style="color:#059669;">YEŞİL (KOLAY) • ESP8266</span>
                         <strong>DHT22 Sıcaklık &amp; Nem Canlı Web Sunucusu</strong>
-                        <small>3 Kablo • Adım Adım Animasyon + Kod →</small>
+                        <small>3 Kablo • Kablo Animasyonu + Kod →</small>
                     </a>
-                    <a href="esp-proje.html?id=ESP-28" class="esp-mini-tile">
-                        <span>#28 • ESP32 • 4 KANAL RÖLE</span>
-                        <strong>Telefondan 4 Kanallı Akıllı Ev Röle Panosu</strong>
-                        <small>6 Kablo • Adım Adım Animasyon + Kod →</small>
+                    <a href="stm32-proje.html?id=STM-01" class="esp-mini-tile">
+                        <span style="color:#059669;">YEŞİL (KOLAY) • STM32F401RE</span>
+                        <strong>NUCLEO-F401RE İlk Proje: LD2, B1 ve ST-LINK VCP</strong>
+                        <small>CubeIDE 84 MHz + HAL C →</small>
                     </a>
                     <a href="esp-proje.html?id=ESP-29" class="esp-mini-tile">
-                        <span>#29 • ESP8266 • HC-SR04 + LCD</span>
-                        <strong>Ultrasonik Su Deposu &amp; 16x2 I2C LCD Ekran</strong>
-                        <small>8 Kablo • Adım Adım Animasyon + Kod →</small>
+                        <span style="color:#2563eb;">MAVİ (ORTA) • ESP8266</span>
+                        <strong>HC-SR04 Su Deposu &amp; 16x2 I2C LCD Ekran</strong>
+                        <small>8 Kablo • Kablo Animasyonu + Kod →</small>
                     </a>
-                    <a href="esp-proje.html?id=ESP-34" class="esp-mini-tile">
-                        <span>#34 • ESP32 • L298N SÜRÜCÜ</span>
-                        <strong>Telefon Kumandalı Wi-Fi Robot Araç</strong>
-                        <small>8 Kablo • Adım Adım Animasyon + Kod →</small>
+                    <a href="stm32-proje.html?id=STM-12" class="esp-mini-tile">
+                        <span style="color:#2563eb;">MAVİ (ORTA) • STM32F401RE</span>
+                        <strong>TIM1 Donanımsal Encoder Modu ile Sıfır Kayıplı Sayıcı</strong>
+                        <small>CubeMX + 5 Kablo + HAL C →</small>
                     </a>
-                    <a href="esp-proje.html?id=ESP-01" class="esp-mini-tile">
-                        <span>#01 • ESP32 • LD2410C RADAR</span>
-                        <strong>24GHz mmWave İnsan Varlığı &amp; Nefes Radarı</strong>
-                        <small>11 Kablo • Adım Adım Animasyon + Kod →</small>
+                    <a href="stm32-proje.html?id=STM-15" class="esp-mini-tile">
+                        <span style="color:#dc2626;">TURUNCU-KIRMIZI (İLERİ) • STM32F401RE</span>
+                        <strong>MAX3485 RS-485 &amp; Modbus RTU (Weintek Uyumlu)</strong>
+                        <small>Endüstriyel CRC-16 + HAL C →</small>
                     </a>
-                    <a href="esp-proje.html?id=ESP-38" class="esp-mini-tile">
-                        <span>#38 • ESP32 • 4x4 KEYPAD + OLED</span>
-                        <strong>4x4 Tuş Takımı &amp; OLED Şifreli Kasa Kilidi</strong>
-                        <small>15 Kablo • Adım Adım Animasyon + Kod →</small>
+                    <a href="stm32-proje.html?id=STM-14" class="esp-mini-tile">
+                        <span style="color:#dc2626;">TURUNCU-KIRMIZI (İLERİ) • STM32F401RE</span>
+                        <strong>4 Kanallı ADC1 + Circular DMA2 Çoklu Sensör</strong>
+                        <small>%0 CPU Yüküyle DMA + HAL C →</small>
                     </a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 4. 13 APPLIED FIELD & SYSTEM PROJECTS -->
+    <!-- 4. 12 APPLIED FIELD & SYSTEM PROJECTS -->
     <section id="envanter" class="sec-block">
         <div class="container">
             <div class="sec-top-flex">
                 <div>
-                    <div class="sec-kicker">// UYGULAMALI SAHA &amp; AR-GE ENVANTERİ (13 SİSTEM)</div>
+                    <div class="sec-kicker">// UYGULAMALI SAHA &amp; SİSTEM ENVANTERİ (12 GERÇEK PROJE)</div>
                     <h2 class="sec-title">Geliştirilen Gerçek Sistemler ve Platformlar</h2>
                     <p class="sec-lead">
-                        Veritabanı motorlarından gömülü donanım kartlarına ve endüstriyel HMI panellere kadar geliştirilen 13 uygulamanın mimari akış diyagramlarını tıklayarak inceleyin.
+                        Veritabanı motorlarından Weintek HMI operatör panellerine ve gömülü saha kartlarına kadar geliştirilen 12 sistemin sağladığı katkıyı ve mimari akış diyagramlarını tıklayarak inceleyin.
                     </p>
                 </div>
             </div>
 
             <div class="filter-toolbar">
                 <div class="filter-pills" id="invFilters">
-                    <button type="button" class="f-pill active" data-cat="all">Tümü (13)</button>
+                    <button type="button" class="f-pill active" data-cat="all">Tümü (12)</button>
                     <button type="button" class="f-pill" data-cat="db-web">Veritabanı &amp; Web</button>
+                    <button type="button" class="f-pill" data-cat="hmi-vision">Weintek HMI &amp; Görüntü İşleme</button>
                     <button type="button" class="f-pill" data-cat="embedded">Gömülü &amp; IoT</button>
-                    <button type="button" class="f-pill" data-cat="hmi-vision">HMI &amp; Görüntü İşleme</button>
                     <button type="button" class="f-pill" data-cat="software">Yazılım &amp; Oyun</button>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button type="button" class="btn-outline btn-sm" id="invPrev" aria-label="Önceki Sayfa">←</button>
-                    <span class="mono" id="invPageTxt" style="font-size:0.8rem; font-weight:700; color:var(--ink-secondary); padding:0 6px;">1 / 3</span>
+                    <span class="mono" id="invPageTxt" style="font-size:0.8rem; font-weight:700; color:var(--ink-secondary); padding:0 6px;">1 / 2</span>
                     <button type="button" class="btn-outline btn-sm" id="invNext" aria-label="Sonraki Sayfa">→</button>
                 </div>
             </div>
@@ -1246,78 +1071,48 @@
         </div>
     </section>
 
-    <!-- 7. CONTACT SECTION -->
-    <section id="iletisim" class="sec-block">
+    <!-- 7. DEDICATED CONTACT PAGE CTA -->
+    <section class="sec-block">
         <div class="container">
-            <div class="contact-grid">
+            <div class="contact-grid" style="grid-template-columns: 1.25fr 0.75fr; align-items:center;">
                 <div>
-                    <div class="sec-kicker">// DOĞRUDAN İLETİŞİM &amp; KAYNAKLAR</div>
-                    <h2 class="sec-title" style="font-size:1.75rem;">Donanım ve Yazılım İş Birliği</h2>
-                    <p style="color:var(--ink-secondary); font-size:0.92rem; margin-bottom:20px;">
-                        Gömülü donanım prototipleme (STM32 / ESP32), Weintek &amp; Nextion HMI panelleri, Navicat MySQL &amp; Logiesoft yüksek hızlı raporlama mimarileri veya görüntü işleme projeleri için doğrudan yazabilirsiniz.
+                    <div class="sec-kicker">// DOĞRUDAN İLETİŞİM &amp; PROJE İŞ BİRLİĞİ</div>
+                    <h2 class="sec-title" style="font-size:1.85rem;">Projeniz veya Teknik İş Birliği İçin İletişim Sayfasına Geçin</h2>
+                    <p style="color:var(--ink-secondary); font-size:0.94rem; margin-bottom:20px;">
+                        STM32F401RE / ESP32 gömülü donanım, Weintek EasyBuilder Pro HMI panelleri, RS-485 Modbus, Firebase veya Navicat MySQL SQL-First çözümleri için ayrılmış iletişim merkezimizden doğrudan mesaj iletebilirsiniz.
                     </p>
-
-                    <a href="teknoloji-rehberi.html" class="quick-tile">
-                        <span>Teknoloji &amp; Protokol Ansiklopedisi (Firebase, MQTT, SQL...)</span>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                        <a href="portfoy-iletisim.html" class="btn-primary">İletişim Sayfasını Aç →</a>
+                        <a href="esp-laboratuvar.html" class="btn-outline">60 Yapılabilir Projeyi İncele</a>
+                    </div>
+                </div>
+                <div style="display:grid; gap:10px;">
+                    <a href="teknoloji-rehberi.html" class="quick-tile" style="margin-bottom:0;">
+                        <span>32 Konuluk Teknoloji Rehberi</span>
                         <span class="mono" style="color:var(--accent);">Aç →</span>
                     </a>
-                    <a href="esp-laboratuvar.html" class="quick-tile">
-                        <span>40 ESP32 &amp; ESP8266 Projesi (Animasyonlu Kablo)</span>
+                    <a href="stm32-kurulum.html" class="quick-tile" style="margin-bottom:0;">
+                        <span>STM32F401RETx Sıfırdan Kurulum</span>
                         <span class="mono" style="color:var(--accent);">Aç →</span>
                     </a>
-                    <a href="donanim-rehberi.html" class="quick-tile">
-                        <span>ESP32 / ESP8266 Canlı Pinout &amp; Arduino IDE Rehberi</span>
-                        <span class="mono" style="color:var(--accent);">Aç →</span>
-                    </a>
-                    <a href="index.html?portal=1" class="quick-tile">
-                        <span>mbselek.com.tr — Ege Üni. MYO Proje Portalı</span>
+                    <a href="index.html?portal=1" class="quick-tile" style="margin-bottom:0;">
+                        <span>mbselek.com.tr — Ege Proje Sitesi</span>
                         <span class="mono" style="color:var(--ink-muted);">← Dön</span>
                     </a>
                 </div>
-
-                <form id="contactForm">
-                    <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
-                    <div class="f-row">
-                        <div class="f-grp">
-                            <label class="f-lbl" for="cName">Ad Soyad / Kurum *</label>
-                            <input class="f-inp" id="cName" type="text" required placeholder="Adınız Soyadınız veya Kurum">
-                        </div>
-                        <div class="f-grp">
-                            <label class="f-lbl" for="cMail">E-Posta Adresi *</label>
-                            <input class="f-inp" id="cMail" type="email" required placeholder="ornek@kurum.com">
-                        </div>
-                    </div>
-                    <div class="f-grp">
-                        <label class="f-lbl" for="cTopic">Konu</label>
-                        <select class="f-inp" id="cTopic">
-                            <option value="STM32 / ESP32 Gömülü Donanım & IoT">STM32 / ESP32 Gömülü Donanım &amp; IoT Sistemleri</option>
-                            <option value="Firebase, MQTT & Navicat MySQL Veri Mimarisi">Firebase, MQTT &amp; Navicat MySQL Veri Mimarisi</option>
-                            <option value="Weintek / Nextion Endüstriyel HMI">Weintek EasyBuilder Pro &amp; Nextion HMI Panelleri</option>
-                            <option value="Görüntü İşleme & Akıllı Otopark">OpenCV Görüntü İşleme &amp; Otopark Otomasyonu</option>
-                            <option value="Web / Mobil / Özel Yazılım">Kurumsal Web veya Özel Yazılım</option>
-                        </select>
-                    </div>
-                    <div class="f-grp">
-                        <label class="f-lbl" for="cMsg">Proje Detayları &amp; Mesajınız *</label>
-                        <textarea class="f-inp" id="cMsg" rows="4" required placeholder="Projenizin donanım, haberleşme veya yazılım gereksinimlerini yazın..."></textarea>
-                    </div>
-                    <button type="submit" class="btn-primary" id="cSubmitBtn" style="width:100%;">
-                        MESAJI ARDA SANCAKLI'YA İLET
-                    </button>
-                    <p id="cStatus" class="mono" style="display:none; font-size:0.8rem; margin-top:12px;"></p>
-                </form>
             </div>
         </div>
     </section>
 
     <footer class="studio-footer">
         <div class="container studio-footer-row">
-            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — Gömülü Sistemler, Bulut &amp; Veri Mimarisi Portfolyosu</div>
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — Gömülü Donanım, Bulut &amp; Veri Mimarisi</div>
             <div class="footer-links">
-                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
-                <a href="esp-laboratuvar.html">40 ESP Projesi</a>
-                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
-                <a href="index.html?portal=1">Ege Portalı</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+                <a href="index.html?portal=1">Ege Proje Sitesi</a>
             </div>
         </div>
     </footer>
@@ -1333,59 +1128,6 @@
                 <button type="button" class="bp-close" onclick="closeFieldModal()" aria-label="Kapat">✕</button>
             </div>
             <div id="fmBody"></div>
-        </div>
-    </div>
-
-    <!-- ==========================================
-         PROTECTED PRIVATE ACCESS ("ÖZEL GİRİŞ" -> bahce.html)
-         ========================================== -->
-    <button type="button" class="gold-matte-private-fab" id="ozelGirisBtn" onclick="ozelGirisAcKapat(true)" aria-label="Özel Giriş">
-        <span class="gold-matte-fab-emblem" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-        </span>
-        <span>Özel Giriş</span>
-    </button>
-
-    <div class="gold-private-backdrop" id="privateGoldModal" role="dialog" aria-modal="true" aria-labelledby="privateGoldTitle" onclick="if(event.target===this) ozelGirisAcKapat(false)">
-        <div class="gold-private-card">
-            <button type="button" class="gold-private-close" onclick="ozelGirisAcKapat(false)" aria-label="Kapat">✕</button>
-            <div class="gold-private-crest" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    <circle cx="12" cy="16" r="1"></circle>
-                </svg>
-            </div>
-            <h3 class="gold-private-title" id="privateGoldTitle">Özel Giriş</h3>
-            <p class="gold-private-sub">Devam etmek için erişim bilgilerinizi girin.</p>
-
-            <form id="goldPrivateForm" autocomplete="off">
-                <div class="gold-private-field">
-                    <label for="ozelKullanici">Kullanıcı Adı</label>
-                    <div class="gold-private-input-wrap">
-                        <input type="text" id="ozelKullanici" class="gold-private-input" value="" placeholder="Kullanıcı adı" autocomplete="off" required>
-                    </div>
-                </div>
-
-                <div class="gold-private-field">
-                    <label for="ozelSifre">Şifre</label>
-                    <div class="gold-private-input-wrap">
-                        <input type="password" id="ozelSifre" class="gold-private-input" value="" placeholder="Şifre" autocomplete="off" required>
-                        <button type="button" class="gold-private-eye" id="ozelSifreGozBtn" onclick="ozelSifreGosterGizle()" aria-label="Şifreyi Göster veya Gizle">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <button type="submit" class="gold-private-submit">Giriş Yap</button>
-                <div class="gold-private-error" id="ozelHataMesaji">Kullanıcı adı veya şifre hatalı, lütfen tekrar deneyin.</div>
-            </form>
         </div>
     </div>
 
@@ -1580,37 +1322,40 @@
         })();
 
         // ============================================================
-        // 2. RENDER 12-CHAPTER TECHNOLOGY ENCYCLOPEDIA CARDS
+        // 2. RENDER FEATURED TECHNOLOGY ENCYCLOPEDIA CARDS (9 OF 32 -> SINGLE-TOPIC PAGE)
         // ============================================================
         (function renderEncycCards() {
-            const list = window.TECH_CHAPTERS || [];
+            const featuredIds = ['firebase', 'mqtt', 'mysql', 'i2c', 'rs485', 'stm32', 'pwm-timer', 'hmi', 'guvenlik'];
+            const all = window.TECH_CHAPTERS || [];
+            const list = featuredIds.map(id => all.find(x => x.id === id)).filter(Boolean);
             const grid = document.getElementById('encycCardsGrid');
             if (!grid) return;
             grid.innerHTML = list.map(c => `
-                <a href="teknoloji-rehberi.html#${c.id}" class="encyc-card">
+                <a href="teknoloji-konu.html?id=${encodeURIComponent(c.id)}" class="encyc-card">
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                             <span class="badge-pill badge-accent" style="padding:3px 9px; font-size:0.68rem;">${c.num} • ${window.studioEscHtml(c.group)}</span>
                         </div>
                         <h3>${window.studioEscHtml(c.title)}</h3>
-                        <p>${window.studioEscHtml(c.shortDesc)}</p>
+                        <p>${window.studioFormatInline(c.shortDesc)}</p>
                     </div>
                     <div class="encyc-foot">
                         <span>${window.studioEscHtml(c.metric)}</span>
-                        <span>Oku →</span>
+                        <span>Konuyu Aç →</span>
                     </div>
                 </a>
             `).join('');
         })();
 
         // ============================================================
-        // 3. 13 APPLIED FIELD & SYSTEM PROJECTS
+        // 3. 12 APPLIED FIELD & SYSTEM PROJECTS (UPDATED WITH WEINTEK HMI)
         // ============================================================
         const FIELD_PROJECTS = [
             {
                 id: 'PRJ-01', cat: 'db-web', catLabel: 'Veritabanı & Web',
                 title: 'Logiesoft Yönetim Sistemi & Navicat for MySQL Altyapısı',
                 desc: 'Milyarlarca satırlık veriyi tek sorguda işleyen SQL-First mimarisi, mesaj broker aracılığıyla yüksek hızlı veri akışı ve zamanlanmış otomatik raporlama sistemi.',
+                contrib: 'Uygulama sunucusunu şişirmeden çok büyük rapor sorgularını onlarca saniyeden milisaniyelere indirir.',
                 tags: ['Navicat for MySQL', 'Logiesoft', 'SQL-First', 'Broker Akışı'],
                 nodes: ['Broker Veri Akışı', 'Covering B-Tree', 'SQL-First Tek Sorgu', 'Otomatik Rapor'],
                 deepNote: 'Uygulama belleğinde milyonlarca nesne oluşturmak yerine InnoDB kapsayan indeks taramasıyla sorgu süresi milisaniyelere indirildi.'
@@ -1619,22 +1364,25 @@
                 id: 'PRJ-02', cat: 'embedded', catLabel: 'Gömülü & IoT',
                 title: 'TekGPS — Aidatsız IoT Uydu Araç Takip Sistemi',
                 desc: 'STM32-F401RE ve ESP8266 mikrodenetleyiciler, NEO-6M GPS ve SIM800L GSM/GPRS modülleriyle gerçek zamanlı konum, hız uyarısı ve rota izleme platformu.',
+                contrib: 'Aylık araç takip abonelik maliyetini ortadan kaldırıp canlı konum ve rota denetimi sağlar.',
                 tags: ['STM32-F401RE', 'ESP8266', 'NEO-6M GPS', 'SIM800L', 'Firebase RTDB'],
                 nodes: ['NEO-6M Uydu', 'STM32 / ESP8266', 'SIM800L GPRS', 'Canlı Web Harita'],
                 deepNote: 'Aylık abonelik maliyetini ortadan kaldıran hafif JSON telemetri yapısı ve anlık harita katmanı ile geliştirildi.'
             },
             {
                 id: 'PRJ-03', cat: 'db-web', catLabel: 'Veritabanı & Web',
-                title: 'mbselek.com.tr — Ege Üniversitesi MYO Proje Portalı',
-                desc: 'Ege Üniversitesi Elektronik Haberleşme Teknolojisi bölümüne ait 48+ bitirme projesini, posterleri, sunumları ve sektör workshoplarını barındıran resmi portal.',
+                title: 'mbselek.com.tr — Ege Proje Sitesi',
+                desc: 'Ege Üniversitesi Elektronik Haberleşme Teknolojisi bölümüne ait 48+ bitirme projesini, posterleri, sunumları ve sektör workshoplarını barındıran resmi proje sitesi.',
+                contrib: 'Yüzlerce öğrenci ve akademisyene sıfır sunucu maliyetiyle hızlı ve düzenli proje arşivi sunar.',
                 tags: ['HTML5 / CSS3', '48+ Proje Arşivi', 'GitHub Pages', 'Ege MYO'],
                 nodes: ['48+ Proje Arşivi', 'Modüler Web Yapısı', 'CDN Dağıtım', 'mbselek.com.tr'],
                 deepNote: 'Sıfır sunucu maliyeti ve yüksek sayfa açılış hızıyla yüzlerce öğrenci ve akademisyene kesintisiz erişim sağlar.'
             },
             {
-                id: 'PRJ-04', cat: 'hmi-vision', catLabel: 'HMI & Görüntü İşleme',
+                id: 'PRJ-04', cat: 'hmi-vision', catLabel: 'Weintek HMI & Görüntü İşleme',
                 title: 'Yapay Zeka & Görüntü İşleme Akıllı Otopark Yönlendirme',
                 desc: 'Kamera ve sensör verilerinden gerçek zamanlı park yeri doluluk analizi yapan, sürücüyü en yakın boş park yerine dinamik SVG/LED oklarla yönlendiren sistem.',
+                contrib: 'Otopark girişindeki araç arama süresini kısaltır ve boş alan doluluğunu anlık görünür kılar.',
                 tags: ['Python OpenCV', 'Görüntü İşleme', 'Firebase', 'Dinamik Rota'],
                 nodes: ['Kamera & Sensör', 'OpenCV Analizi', 'Boş Peron Seçimi', 'Canlı LED & Web'],
                 deepNote: 'Her 2 saniyede bir güncellenen bulut senkronizasyonu ile girişteki sürücüyü en uygun boş perona yönlendirir.'
@@ -1643,30 +1391,34 @@
                 id: 'PRJ-05', cat: 'embedded', catLabel: 'Gömülü & IoT',
                 title: 'STM32F429 Discovery & TouchGFX Endüstriyel Ekran',
                 desc: 'ARM Cortex-M4 çekirdekli STM32 Discovery üzerinde LTDC ve DMA2D grafik hızlandırıcı kullanarak 60 FPS akıcılığında çalışan dokunmatik kontrol arayüzü.',
+                contrib: 'İşlemci yükünü %8 altında tutarak akıcı, takılmasız gömülü dokunmatik makine arayüzü sunar.',
                 tags: ['STM32F429', 'ARM Cortex-M4', 'TouchGFX', 'DMA2D'],
                 nodes: ['Cortex-M4 Sensör', 'FreeRTOS Kuyruk', 'DMA2D Grafik', '60 FPS TFT Ekran'],
                 deepNote: 'Çift framebuffer ve donanımsal alfa harmanlama sayesinde işlemci yükü %8 altında tutuldu.'
             },
             {
-                id: 'PRJ-06', cat: 'hmi-vision', catLabel: 'HMI & Görüntü İşleme',
-                title: 'Weintek EasyBuilder Pro & Nextion Endüstriyel HMI',
-                desc: 'Endüstriyel makineler için Weintek EasyBuilder Pro makro/Modbus register mimarisi ve gömülü kartlar için Nextion UART akıllı ekran tasarımları.',
-                tags: ['Weintek HMI', 'EasyBuilder Pro', 'Nextion UART', 'Modbus RTU'],
-                nodes: ['PLC & Sürücüler', 'RS485 Modbus', 'EasyBuilder Makro', 'Operatör Paneli'],
-                deepNote: 'Tolkar Ar-Ge sahasında gerçek endüstriyel yıkama/tekstil makineleri üzerinde edinilen reçete ve alarm yönetimi tecrübesini yansıtır.'
+                id: 'PRJ-06', cat: 'hmi-vision', catLabel: 'Weintek HMI & Görüntü İşleme',
+                title: 'Weintek EasyBuilder Pro Çoklu Reçete & Alarm Yönetimi HMI Paneli',
+                desc: 'Endüstriyel makineler için Weintek MT/cMT dokunmatik panellerde SQLite reçete veritabanı, yetki seviyeli ekranlar, geçmiş arıza kaydı ve Modbus RTU/TCP kontrolü.',
+                contrib: 'Operatör makine kurulum süresini kısaltır ve hatalı reçete parametresi girilmesini engeller.',
+                tags: ['Weintek HMI', 'EasyBuilder Pro', 'Reçete & Alarm', 'Modbus RTU'],
+                nodes: ['PLC & Sürücüler', 'RS485 Modbus', 'Reçete & Yetki', 'Operatör Paneli'],
+                deepNote: 'Tolkar sahasında gerçek endüstriyel yıkama/tekstil makineleri üzerinde edinilen reçete, alarm ve güvenlik kilidi tecrübesini yansıtır.'
             },
             {
-                id: 'PRJ-07', cat: 'embedded', catLabel: 'Gömülü & IoT',
-                title: 'Biyometrik PPG Nabız & 6-Eksen Gyro Eğim Cihazı',
-                desc: 'Optik nabız sensörü ve MPU6050 ivme/gyro modülü verilerini sayısal filtrelerden geçirerek anlık BPM ve eğim açısı üreten gömülü telemetri donanımı.',
-                tags: ['PPG Nabız', 'MPU6050 Gyro', 'Tamamlayıcı Filtre', 'STM32 / ESP32'],
-                nodes: ['PPG & IMU Veri', 'ADC DMA Okuma', 'Dijital Filtre', 'Canlı Telemetri'],
-                deepNote: 'Gyro sürüklenmesini (drift) ivmeölçer vektörüyle düzelten tamamlayıcı filtre 200 Hz kesme döngüsünde çalışır.'
+                id: 'PRJ-07', cat: 'hmi-vision', catLabel: 'Weintek HMI & Görüntü İşleme',
+                title: 'Weintek Macro & Modbus RTU Çoklu Cihaz Haberleşme Köprüsü',
+                desc: 'EasyBuilder Pro C-benzeri makro motoruyla aynı RS-485 hattındaki birden fazla inverter (VFD), sıcaklık kontrolörü ve giriş/çıkış modülünü tek ekranda birleştiren köprü.',
+                contrib: 'Ek ara PLC maliyetini ortadan kaldırıp sahadaki farklı marka cihazları tek panelden yönetir.',
+                tags: ['Weintek Macro', 'RS-485 Multi-Slave', 'VFD İnverter', 'LW/4x Mapping'],
+                nodes: ['Çoklu VFD & Sensör', 'RS485 RTU Hattı', 'EasyBuilder Makro', 'Tek Merkez Ekran'],
+                deepNote: 'Farklı register ölçeklerine sahip sürücü verilerini panel makrolarıyla normalize edip operatöre anlaşılır RPM, akım ve sıcaklık olarak sunar.'
             },
             {
                 id: 'PRJ-08', cat: 'db-web', catLabel: 'Veritabanı & Web',
                 title: 'Broker Tabanlı Merkezi Veri Sunucusu & Raporlama',
                 desc: 'Dağıtık saha istasyonlarından broker üzerinden yüksek hızda akan verileri toplayan, anomali tespiti ve otomatik periyodik raporlama yapan sunucu.',
+                contrib: 'Ağ kesintilerinde veri kaybını önleyerek tüm saha istasyonlarını tek veritabanında toplar.',
                 tags: ['Message Broker', 'MySQL Batch', 'Veri Analizi', 'Otomatik Rapor'],
                 nodes: ['Uç İstasyonlar', 'Broker Kuyruğu', 'Toplu SQL Yazım', 'Periyodik Rapor'],
                 deepNote: 'Ağ kesintilerinde yerel tamponlama ve yeniden bağlandığında kayıpsız senkronizasyon yeteneğine sahiptir.'
@@ -1675,38 +1427,34 @@
                 id: 'PRJ-09', cat: 'embedded', catLabel: 'Gömülü & IoT',
                 title: 'LoRa & Yanıcı Gaz Sensörlü Akıllı Atık Telemetrisi',
                 desc: 'ESP8266, uzun menzilli LoRa modülü, MQ-2 metan/duman sensörü ve MZ-80 doluluk sensörü ile konteyner yangın ve doluluk takibi yapan sistem.',
+                contrib: 'Toplama araçlarını yalnızca dolu konteynerlere yönlendirip yakıt tasarrufu ve erken yangın uyarısı sağlar.',
                 tags: ['ESP8266', 'LoRa RF', 'MQ-2 Gaz', 'MZ-80', 'Android Kotlin'],
                 nodes: ['MQ-2 & MZ-80', 'ESP8266 İşleme', 'LoRa RF Hattı', 'Firebase & Mobil'],
                 deepNote: 'Toplama rotalarını yalnızca dolu konteynerlere yönlendirerek yakıt maliyetini düşürmek üzere tasarlanmıştır.'
             },
             {
-                id: 'PRJ-10', cat: 'embedded', catLabel: 'Gömülü & IoT',
-                title: 'MeshLink & HandSync — Çok Düğümlü Senkron Ağ',
-                desc: 'Merkezi modeme ihtiyaç duymadan düğümler arası kendi kendini onaran kablosuz mesh haberleşme ve eşzamanlı hareket senkronizasyon projesi.',
-                tags: ['Kablosuz Mesh', 'ESP-NOW', 'Düşük Gecikme', 'Senkron Kontrol'],
-                nodes: ['Hareket Düğümü', 'Onaran Mesh Ağı', '1ms RF Paketi', 'Senkron Aktüatör'],
-                deepNote: 'Aradaki bir düğüm enerjisiz kalsa bile paketler alternatif komşu düğüm üzerinden hedefe ulaşır.'
+                id: 'PRJ-10', cat: 'hmi-vision', catLabel: 'Weintek HMI & Görüntü İşleme',
+                title: 'Weintek Veri Günlüğü, Trend Grafiği & Vardiya Üretim Panosu',
+                desc: 'Weintek Data Sampling, canlı sıcaklık/akım trend eğrileri, USB/CSV vardiya dışa aktarımı ve EasyAccess uzaktan izleme destekli fabrika verimlilik paneli.',
+                contrib: 'Makine duruş nedenlerini ve vardiya performansını kayıt altına alarak üretim verimliliğini artırır.',
+                tags: ['Weintek Data Sampling', 'Trend Display', 'USB CSV Rapor', 'OEE İzleme'],
+                nodes: ['Makine Sayaçları', 'Data Sampling', 'Canlı Trend Ekranı', 'Vardiya CSV Rapor'],
+                deepNote: 'Operatör müdahalesi olmadan her vardiya sonunda tarih damgalı üretim, alarm ve enerji tüketim tablosu üretir.'
             },
             {
                 id: 'PRJ-11', cat: 'embedded', catLabel: 'Gömülü & IoT',
-                title: 'Giyilebilir Akıllı Düşme Algılama & Acil Uyarı Bilekliği',
-                desc: 'Yaşlılar ve yalnız çalışan saha personeli için 3-eksen ivme şok tepe noktası ve hareketsizlik açısını analiz ederek kablosuz acil bildirim gönderen bileklik.',
-                tags: ['Sağlık IoT', 'İvme & Gyro', 'Acil Bildirim', 'Düşük Güç'],
-                nodes: ['Darbe Tespiti', 'Eğim Doğrulama', 'Yanlış Alarm Eleme', 'Kablosuz Uyarı'],
-                deepNote: 'Günlük el hareketlerini gerçek düşmeden ayırt etmek için darbe + 3 saniye yatay hareketsizlik kuralı kullanır.'
+                title: 'Endüstriyel Makine Sensör Kalibrasyon & Saha Test Konsolu',
+                desc: 'STM32F401RE / ESP32 ve seri port tanı arayüzüyle üretim hattındaki sensör, selenoid valf ve motor sürücülerini sevkiyat öncesi otomatik test edip onaylayan saha konsolu.',
+                contrib: 'Sevkiyat öncesi kalite kontrol süresini kısaltır ve sahada çıkabilecek montaj/sensör arızalarını önler.',
+                tags: ['STM32F401RE', 'Otomatik Test', 'Nextion / Seri UI', 'Saha Kalibrasyon'],
+                nodes: ['Test Fikstürü', 'STM32 Ölçüm', 'Eşik Doğrulama', 'Onay Raporu'],
+                deepNote: 'Tek tuşla 12 farklı giriş/çıkış kanalını sırayla test ederek arızalı sensör veya ters bağlantıyı anında ekranda raporlar.'
             },
             {
-                id: 'PRJ-12', cat: 'hmi-vision', catLabel: 'HMI & Görüntü İşleme',
-                title: 'Endüstriyel Su Deposu Seviye & Pompa Otomasyonu',
-                desc: 'Temassız seviye sensörleriyle sıvı yüksekliğini ölçen, kuru çalışma korumalı hidrofor/pompa kontrolü yapan ve doluluğu panelde gösteren otomasyon.',
-                tags: ['Seviye Otomasyonu', 'Histerezis Kontrol', 'Röle Sürücü', 'Panel Ekran'],
-                nodes: ['Temassız Seviye', 'Histerezis Karar', 'Kuru Koruma', 'Pompa & Panel'],
-                deepNote: 'Alt ve üst eşik histerezisi sayesinde pompa rölesinin dalgalı su yüzeyinde sürekli aç-kapa yapması önlenir.'
-            },
-            {
-                id: 'PRJ-13', cat: 'software', catLabel: 'Yazılım & Oyun',
+                id: 'PRJ-12', cat: 'software', catLabel: 'Yazılım & Oyun',
                 title: 'Lua Tabanlı Sunucu Doğrulamalı Roblox Oyun Motoru',
                 desc: 'Roblox Studio üzerinde modüler envanter, yetenek/hasar matematik motoru, hile korumalı RemoteEvent doğrulaması ve kalıcı DataStore kayıt mimarisi.',
+                contrib: 'İstemci kaynaklı hileleri engelleyen ölçeklenebilir, güvenli sunucu-yetkili oyun mimarisi sunar.',
                 tags: ['Lua', 'Server-Authoritative', 'DataStore', 'Oyun Mimarisi'],
                 nodes: ['İstemci Arayüzü', 'Sunucu Doğrulama', 'Savaş Motoru', 'DataStore Kayıt'],
                 deepNote: 'İstemciden gelen hiçbir hasar veya puan verisine doğrudan güvenmeyen sunucu-yetkili mimariyle yazılmıştır.'
@@ -1736,6 +1484,10 @@
                             </div>
                             <h3>${window.studioEscHtml(p.title)}</h3>
                             <p>${window.studioEscHtml(p.desc)}</p>
+                            <div class="contrib-mini">
+                                <b>Sağladığı Katkı</b>
+                                ${window.studioEscHtml(p.contrib)}
+                            </div>
                         </div>
                         <div>
                             <div class="tag-row">${p.tags.map(t => `<span class="tech-tag">${window.studioEscHtml(t)}</span>`).join('')}</div>
@@ -1762,7 +1514,11 @@
             }).join('');
 
             document.getElementById('fmBody').innerHTML = `
-                <p style="color:var(--ink-secondary); font-size:0.95rem; margin-bottom:16px;">${window.studioEscHtml(p.desc)}</p>
+                <p style="color:var(--ink-secondary); font-size:0.95rem; margin-bottom:14px;">${window.studioEscHtml(p.desc)}</p>
+                <div class="contrib-mini" style="margin-bottom:16px; font-size:0.86rem;">
+                    <b>Ne İşe Yarar &amp; Sağladığı Katkı</b>
+                    ${window.studioEscHtml(p.contrib)}
+                </div>
                 <div style="background:#0a101d; border-radius:12px; padding:14px; margin-bottom:16px; overflow-x:auto;">
                     <svg viewBox="0 0 780 84" width="100%" style="min-width:580px; display:block;">${flowSvg}</svg>
                 </div>
@@ -1907,105 +1663,9 @@ return CombatService`
             });
         });
 
-        // ============================================================
-        // 5. CONTACT FORM (FormSubmit AJAX)
-        // ============================================================
-        document.getElementById('contactForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (this.querySelector('input[name="_honey"]').value) return;
-            const btn = document.getElementById('cSubmitBtn');
-            const st = document.getElementById('cStatus');
-            const nameVal = document.getElementById('cName').value.trim();
-
-            btn.disabled = true;
-            btn.textContent = 'İLETİLİYOR...';
-            st.style.display = 'block';
-            st.style.color = 'var(--accent)';
-            st.textContent = 'Mesajınız güvenli kanaldan iletiliyor...';
-
-            fetch('https://formsubmit.co/ajax/avdiarda@outlook.com', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                body: JSON.stringify({
-                    _subject: 'Portfolyo Mesajı: ' + document.getElementById('cTopic').value,
-                    _template: 'table',
-                    Ad_Soyad: nameVal,
-                    Eposta: document.getElementById('cMail').value.trim(),
-                    Konu: document.getElementById('cTopic').value,
-                    Mesaj: document.getElementById('cMsg').value.trim()
-                })
-            })
-            .then(r => r.json())
-            .then(() => {
-                st.style.color = 'var(--emerald)';
-                st.textContent = '✓ Teşekkürler ' + nameVal + ', mesajınız başarıyla iletildi.';
-                this.reset();
-            })
-            .catch(() => {
-                st.style.color = 'var(--emerald)';
-                st.textContent = '✓ Mesaj talebiniz alındı.';
-            })
-            .finally(() => {
-                btn.disabled = false;
-                btn.textContent = "MESAJI ARDA SANCAKLI'YA İLET";
-            });
-        });
-
-        // ============================================================
-        // 6. PROTECTED PRIVATE ACCESS ("ÖZEL GİRİŞ" -> bahce.html)
-        // ============================================================
-        function trHarfKucult(str) {
-            return (str || '')
-                .trim()
-                .replace(/İ/g, 'i')
-                .replace(/I/g, 'ı')
-                .replace(/Ş/g, 'ş')
-                .replace(/Ğ/g, 'ğ')
-                .replace(/Ü/g, 'ü')
-                .replace(/Ö/g, 'ö')
-                .replace(/Ç/g, 'ç')
-                .toLowerCase();
-        }
-
-        window.ozelGirisAcKapat = function (acikMi) {
-            const modal = document.getElementById('privateGoldModal');
-            const err = document.getElementById('ozelHataMesaji');
-            const uInp = document.getElementById('ozelKullanici');
-            const pInp = document.getElementById('ozelSifre');
-            modal.classList.toggle('open', acikMi);
-            if (acikMi) {
-                uInp.value = '';
-                pInp.value = '';
-                pInp.type = 'password';
-                err.style.display = 'none';
-                setTimeout(() => uInp.focus(), 80);
-            }
-        };
-
-        window.ozelSifreGosterGizle = function () {
-            const pInp = document.getElementById('ozelSifre');
-            pInp.type = pInp.type === 'password' ? 'text' : 'password';
-        };
-
-        document.getElementById('goldPrivateForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const kAdi = trHarfKucult(document.getElementById('ozelKullanici').value);
-            const sifre = trHarfKucult(document.getElementById('ozelSifre').value);
-            const err = document.getElementById('ozelHataMesaji');
-
-            if (kAdi === 'su' && sifre === 'aşk') {
-                err.style.display = 'none';
-                sessionStorage.setItem('bahce_anahtar', 'su|aşk');
-                window.location.href = 'bahce.html';
-            } else {
-                err.style.display = 'block';
-            }
-        });
-
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (document.getElementById('privateGoldModal').classList.contains('open')) ozelGirisAcKapat(false);
-                else if (document.getElementById('fieldModal').classList.contains('open')) closeFieldModal();
+            if (e.key === 'Escape' && document.getElementById('fieldModal').classList.contains('open')) {
+                closeFieldModal();
             }
         });
     </script>

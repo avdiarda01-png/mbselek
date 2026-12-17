@@ -76,6 +76,25 @@
             box-shadow: var(--shadow-sm);
         }
 
+        .contrib-strip {
+            margin-top: 12px;
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            border-left: 4px solid var(--emerald);
+            border-radius: 12px;
+            padding: 13px 18px;
+            font-size: 0.9rem;
+            color: var(--ink-primary);
+            line-height: 1.6;
+        }
+        .contrib-strip strong { color: var(--emerald); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; display: block; margin-bottom: 3px; }
+        .diff-badge-easy { background: rgba(5,150,105,0.13); border: 1px solid rgba(5,150,105,0.42); color: #059669; }
+        .diff-badge-mid  { background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.42); color: #2563eb; }
+        .diff-badge-adv  { background: rgba(234,88,12,0.14); border: 1px solid rgba(220,38,38,0.45); color: #dc2626; }
+        html[data-theme="dark"] .diff-badge-easy { color: #34d399; }
+        html[data-theme="dark"] .diff-badge-mid  { color: #60a5fa; }
+        html[data-theme="dark"] .diff-badge-adv  { color: #fb923c; }
+
         .related-concepts {
             margin-top: 14px;
             display: flex;
@@ -493,15 +512,16 @@
                 <span class="brand-monogram">AS</span>
                 <span>
                     <span class="brand-title">ARDA SANCAKLI</span>
-                    <span class="brand-sub">1 Sayfa = 1 Proje • Kablo &amp; Kod Stüdyosu</span>
+                    <span class="brand-sub">Gömülü • Bulut &amp; Veri</span>
                 </span>
             </a>
 
             <nav class="nav-links" aria-label="Ana Menü">
                 <a href="portfoy.html">Portfolyo</a>
-                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
-                <a href="esp-laboratuvar.html" class="active">40 ESP Projesi</a>
-                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html" class="active">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
             </nav>
 
             <div class="nav-actions">
@@ -509,17 +529,20 @@
                     <span class="theme-icon" aria-hidden="true"></span>
                     <span class="theme-label-txt">Gece Modu</span>
                 </button>
-                <a href="esp-laboratuvar.html" class="btn-outline btn-sm portal-back-desktop">← Tüm 40 Proje</a>
+                <a href="esp-laboratuvar.html" class="btn-outline btn-sm portal-back-desktop">← 60 Proje Merkezi</a>
                 <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
             </div>
         </div>
         <div class="mob-nav-drawer" id="mobNavDrawer">
-            <a href="portfoy.html">Ana Portfolyo</a>
-            <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
-            <a href="esp-laboratuvar.html" class="active">Tüm 40 ESP Projesi</a>
-            <a href="donanim-rehberi.html">Pinout &amp; Arduino IDE Rehberi</a>
+            <a href="portfoy.html">Ana Sayfa</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Rehberi (32 Konu)</a>
+            <a href="esp-laboratuvar.html" class="active">60 Yapılabilir Proje (ESP + STM32)</a>
+            <a href="donanim-rehberi.html">Kurulum &amp; Pinout Rehberi</a>
+            <a href="stm32-kurulum.html">STM32F401RETx Kurulum</a>
+            <a href="portfoy-iletisim.html">İletişim</a>
+            <a href="index.html?portal=1">← Ege Proje Sitesi</a>
         </div>
     </header>
 
@@ -539,6 +562,7 @@
             <div class="badge-row" id="heroBadges"></div>
             <h1 class="proj-title" id="heroTitle">Yükleniyor...</h1>
             <div class="proj-what" id="heroWhat"></div>
+            <div class="contrib-strip" id="heroContrib"></div>
             <div class="related-concepts" id="relatedConcepts"></div>
         </section>
 
@@ -679,9 +703,10 @@
             <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — 40 Doğrulanmış ESP32 &amp; ESP8266 Projesi</div>
             <div class="footer-links">
                 <a href="portfoy.html">Portfolyo</a>
-                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
-                <a href="esp-laboratuvar.html">Tüm 40 Proje</a>
-                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="portfoy-iletisim.html">İletişim</a>
+                <a href="index.html?portal=1">Ege Proje Sitesi</a>
             </div>
         </div>
     </footer>
@@ -1066,21 +1091,24 @@
             document.getElementById('projectSelect').value = String(currentIdx);
 
             const mcuCls = p.mcu === 'ESP32' ? 'badge-accent' : 'badge-emerald';
+            const dCls = p.difficulty === 'Başlangıç' ? 'diff-badge-easy' : (p.difficulty === 'Orta' ? 'diff-badge-mid' : 'diff-badge-adv');
             document.getElementById('heroBadges').innerHTML = `
-                <span class="badge-pill badge-copper">PROJE #${String(p.num).padStart(2, '0')} / ${PROJECTS.length}</span>
+                <span class="badge-pill badge-copper">ESP PROJE #${String(p.num).padStart(2, '0')} / ${PROJECTS.length}</span>
                 <span class="badge-pill ${mcuCls}">${window.studioEscHtml(p.boardModel)}</span>
+                <span class="badge-pill ${dCls}">Seviye: ${window.studioEscHtml(p.difficulty)}</span>
                 <span class="badge-pill">${window.studioEscHtml(p.category)}</span>
-                <span class="badge-pill">Zorluk: ${window.studioEscHtml(p.difficulty)}</span>
                 <span class="badge-pill">Besleme: ${window.studioEscHtml(p.power)}</span>
             `;
             document.getElementById('heroTitle').textContent = p.title;
             document.getElementById('heroWhat').innerHTML = window.studioFormatInline(p.whatItDoes);
+            const contribTxt = (p.pros && p.pros[0]) ? p.pros[0] : p.summary;
+            document.getElementById('heroContrib').innerHTML = `<strong>Ne İşe Yarar &amp; Sağladığı Katkı</strong>${window.studioFormatInline(contribTxt)}`;
 
-            // Cross-links to Technology Encyclopedia
+            // Cross-links to Single-Topic Technology Encyclopedia
             const concepts = detectConcepts(p);
             document.getElementById('relatedConcepts').innerHTML =
                 `<span class="mono" style="font-size:0.72rem; color:var(--ink-muted); font-weight:700;">BU PROJEDE KULLANILAN TEKNOLOJİLERİ ÖĞREN:</span>` +
-                concepts.map(c => `<a href="teknoloji-rehberi.html#${c.id}" class="concept-link-chip">${window.studioEscHtml(c.label)} ↗</a>`).join('');
+                concepts.map(c => `<a href="teknoloji-konu.html?id=${c.id}" class="concept-link-chip">${window.studioEscHtml(c.label)} ↗</a>`).join('');
 
             document.getElementById('svgBoardWrap').innerHTML = buildRealisticBoardSvg(p);
             document.getElementById('wireStepsList').innerHTML = p.wiring.map((w, i) => `

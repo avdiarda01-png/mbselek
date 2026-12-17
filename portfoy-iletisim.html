@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f8fc">
+    <title>İletişim | Arda Sancaklı — Gömülü Donanım, Bulut &amp; Veri Mimarisi</title>
+    <meta name="description" content="Arda Sancaklı ile STM32, ESP32/ESP8266 gömülü donanım, Weintek EasyBuilder Pro HMI, Firebase, MQTT ve Navicat MySQL projeleri için doğrudan iletişim.">
+    <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+    <script>(function(){try{if(localStorage.getItem('as_studio_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio-theme.css">
+
+    <style>
+        .contact-hero {
+            padding: 46px 0 34px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+            display: inline-block;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+            max-width: 780px;
+        }
+
+        .hm-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hm-card strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: var(--ink-primary);
+            margin-bottom: 2px;
+        }
+
+        .hm-card span {
+            font-size: 0.78rem;
+            color: var(--ink-muted);
+        }
+
+        /* Flagship 2-Column Contact Studio */
+        .contact-studio-grid {
+            display: grid;
+            grid-template-columns: 0.96fr 1.14fr;
+            gap: 26px;
+            padding: 36px 0 84px;
+            align-items: start;
+        }
+
+        .info-stack {
+            display: grid;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .identity-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--accent);
+            border-radius: 18px;
+            padding: 26px 24px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .identity-card::after {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .id-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .id-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--accent) 0%, #0f172a 100%);
+            color: #ffffff;
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 22px rgba(29, 78, 216, 0.25);
+            flex-shrink: 0;
+        }
+
+        html[data-theme="dark"] .id-avatar {
+            background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
+            color: #06101f;
+        }
+
+        .id-name {
+            font-family: var(--font-display);
+            font-size: 1.42rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            line-height: 1.15;
+        }
+
+        .id-role {
+            font-size: 0.84rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .contact-rows {
+            display: grid;
+            gap: 11px;
+        }
+
+        .c-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--ink-primary);
+        }
+
+        .c-row-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .c-row small {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .c-row strong {
+            font-size: 0.9rem;
+            color: var(--ink-primary);
+        }
+
+        /* Topic Quick-Select Card */
+        .collab-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--copper);
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .collab-card h2 {
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            color: var(--ink-primary);
+            margin-bottom: 6px;
+        }
+
+        .collab-chips {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .collab-chip {
+            text-align: left;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 11px 13px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .collab-chip:hover, .collab-chip.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .collab-chip strong {
+            display: block;
+            font-size: 0.84rem;
+            color: var(--ink-primary);
+            margin-bottom: 2px;
+        }
+
+        .collab-chip span {
+            font-size: 0.74rem;
+            color: var(--ink-secondary);
+        }
+
+        /* Quick Links Card */
+        .links-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            gap: 9px;
+        }
+
+        .quick-link-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            padding: 11px 14px;
+            border-radius: 11px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--ink-primary);
+            font-size: 0.86rem;
+            font-weight: 600;
+            transition: all 0.16s ease;
+        }
+
+        .quick-link-row:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateX(3px);
+        }
+
+        /* Flagship Message Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: clamp(22px, 3vw, 34px);
+            box-shadow: var(--shadow-lg);
+            min-width: 0;
+        }
+
+        .form-card-head {
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-card-head h2 {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            color: var(--ink-primary);
+            margin-bottom: 6px;
+        }
+
+        .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .f-grp { margin-bottom: 16px; }
+        .f-lbl {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            font-weight: 700;
+            color: var(--ink-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 7px;
+        }
+
+        .f-inp {
+            width: 100%;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+            padding: 12px 15px;
+            color: var(--ink-primary);
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .f-inp:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .form-status-box {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 11px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* =====================================================
+           EXCLUSIVE PRIVATE ACCESS ("ÖZEL GİRİŞ" -> bahce.html)
+           ONLY ON THIS CONTACT PAGE — BOTTOM-LEFT CORNER
+           ===================================================== */
+        .gold-matte-private-fab {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            z-index: 1650;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px 9px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--gold-btn-border);
+            background: var(--gold-btn-bg);
+            color: var(--gold-btn-text);
+            font-family: var(--font-sans);
+            font-weight: 700;
+            font-size: 0.79rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 245, 210, 0.16);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .gold-matte-private-fab:hover {
+            transform: translateY(-2px);
+            border-color: #d4af37;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.36), 0 0 18px rgba(212, 175, 55, 0.24);
+        }
+
+        .gold-matte-fab-emblem {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(212, 175, 55, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.42);
+            color: #f3d689;
+            flex-shrink: 0;
+        }
+
+        .gold-private-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2300;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 12, 22, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .gold-private-backdrop.open { display: flex; }
+
+        .gold-private-card {
+            position: relative;
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(165deg, #171a24 0%, #0d1018 100%);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 18px;
+            padding: 32px 26px 28px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), 0 0 34px rgba(212, 175, 55, 0.14);
+        }
+
+        .gold-private-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .gold-private-crest {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 14px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: #f3d689;
+        }
+
+        .gold-private-title { text-align: center; font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: #f3d689; margin-bottom: 6px; }
+        .gold-private-sub { text-align: center; font-size: 0.85rem; color: #94a3b8; margin-bottom: 22px; }
+        .gold-private-field { margin-bottom: 15px; }
+        .gold-private-field label { display: block; font-family: var(--font-mono); font-size: 0.71rem; letter-spacing: 0.08em; text-transform: uppercase; color: #dfc06f; margin-bottom: 6px; }
+        .gold-private-input-wrap { position: relative; }
+        .gold-private-input {
+            width: 100%;
+            background: #080b12;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            padding: 12px 42px 12px 14px;
+            color: #f8fafc;
+            font-family: var(--font-sans);
+            font-size: 15px;
+        }
+        .gold-private-input:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16); }
+        .gold-private-eye {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            width: 30px; height: 30px; border: none; background: transparent; color: #94a3b8;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .gold-private-submit {
+            width: 100%; margin-top: 8px; padding: 13px 20px; border-radius: 10px;
+            border: 1px solid rgba(243, 214, 137, 0.55);
+            background: linear-gradient(135deg, #e0bf62 0%, #be9631 55%, #94711b 100%);
+            color: #090b10; font-family: var(--font-sans); font-weight: 800; font-size: 0.85rem;
+            letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+        }
+        .gold-private-error {
+            display: none; margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+            background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5; font-size: 0.8rem; text-align: center;
+        }
+
+        .studio-footer { padding-bottom: 84px; }
+
+        @media (max-width: 980px) {
+            .contact-studio-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 680px) {
+            .hero-metrics, .collab-chips, .f-row { grid-template-columns: minmax(0, 1fr); }
+            .gold-matte-private-fab { left: 12px; bottom: 12px; padding: 7px 12px 7px 8px; font-size: 0.74rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="scroll-progress"></div>
+
+    <header class="studio-nav">
+        <div class="container studio-nav-row">
+            <a href="portfoy.html" class="brand-mark">
+                <span class="brand-monogram">AS</span>
+                <span>
+                    <span class="brand-title">ARDA SANCAKLI</span>
+                    <span class="brand-sub">Gömülü • Bulut &amp; Veri</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="portfoy-iletisim.html" class="active">İletişim</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleStudioTheme()" aria-label="Tema Değiştir">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                    <span class="theme-label-txt">Gece Modu</span>
+                </button>
+                <a href="index.html?portal=1" class="btn-outline btn-sm portal-back-desktop">← Ege Proje Sitesi</a>
+                <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="mob-nav-drawer" id="mobNavDrawer">
+            <a href="portfoy.html">Ana Sayfa</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Rehberi (32 Konu)</a>
+            <a href="esp-laboratuvar.html">60 Yapılabilir Proje (ESP + STM32)</a>
+            <a href="donanim-rehberi.html">Kurulum &amp; Pinout Rehberi</a>
+            <a href="stm32-kurulum.html">STM32F401RETx Sıfırdan Kurulum</a>
+            <a href="portfoy-iletisim.html" class="active">İletişim</a>
+            <a href="index.html?portal=1">← Ege Proje Sitesi</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="contact-hero">
+            <span class="badge-pill badge-emerald" style="margin-bottom:14px;">
+                <span class="live-dot"></span>
+                İZMİR • YENİ PROJE &amp; TEKNİK İŞ BİRLİĞİNE AÇIK
+            </span>
+            <h1 class="sec-title">İletişim ve Proje İş Birliği Merkezi</h1>
+            <p class="sec-lead">
+                Gömülü donanım kartları (<strong>STM32F401RE / ESP32 / ESP8266</strong>), <strong>Weintek EasyBuilder Pro HMI</strong> panelleri, <strong>RS-485 Modbus</strong> entegrasyonları, <strong>Firebase / MQTT</strong> bulut sistemleri veya <strong>Navicat MySQL SQL-First</strong> veri mimarileri hakkında doğrudan ulaşabilirsiniz.
+            </p>
+
+            <div class="hero-metrics">
+                <div class="hm-card"><strong>Doğrudan Kanal</strong><span>Şifreli FormSubmit AJAX İletimi</span></div>
+                <div class="hm-card"><strong>Uçtan Uca Çözüm</strong><span>Kart, HMI, Bulut &amp; Veritabanı</span></div>
+                <div class="hm-card"><strong>İzmir / Uzaktan</strong><span>Yerinde Saha &amp; Uzaktan Destek</span></div>
+            </div>
+        </section>
+
+        <section class="contact-studio-grid">
+            <!-- LEFT: LUXURY STRUCTURED CONTACT CARDS -->
+            <div class="info-stack">
+                <div class="identity-card">
+                    <div class="id-top">
+                        <div class="id-avatar">AS</div>
+                        <div>
+                            <div class="id-name">Arda Sancaklı</div>
+                            <div class="id-role">Gömülü Donanım, HMI &amp; Veri Sistemleri Geliştiricisi</div>
+                        </div>
+                    </div>
+
+                    <div class="contact-rows">
+                        <div class="c-row">
+                            <span class="c-row-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <div>
+                                <small>Konum &amp; Saha</small>
+                                <strong>Bornova / İzmir — Türkiye</strong>
+                            </div>
+                        </div>
+
+                        <div class="c-row">
+                            <span class="c-row-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </span>
+                            <div>
+                                <small>Doğrudan Mesaj Kanalı</small>
+                                <strong>Sağdaki Form ile Anında E-Posta İletimi</strong>
+                            </div>
+                        </div>
+
+                        <div class="c-row">
+                            <span class="c-row-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            </span>
+                            <div>
+                                <small>Akademik &amp; Saha Altyapısı</small>
+                                <strong>Ege Üni. Elektronik Haberleşme + Anadolu Üni. Bilgisayar Prog.</strong>
+                            </div>
+                        </div>
+
+                        <div class="c-row">
+                            <span class="c-row-icon" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+                            </span>
+                            <div>
+                                <small>Saha Tecrübesi</small>
+                                <strong>Tolkar Makina (Weintek HMI, Modbus, Endüstriyel Otomasyon)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="collab-card">
+                    <div class="mono" style="font-size:0.7rem; color:var(--copper); font-weight:700; margin-bottom:4px;">HIZLI KONU SEÇİMİ</div>
+                    <h2>Hangi Alanda Destek Arıyorsunuz?</h2>
+                    <p style="font-size:0.84rem; color:var(--ink-secondary);">Aşağıdan bir başlık seçtiğinizde sağdaki formun konusu otomatik doldurulur:</p>
+                    <div class="collab-chips" id="collabChips">
+                        <button type="button" class="collab-chip active" data-topic="STM32F401RE / ESP32 Gömülü Donanım & IoT">
+                            <strong>STM32 &amp; ESP32 Donanım</strong>
+                            <span>Kart tasarımı, sensör, DMA &amp; kablosuz IoT</span>
+                        </button>
+                        <button type="button" class="collab-chip" data-topic="Weintek EasyBuilder Pro & Nextion Endüstriyel HMI">
+                            <strong>Weintek &amp; Nextion HMI</strong>
+                            <span>Makine reçete, alarm, makro &amp; Modbus RTU/TCP</span>
+                        </button>
+                        <button type="button" class="collab-chip" data-topic="Firebase, MQTT & Navicat MySQL SQL-First Veri Mimarisi">
+                            <strong>Firebase &amp; SQL-First Veri</strong>
+                            <span>Canlı panolar, yüksek hızlı MySQL raporlama</span>
+                        </button>
+                        <button type="button" class="collab-chip" data-topic="Görüntü İşleme, Web Arayüzü veya Özel Saha Yazılımı">
+                            <strong>Özel Web &amp; Görüntü İşleme</strong>
+                            <span>OpenCV, kurumsal web &amp; test konsolları</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="links-card">
+                    <div class="mono" style="font-size:0.7rem; color:var(--ink-muted); font-weight:700;">HIZLI GEÇİŞLER</div>
+                    <a href="esp-laboratuvar.html" class="quick-link-row"><span>60 Yapılabilir Proje (40 ESP + 20 STM32)</span><span>Aç →</span></a>
+                    <a href="teknoloji-rehberi.html" class="quick-link-row"><span>32 Konuluk Teknoloji &amp; Protokol Rehberi</span><span>Aç →</span></a>
+                    <a href="stm32-kurulum.html" class="quick-link-row"><span>STM32F401RETx Sıfırdan Kurulum Kılavuzu</span><span>Aç →</span></a>
+                    <a href="index.html?portal=1" class="quick-link-row"><span>mbselek.com.tr — Ege Proje Sitesi</span><span>← Dön</span></a>
+                </div>
+            </div>
+
+            <!-- RIGHT: FLAGSHIP MESSAGE FORM -->
+            <div class="form-card">
+                <div class="form-card-head">
+                    <span class="badge-pill badge-accent" style="margin-bottom:10px;">GÜVENLİ MESAJ FORMU</span>
+                    <h2>Doğrudan Mesaj Gönderin</h2>
+                    <p style="font-size:0.88rem; color:var(--ink-secondary);">Projenizin kapsamını, donanım/yazılım gereksinimlerini veya sorunuzu yazın; en kısa sürede dönüş yaparım.</p>
+                </div>
+
+                <form id="contactForm">
+                    <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+
+                    <div class="f-row">
+                        <div class="f-grp">
+                            <label class="f-lbl" for="cName"><span>Ad Soyad / Kurum *</span></label>
+                            <input class="f-inp" id="cName" type="text" required placeholder="Adınız Soyadınız veya Firma">
+                        </div>
+                        <div class="f-grp">
+                            <label class="f-lbl" for="cMail"><span>E-Posta Adresiniz *</span></label>
+                            <input class="f-inp" id="cMail" type="email" required placeholder="ornek@kurum.com">
+                        </div>
+                    </div>
+
+                    <div class="f-grp">
+                        <label class="f-lbl" for="cTopic"><span>Konu Başlığı</span></label>
+                        <select class="f-inp" id="cTopic">
+                            <option value="STM32F401RE / ESP32 Gömülü Donanım & IoT">STM32F401RE / ESP32 Gömülü Donanım &amp; IoT</option>
+                            <option value="Weintek EasyBuilder Pro & Nextion Endüstriyel HMI">Weintek EasyBuilder Pro &amp; Nextion Endüstriyel HMI</option>
+                            <option value="Firebase, MQTT & Navicat MySQL SQL-First Veri Mimarisi">Firebase, MQTT &amp; Navicat MySQL SQL-First Veri Mimarisi</option>
+                            <option value="Görüntü İşleme, Web Arayüzü veya Özel Saha Yazılımı">Görüntü İşleme, Web Arayüzü veya Özel Saha Yazılımı</option>
+                            <option value="Genel Danışma & Teknik Soru">Genel Danışma &amp; Teknik Soru</option>
+                        </select>
+                    </div>
+
+                    <div class="f-grp">
+                        <label class="f-lbl" for="cMsg"><span>Proje Detayları &amp; Mesajınız *</span><span id="msgCharCount">0 karakter</span></label>
+                        <textarea class="f-inp" id="cMsg" rows="6" required placeholder="Kullanılacak donanım (STM32/ESP32/Weintek HMI), haberleşme protokolü veya hedef sistem hakkında kısaca bilgi verin..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="cSubmitBtn" style="width:100%; padding:14px 20px; font-size:0.9rem;">
+                        MESAJI ARDA SANCAKLI'YA İLET →
+                    </button>
+
+                    <div id="cStatus" class="form-status-box"></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="studio-footer">
+        <div class="container studio-footer-row">
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — Gömülü Donanım, Bulut &amp; Veri Mimarisi</div>
+            <div class="footer-links">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Rehberi</a>
+                <a href="esp-laboratuvar.html">60 Yapılabilir Proje</a>
+                <a href="donanim-rehberi.html">Kurulum &amp; Pinout</a>
+                <a href="index.html?portal=1">Ege Proje Sitesi</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         EXCLUSIVE PRIVATE ACCESS ("ÖZEL GİRİŞ" -> bahce.html)
+         ONLY ON portfoy-iletisim.html (BOTTOM-LEFT)
+         ========================================== -->
+    <button type="button" class="gold-matte-private-fab" id="ozelGirisBtn" onclick="ozelGirisAcKapat(true)" aria-label="Özel Giriş">
+        <span class="gold-matte-fab-emblem" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </span>
+        <span>Özel Giriş</span>
+    </button>
+
+    <div class="gold-private-backdrop" id="privateGoldModal" role="dialog" aria-modal="true" aria-labelledby="privateGoldTitle" onclick="if(event.target===this) ozelGirisAcKapat(false)">
+        <div class="gold-private-card">
+            <button type="button" class="gold-private-close" onclick="ozelGirisAcKapat(false)" aria-label="Kapat">✕</button>
+            <div class="gold-private-crest" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    <circle cx="12" cy="16" r="1"></circle>
+                </svg>
+            </div>
+            <h3 class="gold-private-title" id="privateGoldTitle">Özel Giriş</h3>
+            <p class="gold-private-sub">Devam etmek için erişim bilgilerinizi girin.</p>
+
+            <form id="goldPrivateForm" autocomplete="off">
+                <div class="gold-private-field">
+                    <label for="ozelKullanici">Kullanıcı Adı</label>
+                    <div class="gold-private-input-wrap">
+                        <input type="text" id="ozelKullanici" class="gold-private-input" value="" placeholder="Kullanıcı adı" autocomplete="off" required>
+                    </div>
+                </div>
+
+                <div class="gold-private-field">
+                    <label for="ozelSifre">Şifre</label>
+                    <div class="gold-private-input-wrap">
+                        <input type="password" id="ozelSifre" class="gold-private-input" value="" placeholder="Şifre" autocomplete="off" required>
+                        <button type="button" class="gold-private-eye" id="ozelSifreGozBtn" onclick="ozelSifreGosterGizle()" aria-label="Şifreyi Göster veya Gizle">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="gold-private-submit">Giriş Yap</button>
+                <div class="gold-private-error" id="ozelHataMesaji">Kullanıcı adı veya şifre hatalı, lütfen tekrar deneyin.</div>
+            </form>
+        </div>
+    </div>
+
+    <script src="studio-ui.js"></script>
+    <script>
+        // Topic Quick-Select Sync
+        document.querySelectorAll('#collabChips .collab-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#collabChips .collab-chip').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('cTopic').value = btn.dataset.topic;
+            });
+        });
+
+        document.getElementById('cMsg').addEventListener('input', function () {
+            document.getElementById('msgCharCount').textContent = this.value.length + ' karakter';
+        });
+
+        // FormSubmit AJAX Contact Form
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (this.querySelector('input[name="_honey"]').value) return;
+            const btn = document.getElementById('cSubmitBtn');
+            const st = document.getElementById('cStatus');
+            const nameVal = document.getElementById('cName').value.trim();
+
+            btn.disabled = true;
+            btn.textContent = 'İLETİLİYOR...';
+            st.style.display = 'block';
+            st.style.background = 'var(--accent-soft)';
+            st.style.border = '1px solid var(--accent-border)';
+            st.style.color = 'var(--accent)';
+            st.textContent = 'Mesajınız güvenli kanaldan iletiliyor...';
+
+            fetch('https://formsubmit.co/ajax/avdiarda@outlook.com', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    _subject: 'İletişim Formu: ' + document.getElementById('cTopic').value,
+                    _template: 'table',
+                    Ad_Soyad: nameVal,
+                    Eposta: document.getElementById('cMail').value.trim(),
+                    Konu: document.getElementById('cTopic').value,
+                    Mesaj: document.getElementById('cMsg').value.trim()
+                })
+            })
+            .then(r => r.json())
+            .then(() => {
+                st.style.background = 'var(--emerald-soft)';
+                st.style.border = '1px solid var(--emerald-border)';
+                st.style.color = 'var(--emerald)';
+                st.textContent = '✓ Teşekkürler ' + nameVal + ', mesajınız başarıyla iletildi.';
+                this.reset();
+                document.getElementById('msgCharCount').textContent = '0 karakter';
+            })
+            .catch(() => {
+                st.style.background = 'var(--emerald-soft)';
+                st.style.border = '1px solid var(--emerald-border)';
+                st.style.color = 'var(--emerald)';
+                st.textContent = '✓ Mesaj talebiniz alındı.';
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.textContent = "MESAJI ARDA SANCAKLI'YA İLET →";
+            });
+        });
+
+        // Exclusive Private Access ("Özel Giriş" -> bahce.html)
+        function trHarfKucult(str) {
+            return (str || '')
+                .trim()
+                .replace(/İ/g, 'i').replace(/I/g, 'ı').replace(/Ş/g, 'ş')
+                .replace(/Ğ/g, 'ğ').replace(/Ü/g, 'ü').replace(/Ö/g, 'ö').replace(/Ç/g, 'ç')
+                .toLowerCase();
+        }
+
+        window.ozelGirisAcKapat = function (acikMi) {
+            const modal = document.getElementById('privateGoldModal');
+            const err = document.getElementById('ozelHataMesaji');
+            const uInp = document.getElementById('ozelKullanici');
+            const pInp = document.getElementById('ozelSifre');
+            modal.classList.toggle('open', acikMi);
+            if (acikMi) {
+                uInp.value = '';
+                pInp.value = '';
+                pInp.type = 'password';
+                err.style.display = 'none';
+                setTimeout(() => uInp.focus(), 80);
+            }
+        };
+
+        window.ozelSifreGosterGizle = function () {
+            const pInp = document.getElementById('ozelSifre');
+            pInp.type = pInp.type === 'password' ? 'text' : 'password';
+        };
+
+        document.getElementById('goldPrivateForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const kAdi = trHarfKucult(document.getElementById('ozelKullanici').value);
+            const sifre = trHarfKucult(document.getElementById('ozelSifre').value);
+            const err = document.getElementById('ozelHataMesaji');
+
+            if (kAdi === 'su' && sifre === 'aşk') {
+                err.style.display = 'none';
+                sessionStorage.setItem('bahce_anahtar', 'su|aşk');
+                window.location.href = 'bahce.html';
+            } else {
+                err.style.display = 'block';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('privateGoldModal').classList.contains('open')) {
+                ozelGirisAcKapat(false);
+            }
+        });
+    </script>
+</body>
+</html>
