@@ -3,477 +3,269 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0c1017">
+    <meta name="theme-color" content="#f6f8fc">
     <title>ESP32 &amp; ESP8266 Adım Adım Proje Rehberi | Arda Sancaklı</title>
-    <meta name="description" content="Adım adım animasyonlu kablo çekimi, doğrulanmış pin bağlantıları, gerekli kütüphaneler ve çalışır Arduino IDE kaynak kodu.">
+    <meta name="description" content="Adım adım animasyonlu kablo çekimi, doğrulanmış pin bağlantıları, canlı Arduino IDE Seri Port simülatörü ve çalışır kaynak kodu.">
     <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+    <script>(function(){try{if(localStorage.getItem('as_studio_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio-theme.css">
 
     <style>
-        :root {
-            --bg-canvas: #0c1017;
-            --bg-surface: #131924;
-            --bg-elevated: #1a2232;
-            --bg-code: #0a0e15;
-
-            --gold-100: #fbf0c9;
-            --gold-200: #f1d382;
-            --gold-300: #d4af37;
-            --gold-border: rgba(212, 175, 55, 0.34);
-            --line-soft: rgba(255, 255, 255, 0.09);
-
-            --text-main: #f8fafc;
-            --text-sub: #cbd5e1;
-            --text-muted: #8b96a9;
-
-            --esp32-accent: #38bdf8;
-            --esp8266-accent: #34d399;
-
-            --font-display: 'Cinzel', Georgia, serif;
-            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-            --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+        .sub-pager-bar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
         }
 
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            overflow-x: hidden;
-            background: var(--bg-canvas);
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            line-height: 1.65;
-        }
-
-        body {
-            overflow-x: hidden;
-            min-height: 100vh;
-            background:
-                radial-gradient(ellipse at 18% 0%, rgba(212, 175, 55, 0.09) 0%, transparent 48%),
-                radial-gradient(ellipse at 85% 12%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
-                linear-gradient(180deg, #0c1017 0%, #101621 50%, #0b0f16 100%);
-        }
-
-        .container {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 22px;
-        }
-
-        .mono { font-family: var(--font-mono); }
-
-        /* Sticky Top Bar */
-        .top-bar {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            background: rgba(12, 16, 23, 0.92);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--gold-border);
-        }
-
-        .top-bar-inner {
+        .sub-pager-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            min-height: 70px;
-            padding: 10px 0;
             flex-wrap: wrap;
-        }
-
-        .back-cluster {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .nav-switcher {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .btn-gold {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #f1d382 0%, #d4af37 55%, #a5801f 100%);
-            color: #090b10;
-            font-weight: 700;
-            font-size: 0.82rem;
-            padding: 10px 16px;
-            border-radius: 10px;
-            border: 1px solid #f7e2a4;
-            text-decoration: none;
-            cursor: pointer;
-            transition: transform 0.16s ease, filter 0.16s ease;
-        }
-
-        .btn-gold:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-        }
-
-        .btn-ghost {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            background: var(--bg-surface);
-            color: var(--text-sub);
-            font-weight: 600;
-            font-size: 0.81rem;
-            padding: 9px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--line-soft);
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.16s ease;
-        }
-
-        .btn-ghost:hover {
-            border-color: var(--gold-300);
-            color: var(--gold-100);
-            background: var(--bg-elevated);
         }
 
         .proj-jump-select {
-            background: var(--bg-surface);
-            color: var(--text-main);
-            border: 1px solid var(--gold-border);
+            background: var(--bg-subtle);
+            color: var(--ink-primary);
+            border: 1px solid var(--border-strong);
             border-radius: 10px;
-            padding: 9px 12px;
+            padding: 8px 12px;
             font-family: var(--font-sans);
             font-size: 0.83rem;
             font-weight: 600;
-            max-width: 310px;
+            max-width: 340px;
             cursor: pointer;
         }
 
-        .proj-jump-select:focus {
-            outline: none;
-            border-color: var(--gold-200);
-        }
-
-        /* Hero Project Summary */
         .proj-hero {
-            padding: 36px 0 28px;
+            padding: 32px 0 24px;
         }
 
         .badge-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 9px;
+            gap: 8px;
             align-items: center;
-            margin-bottom: 14px;
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            font-weight: 600;
-            border: 1px solid var(--line-soft);
-            background: var(--bg-surface);
-            color: var(--text-sub);
-        }
-
-        .chip-num {
-            background: rgba(212, 175, 55, 0.15);
-            border-color: var(--gold-border);
-            color: var(--gold-200);
-        }
-
-        .chip-esp32 {
-            background: rgba(56, 189, 248, 0.13);
-            border-color: rgba(56, 189, 248, 0.36);
-            color: #7dd3fc;
-        }
-
-        .chip-esp8266 {
-            background: rgba(52, 211, 153, 0.13);
-            border-color: rgba(52, 211, 153, 0.36);
-            color: #6ee7b7;
+            margin-bottom: 12px;
         }
 
         .proj-title {
+            font-family: var(--font-display);
             font-size: clamp(1.65rem, 3.2vw, 2.45rem);
-            font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -0.01em;
-            color: #ffffff;
+            font-weight: 700;
+            line-height: 1.18;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary);
             margin-bottom: 14px;
         }
 
         .proj-what {
             background: var(--bg-surface);
-            border: 1px solid var(--line-soft);
-            border-left: 4px solid var(--gold-300);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
             border-radius: 14px;
             padding: 18px 22px;
-            color: var(--text-sub);
+            color: var(--ink-secondary);
             font-size: 0.98rem;
-            line-height: 1.72;
+            line-height: 1.74;
+            box-shadow: var(--shadow-sm);
         }
+
+        .related-concepts {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .concept-link-chip {
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 8px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            transition: all 0.16s ease;
+        }
+
+        .concept-link-chip:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        html[data-theme="dark"] .concept-link-chip:hover { color: #06101f; }
 
         /* Section Cards */
         .section-block {
-            margin-bottom: 28px;
+            margin-bottom: 26px;
             background: var(--bg-surface);
-            border: 1px solid var(--line-soft);
+            border: 1px solid var(--border);
             border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+            box-shadow: var(--shadow-sm);
+            min-width: 0;
         }
 
         .section-head {
-            padding: 18px 24px;
-            background: rgba(255, 255, 255, 0.02);
-            border-bottom: 1px solid var(--line-soft);
+            padding: 16px 22px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
         .section-head h2 {
-            font-size: 1.12rem;
+            font-size: 1.06rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--ink-primary);
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .step-pill {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            padding: 3px 9px;
-            border-radius: 6px;
-            background: rgba(212, 175, 55, 0.16);
-            border: 1px solid var(--gold-border);
-            color: var(--gold-200);
-        }
-
-        /* =====================================================
-           ANIMATED STEP-BY-STEP WIRING WORKBENCH
-           ===================================================== */
         .wiring-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             flex-wrap: wrap;
         }
 
         .ctrl-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 13px;
+            gap: 5px;
+            padding: 7px 12px;
             border-radius: 9px;
-            border: 1px solid var(--line-soft);
-            background: var(--bg-elevated);
-            color: var(--text-main);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--ink-primary);
             font-family: var(--font-sans);
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.16s ease;
         }
 
-        .ctrl-btn:hover {
-            border-color: var(--gold-300);
-            color: var(--gold-100);
-        }
-
+        .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
         .ctrl-btn.primary-play {
-            background: linear-gradient(135deg, #f1d382 0%, #d4af37 60%, #a5801f 100%);
-            color: #090b10;
-            border-color: #f7e2a4;
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+        html[data-theme="dark"] .ctrl-btn.primary-play { color: #06101f; }
+
+        .speed-pill {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--ink-secondary);
+            cursor: pointer;
             font-weight: 700;
         }
 
         .live-step-banner {
-            margin: 16px 24px 0;
-            padding: 14px 18px;
+            margin: 16px 22px 0;
+            padding: 13px 16px;
             border-radius: 12px;
-            background: linear-gradient(90deg, rgba(212, 175, 55, 0.14) 0%, rgba(26, 34, 50, 0.85) 100%);
-            border: 1px solid var(--gold-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .live-step-main {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
             display: flex;
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
         }
 
         .live-counter {
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             padding: 4px 10px;
             border-radius: 7px;
-            background: #0c1017;
-            border: 1px solid var(--gold-300);
-            color: var(--gold-200);
+            background: var(--bg-surface);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
             white-space: nowrap;
         }
 
         .wire-route-badge {
             font-family: var(--font-mono);
             font-weight: 700;
-            color: #fff;
-            background: rgba(0, 0, 0, 0.35);
+            color: var(--ink-primary);
+            background: var(--bg-surface);
             padding: 3px 10px;
             border-radius: 6px;
+            border: 1px solid var(--border);
         }
 
         .workbench-grid {
             display: grid;
-            grid-template-columns: 1.65fr 1fr;
+            grid-template-columns: 1.62fr 1fr;
             gap: 18px;
-            padding: 18px 24px 24px;
+            padding: 18px 22px 22px;
             align-items: start;
         }
 
         .workbench-grid > * { min-width: 0; }
 
         .svg-board-wrap {
-            background: #090d14;
-            border: 1px solid rgba(212, 175, 55, 0.25);
+            background: #0b1120;
+            border: 1px solid rgba(56, 189, 248, 0.28);
             border-radius: 14px;
             padding: 14px;
             overflow-x: auto;
-            position: relative;
+            max-width: 100%;
         }
 
         .wire-legend {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 12px;
             padding: 10px 4px 2px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
+            font-size: 0.74rem;
+            color: var(--ink-muted);
         }
 
-        .leg-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+        .leg-dot { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
 
-        .leg-dot {
-            width: 12px;
-            height: 4px;
-            border-radius: 2px;
-            display: inline-block;
-        }
-
-        /* Animated SVG Cable Classes */
-        .cable-bg {
-            fill: none;
-            stroke-width: 6;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-
+        /* Animated SVG Cables */
+        .cable-bg { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.25s ease; }
         .cable-line {
-            fill: none;
-            stroke-width: 3;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-            opacity: 0.15;
-            transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, stroke-width 0.2s ease;
+            fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+            stroke-dasharray: 1000; stroke-dashoffset: 1000; opacity: 0.15;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, stroke-width 0.2s ease;
         }
+        .cable-line.drawn { stroke-dashoffset: 0; opacity: 0.9; }
+        .cable-line.dimmed { stroke-dashoffset: 0; opacity: 0.18; }
+        .cable-line.active-wire { stroke-dashoffset: 0; opacity: 1; stroke-width: 4; }
+        .cable-bg.active-glow { opacity: 0.3; }
+        .cable-flow { fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 26; opacity: 0; pointer-events: none; }
+        .cable-flow.flowing { opacity: 0.78; animation: pulseFlow 1.05s linear infinite; }
+        @keyframes pulseFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+        .pin-pad-ring { opacity: 0; pointer-events: none; }
+        .pin-pad-ring.pulsing { opacity: 1; animation: ringPulse 0.9s ease-in-out infinite alternate; }
+        @keyframes ringPulse { from { stroke-width: 1.5; opacity: 0.55; } to { stroke-width: 4; opacity: 1; } }
 
-        .cable-line.drawn {
-            stroke-dashoffset: 0;
-            opacity: 0.88;
-        }
-
-        .cable-line.dimmed {
-            stroke-dashoffset: 0;
-            opacity: 0.18;
-        }
-
-        .cable-line.active-wire {
-            stroke-dashoffset: 0;
-            opacity: 1;
-            stroke-width: 4;
-        }
-
-        .cable-bg.active-glow {
-            opacity: 0.28;
-        }
-
-        .cable-flow {
-            fill: none;
-            stroke: #ffffff;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-dasharray: 6 26;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .cable-flow.flowing {
-            opacity: 0.75;
-            animation: pulseFlow 1.1s linear infinite;
-        }
-
-        @keyframes pulseFlow {
-            from { stroke-dashoffset: 32; }
-            to { stroke-dashoffset: 0; }
-        }
-
-        .pin-pad-ring {
-            opacity: 0;
-            transform-origin: center;
-            pointer-events: none;
-        }
-
-        .pin-pad-ring.pulsing {
-            opacity: 1;
-            animation: ringPulse 1s ease-in-out infinite alternate;
-        }
-
-        @keyframes ringPulse {
-            from { stroke-width: 1.5; opacity: 0.55; }
-            to { stroke-width: 4; opacity: 1; }
-        }
-
-        /* Clickable Step-by-Step Cable List */
         .steps-sidebar {
-            background: #0d121c;
-            border: 1px solid var(--line-soft);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 14px;
             padding: 12px;
             max-height: 560px;
@@ -482,24 +274,25 @@
 
         .steps-sidebar-title {
             font-family: var(--font-mono);
-            font-size: 0.74rem;
-            color: var(--gold-200);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--ink-muted);
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             padding: 4px 6px 10px;
-            border-bottom: 1px solid var(--line-soft);
+            border-bottom: 1px solid var(--border);
             margin-bottom: 8px;
         }
 
         .wire-step-item {
             width: 100%;
             text-align: left;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid transparent;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
             border-radius: 10px;
             padding: 10px 12px;
-            margin-bottom: 6px;
-            color: var(--text-sub);
+            margin-bottom: 7px;
+            color: var(--ink-secondary);
             cursor: pointer;
             display: flex;
             align-items: flex-start;
@@ -507,19 +300,11 @@
             transition: all 0.16s ease;
         }
 
-        .wire-step-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(212, 175, 55, 0.28);
-        }
-
-        .wire-step-item.done-step {
-            border-color: rgba(255, 255, 255, 0.07);
-        }
-
+        .wire-step-item:hover { border-color: var(--accent); }
         .wire-step-item.current-step {
-            background: rgba(212, 175, 55, 0.13);
-            border-color: var(--gold-300);
-            color: #fff;
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--ink-primary);
         }
 
         .w-num {
@@ -539,272 +324,244 @@
 
         .w-route {
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: 0.77rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--ink-primary);
             display: block;
             margin-bottom: 2px;
         }
 
-        .w-desc {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            line-height: 1.45;
-            display: block;
-        }
+        .w-desc { font-size: 0.78rem; color: var(--ink-secondary); line-height: 1.44; display: block; }
 
-        .wire-step-item.current-step .w-desc {
-            color: var(--gold-100);
-        }
-
-        /* Warning Note Box */
         .safety-callout {
-            margin: 0 24px 22px;
+            margin: 0 22px 22px;
             padding: 15px 18px;
             border-radius: 12px;
-            background: rgba(245, 158, 11, 0.09);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #fde68a;
+            background: var(--copper-soft);
+            border: 1px solid var(--copper-border);
+            color: var(--ink-primary);
             font-size: 0.89rem;
             line-height: 1.6;
         }
 
         .safety-callout strong {
-            color: #fbbf24;
+            color: var(--copper);
             display: block;
             font-family: var(--font-mono);
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             text-transform: uppercase;
-            letter-spacing: 0.07em;
+            letter-spacing: 0.06em;
             margin-bottom: 4px;
         }
 
-        /* Two Column Details */
-        .two-col-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            padding: 22px 24px;
-        }
-
-        .three-col-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            padding: 22px 24px;
-        }
+        .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 20px 22px; }
+        .two-col-grid > *, .three-col-grid > * { min-width: 0; }
+        .three-col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 20px 22px; }
 
         .info-card {
-            background: #0e131d;
-            border: 1px solid var(--line-soft);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 14px;
             padding: 18px 20px;
         }
 
         .info-card h3 {
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--gold-200);
+            letter-spacing: 0.07em;
+            color: var(--accent);
             margin-bottom: 12px;
         }
 
-        .clean-list {
-            list-style: none;
+        .clean-list { list-style: none; display: grid; gap: 9px; font-size: 0.89rem; color: var(--ink-secondary); }
+        .clean-list li { display: flex; align-items: flex-start; gap: 9px; }
+        .bullet-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 9px; flex-shrink: 0; }
+
+        /* Code + Live Serial Monitor Split */
+        .code-serial-wrap {
             display: grid;
-            gap: 9px;
-            font-size: 0.89rem;
-            color: var(--text-sub);
+            grid-template-columns: 1.45fr 0.85fr;
+            gap: 0;
+            background: var(--bg-code);
         }
 
-        .clean-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-        }
-
-        .bullet-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--gold-300);
-            margin-top: 9px;
-            flex-shrink: 0;
-        }
-
-        /* Code Viewer */
-        .code-toolbar {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+        .code-serial-wrap > * { min-width: 0; }
 
         .code-container {
-            background: var(--bg-code);
-            padding: 20px 24px;
+            padding: 18px 20px;
             overflow-x: auto;
+            border-right: 1px solid rgba(148, 163, 184, 0.16);
         }
 
         .code-table {
             border-collapse: collapse;
             font-family: var(--font-mono);
-            font-size: 0.84rem;
-            line-height: 1.7;
+            font-size: 0.82rem;
+            line-height: 1.68;
             width: 100%;
         }
 
         .ln-col {
             user-select: none;
             text-align: right;
-            padding-right: 18px;
-            color: #4b5568;
-            width: 38px;
+            padding-right: 14px;
+            color: #64748b;
+            width: 34px;
             vertical-align: top;
             border-right: 1px solid rgba(255, 255, 255, 0.07);
         }
 
-        .cd-col {
-            padding-left: 18px;
-            white-space: pre;
-            color: #e2e8f0;
+        .cd-col { padding-left: 14px; white-space: pre; color: #e2e8f0; }
+
+        /* Interactive Serial Monitor Simulator */
+        .serial-monitor-box {
+            display: flex;
+            flex-direction: column;
+            background: #070b14;
+            min-height: 320px;
         }
 
-        .tok-pp { color: #f59e0b; font-weight: 600; }
-        .tok-kw { color: #7dd3fc; font-weight: 600; }
-        .tok-str { color: #86efac; }
-        .tok-num { color: #f9a8d4; }
-        .tok-com { color: #64748b; font-style: italic; }
+        .serial-head {
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
-        /* Bottom Prev/Next Navigation */
+        .serial-feed {
+            flex: 1;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 0.77rem;
+            line-height: 1.72;
+            color: #86efac;
+            overflow-y: auto;
+            max-height: 440px;
+        }
+
+        .serial-ts { color: #64748b; margin-right: 6px; }
+
         .bottom-pager {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px;
+            gap: 16px;
             margin: 10px 0 56px;
         }
 
         .pager-card {
             background: var(--bg-surface);
-            border: 1px solid var(--line-soft);
+            border: 1px solid var(--border);
             border-radius: 16px;
             padding: 18px 22px;
             text-decoration: none;
-            color: var(--text-main);
+            color: var(--ink-primary);
+            box-shadow: var(--shadow-sm);
             transition: all 0.18s ease;
             display: block;
         }
 
-        .pager-card:hover {
-            border-color: var(--gold-300);
-            background: var(--bg-elevated);
-            transform: translateY(-2px);
-        }
+        .pager-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .pager-dir { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+        .pager-title { font-size: 0.96rem; font-weight: 700; color: var(--ink-primary); }
 
-        .pager-dir {
-            font-family: var(--font-mono);
-            font-size: 0.73rem;
-            color: var(--gold-200);
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-
-        .pager-title {
-            font-size: 0.98rem;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .page-footer {
-            border-top: 1px solid var(--line-soft);
-            padding: 26px 0 40px;
-            color: var(--text-muted);
-            font-size: 0.82rem;
-            text-align: center;
-        }
-
-        @media (max-width: 1024px) {
-            .workbench-grid {
-                grid-template-columns: 1fr;
-            }
-            .steps-sidebar {
-                max-height: 320px;
-            }
-            .three-col-grid {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 1040px) {
+            .workbench-grid, .code-serial-wrap, .three-col-grid { grid-template-columns: 1fr; }
+            .code-container { border-right: none; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
+            .steps-sidebar { max-height: 320px; }
         }
 
         @media (max-width: 720px) {
-            .two-col-grid, .bottom-pager {
-                grid-template-columns: 1fr;
-            }
-            .proj-jump-select {
-                max-width: 100%;
-                width: 100%;
-            }
-            .section-head, .workbench-grid, .two-col-grid, .three-col-grid {
-                padding-left: 16px;
-                padding-right: 16px;
-            }
-            .live-step-banner, .safety-callout {
-                margin-left: 16px;
-                margin-right: 16px;
-            }
+            .two-col-grid, .bottom-pager { grid-template-columns: 1fr; }
+            .sub-pager-controls { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+            .sub-pager-controls .proj-jump-select { grid-column: 1 / -1; order: -1; max-width: 100%; width: 100%; }
+            .section-head, .workbench-grid, .two-col-grid, .three-col-grid { padding-left: 14px; padding-right: 14px; }
+            .live-step-banner, .safety-callout { margin-left: 14px; margin-right: 14px; }
         }
     </style>
 </head>
 <body>
+    <div id="scroll-progress"></div>
 
-    <header class="top-bar">
-        <div class="container top-bar-inner">
-            <div class="back-cluster">
-                <a href="esp-laboratuvar.html" class="btn-gold">← Tüm Projeler (40)</a>
-                <a href="portfoy.html" class="btn-ghost">Portfolyo</a>
-                <a href="donanim-rehberi.html" class="btn-ghost">Pinout &amp; IDE Rehberi</a>
-            </div>
+    <header class="studio-nav">
+        <div class="container studio-nav-row">
+            <a href="portfoy.html" class="brand-mark">
+                <span class="brand-monogram">AS</span>
+                <span>
+                    <span class="brand-title">ARDA SANCAKLI</span>
+                    <span class="brand-sub">1 Sayfa = 1 Proje • Kablo &amp; Kod Stüdyosu</span>
+                </span>
+            </a>
 
-            <div class="nav-switcher">
-                <button type="button" class="btn-ghost" id="topPrevBtn" title="Önceki Proje">◀ Önceki</button>
-                <select id="projectSelect" class="proj-jump-select" aria-label="Proje Seç"></select>
-                <button type="button" class="btn-ghost" id="topNextBtn" title="Sonraki Proje">Sonraki ▶</button>
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
+                <a href="esp-laboratuvar.html" class="active">40 ESP Projesi</a>
+                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleStudioTheme()" aria-label="Tema Değiştir">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                    <span class="theme-label-txt">Gece Modu</span>
+                </button>
+                <a href="esp-laboratuvar.html" class="btn-outline btn-sm portal-back-desktop">← Tüm 40 Proje</a>
+                <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
             </div>
+        </div>
+        <div class="mob-nav-drawer" id="mobNavDrawer">
+            <a href="portfoy.html">Ana Portfolyo</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
+            <a href="esp-laboratuvar.html" class="active">Tüm 40 ESP Projesi</a>
+            <a href="donanim-rehberi.html">Pinout &amp; Arduino IDE Rehberi</a>
         </div>
     </header>
 
+    <div class="sub-pager-bar">
+        <div class="container sub-pager-row">
+            <span class="mono" style="font-size:0.75rem; color:var(--ink-muted); font-weight:600;">HIZLI PROJE GEÇİŞİ (40 PROJE):</span>
+            <div class="sub-pager-controls" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-outline btn-sm" id="topPrevBtn">◀ Önceki</button>
+                <select id="projectSelect" class="proj-jump-select" aria-label="Proje Seç"></select>
+                <button type="button" class="btn-outline btn-sm" id="topNextBtn">Sonraki ▶</button>
+            </div>
+        </div>
+    </div>
+
     <main class="container">
-        <!-- 1. HERO SUMMARY -->
         <section class="proj-hero">
             <div class="badge-row" id="heroBadges"></div>
             <h1 class="proj-title" id="heroTitle">Yükleniyor...</h1>
             <div class="proj-what" id="heroWhat"></div>
+            <div class="related-concepts" id="relatedConcepts"></div>
         </section>
 
-        <!-- 2. ANIMATED STEP-BY-STEP WIRING WORKBENCH -->
+        <!-- 1. ANIMATED STEP-BY-STEP WIRING WORKBENCH -->
         <section class="section-block" aria-labelledby="wiringHeading">
             <div class="section-head">
                 <h2 id="wiringHeading">
-                    <span class="step-pill">ADIM 01</span>
+                    <span class="badge-pill badge-accent">ADIM 01</span>
                     <span>Animasyonlu Kablo Çekimi ve Bağlantı Şeması</span>
                 </h2>
-
                 <div class="wiring-controls">
-                    <button type="button" class="ctrl-btn primary-play" id="btnPlayPause" onclick="togglePlayWiring()">
-                        ▶ Tek Tek Çek
-                    </button>
-                    <button type="button" class="ctrl-btn" onclick="stepWire(-1)">◀ Önceki Kablo</button>
-                    <button type="button" class="ctrl-btn" onclick="stepWire(1)">Sonraki Kablo ▶</button>
+                    <button type="button" class="ctrl-btn primary-play" id="btnPlayPause" onclick="togglePlayWiring()">▶ Tek Tek Çek</button>
+                    <button type="button" class="speed-pill" id="speedBtn" onclick="cycleSpeed()" title="Animasyon Hızı">1x Hız</button>
+                    <button type="button" class="ctrl-btn" onclick="stepWire(-1)">◀ Önceki</button>
+                    <button type="button" class="ctrl-btn" onclick="stepWire(1)">Sonraki ▶</button>
                     <button type="button" class="ctrl-btn" onclick="showAllWires()">Tümünü Göster</button>
                 </div>
             </div>
 
-            <div class="live-step-banner" id="liveStepBanner">
-                <div class="live-step-main">
-                    <span class="live-counter" id="liveWireCounter">Kablo 1 / 1</span>
-                    <span class="wire-route-badge" id="liveWireRoute">—</span>
-                    <span id="liveWireNote" style="color: var(--text-sub);">Bağlantı hazır.</span>
-                </div>
+            <div class="live-step-banner">
+                <span class="live-counter" id="liveWireCounter">Kablo 1 / 1</span>
+                <span class="wire-route-badge" id="liveWireRoute">—</span>
+                <span id="liveWireNote" style="color:var(--ink-primary);">Bağlantı hazır.</span>
             </div>
 
             <div class="workbench-grid">
@@ -821,7 +578,7 @@
                 </div>
 
                 <div class="steps-sidebar">
-                    <div class="steps-sidebar-title">Kablo Adımları (Tıklayıp Vurgulayabilirsiniz)</div>
+                    <div class="steps-sidebar-title">Kablo Adımları (Tıklayıp Tek Kabloyu Vurgulayın)</div>
                     <div id="wireStepsList"></div>
                 </div>
             </div>
@@ -829,68 +586,75 @@
             <div class="safety-callout" id="wiringSafetyBox"></div>
         </section>
 
-        <!-- 3. MATERIALS & ARDUINO IDE LIBRARIES -->
+        <!-- 2. MATERIALS & ARDUINO IDE SETUP -->
         <section class="section-block" aria-labelledby="bomHeading">
             <div class="section-head">
                 <h2 id="bomHeading">
-                    <span class="step-pill">ADIM 02</span>
+                    <span class="badge-pill badge-accent">ADIM 02</span>
                     <span>Gerekli Malzemeler ve Arduino IDE Kurulumu</span>
                 </h2>
             </div>
-
             <div class="two-col-grid">
                 <div class="info-card">
                     <h3>Gerekli Donanım ve Malzemeler</h3>
                     <ul class="clean-list" id="toolsList"></ul>
                 </div>
-
                 <div class="info-card">
                     <h3>Arduino IDE Kart Seçimi ve Kütüphaneler</h3>
-                    <div id="boardConfigNote" style="font-size:0.86rem; color:var(--text-sub); margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--line-soft);"></div>
+                    <div id="boardConfigNote" style="font-size:0.86rem; color:var(--ink-secondary); margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border);"></div>
                     <ul class="clean-list" id="libsList"></ul>
                 </div>
             </div>
         </section>
 
-        <!-- 4. VERIFIED ARDUINO IDE CODE -->
+        <!-- 3. VERIFIED ARDUINO CODE + LIVE SERIAL MONITOR SIMULATOR -->
         <section class="section-block" aria-labelledby="codeHeading">
             <div class="section-head">
                 <h2 id="codeHeading">
-                    <span class="step-pill">ADIM 03</span>
-                    <span>Doğrulanmış Arduino IDE Kodu (<span class="mono" id="inoFileName">proje.ino</span>)</span>
+                    <span class="badge-pill badge-accent">ADIM 03</span>
+                    <span>Doğrulanmış Arduino IDE Kodu (<span class="mono" id="inoFileName">proje.ino</span>) &amp; Canlı Seri Port</span>
                 </h2>
-
-                <div class="code-toolbar">
-                    <button type="button" class="btn-ghost" id="copyCodeBtn" onclick="copyArduinoCode()">Kodu Kopyala</button>
-                    <button type="button" class="btn-gold" onclick="downloadArduinoIno()">.ino Olarak İndir</button>
+                <div class="wiring-controls">
+                    <button type="button" class="ctrl-btn" id="copyCodeBtn" onclick="copyArduinoCode()">Kodu Kopyala</button>
+                    <button type="button" class="ctrl-btn primary-play" onclick="downloadArduinoIno()">.ino Olarak İndir</button>
                 </div>
             </div>
 
-            <div class="code-container">
-                <table class="code-table" id="codeTable"></table>
+            <div class="code-serial-wrap">
+                <div class="code-container">
+                    <table class="code-table" id="codeTable"></table>
+                </div>
+
+                <div class="serial-monitor-box">
+                    <div class="serial-head">
+                        <span class="mono" style="font-size:0.73rem; color:#7dd3fc; font-weight:700;">SERİ PORT SİMÜLATÖRÜ • 115200 BAUD</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="ctrl-btn" id="serialToggleBtn" onclick="toggleSerialSim()" style="padding:4px 9px; font-size:0.72rem; background:#1e293b; color:#f8fafc; border-color:#334155;">Durdur</button>
+                            <button type="button" class="ctrl-btn" onclick="clearSerialSim()" style="padding:4px 9px; font-size:0.72rem; background:#1e293b; color:#cbd5e1; border-color:#334155;">Temizle</button>
+                        </div>
+                    </div>
+                    <div class="serial-feed" id="serialFeed"></div>
+                </div>
             </div>
         </section>
 
-        <!-- 5. PROS, CONS & USE CASES -->
+        <!-- 4. PROS, CONS & USE CASES -->
         <section class="section-block" aria-labelledby="evalHeading">
             <div class="section-head">
                 <h2 id="evalHeading">
-                    <span class="step-pill">ADIM 04</span>
-                    <span>Artıları, Dikkat Edilecek Sınırları ve Kullanım Alanları</span>
+                    <span class="badge-pill badge-accent">ADIM 04</span>
+                    <span>Artıları, Sınırları ve Kullanım Alanları</span>
                 </h2>
             </div>
-
             <div class="three-col-grid">
-                <div class="info-card" style="border-color: rgba(52, 211, 153, 0.28);">
-                    <h3 style="color: #6ee7b7;">+ Artıları ve Güçlü Yönleri</h3>
+                <div class="info-card" style="border-color:var(--emerald-border);">
+                    <h3 style="color:var(--emerald);">+ Artıları ve Güçlü Yönleri</h3>
                     <ul class="clean-list" id="prosList"></ul>
                 </div>
-
-                <div class="info-card" style="border-color: rgba(248, 113, 113, 0.28);">
-                    <h3 style="color: #fca5a5;">− Sınırları ve Dikkat Edilecekler</h3>
+                <div class="info-card" style="border-color:var(--danger-border);">
+                    <h3 style="color:var(--danger);">− Sınırları ve Dikkat Edilecekler</h3>
                     <ul class="clean-list" id="consList"></ul>
                 </div>
-
                 <div class="info-card">
                     <h3>Uygulama ve Kullanım Alanları</h3>
                     <ul class="clean-list" id="sectorsList"></ul>
@@ -898,25 +662,31 @@
             </div>
         </section>
 
-        <!-- BOTTOM PREV / NEXT PROJECT PAGER -->
-        <nav class="bottom-pager" aria-label="Önceki ve Sonraki Proje Geçişi">
+        <nav class="bottom-pager" aria-label="Önceki ve Sonraki Proje">
             <a href="#" class="pager-card" id="bottomPrevLink">
                 <div class="pager-dir">← Önceki Proje</div>
                 <div class="pager-title" id="bottomPrevTitle">—</div>
             </a>
-            <a href="#" class="pager-card" id="bottomNextLink" style="text-align: right;">
+            <a href="#" class="pager-card" id="bottomNextLink" style="text-align:right;">
                 <div class="pager-dir">Sonraki Proje →</div>
                 <div class="pager-title" id="bottomNextTitle">—</div>
             </a>
         </nav>
     </main>
 
-    <footer class="page-footer">
-        <div class="container">
-            <strong>Arda Sancaklı</strong> • ESP32 &amp; ESP8266 Doğrulanmış Proje ve Devre Rehberi (40 Proje)
+    <footer class="studio-footer">
+        <div class="container studio-footer-row">
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — 40 Doğrulanmış ESP32 &amp; ESP8266 Projesi</div>
+            <div class="footer-links">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
+                <a href="esp-laboratuvar.html">Tüm 40 Proje</a>
+                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
+            </div>
         </div>
     </footer>
 
+    <script src="studio-ui.js"></script>
     <script src="esp-projeler-veri.js"></script>
     <script>
         const PROJECTS = window.ESP_PROJECTS || [];
@@ -930,94 +700,128 @@
         };
 
         let currentIdx = 0;
-        let currentWireIdx = -1; // -1 = all shown, 0..N-1 = step mode
+        let currentWireIdx = -1;
         let animTimer = null;
         let isPlaying = false;
         let spotlightOnly = false;
+        const SPEEDS = [
+            { label: '1x Hız', ms: 1050 },
+            { label: '2x Hızlı', ms: 540 },
+            { label: '0.5x Yavaş', ms: 1850 }
+        ];
+        let speedIdx = 0;
 
-        function esc(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        // Live Serial Monitor Simulator state
+        let serialTimer = null;
+        let serialRunning = true;
+        let serialStep = 0;
+
+        function detectConcepts(proj) {
+            const hay = (proj.code + ' ' + proj.title + ' ' + proj.wiringNote + ' ' + proj.libraries.join(' ')).toLowerCase();
+            const found = [];
+            const add = (id, label) => { if (!found.some(x => x.id === id)) found.push({ id, label }); };
+            if (hay.includes('wire.h') || hay.includes('sda') || hay.includes('i2c')) add('i2c', 'I2C Protokolü');
+            if (hay.includes('spi.h') || hay.includes('mosi') || hay.includes('mfrc522') || hay.includes('sd.h')) add('spi', 'SPI Veri Yolu');
+            if (hay.includes('modbus') || hay.includes('max485') || hay.includes('serial2')) add('rs485', 'UART / RS485 Modbus');
+            if (hay.includes('twai') || hay.includes('can')) add('canbus', 'CAN-Bus & OBD-II');
+            if (hay.includes('esp_now') || hay.includes('lora')) add('wireless', 'ESP-NOW & LoRa');
+            if (hay.includes('pubsubclient') || hay.includes('mqtt')) add('mqtt', 'MQTT Broker');
+            if (hay.includes('firebase')) add('firebase', 'Firebase RTDB');
+            add('arduino', 'Arduino IDE & Core 3.x');
+            add('guvenlik', '3.3V / 5V Devre Güvenliği');
+            return found;
         }
 
-        function highlightCppLine(line) {
-            const commentIdx = (() => {
-                let inStr = false;
-                for (let i = 0; i < line.length - 1; i++) {
-                    if (line[i] === '"' && line[i - 1] !== '\\') inStr = !inStr;
-                    if (!inStr && line[i] === '/' && line[i + 1] === '/') return i;
-                }
-                return -1;
-            })();
+        function generateSerialSample(proj, tick) {
+            const id = proj.id;
+            const t = (22.4 + Math.sin(tick * 0.7) * 1.4).toFixed(1);
+            const h = Math.round(48 + Math.cos(tick * 0.5) * 6);
+            const cm = Math.round(35 + Math.sin(tick * 0.6) * 18);
+            const rnd = (a, b) => (a + Math.abs(Math.sin(tick * 1.3)) * (b - a));
 
-            let codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
-            let commPart = commentIdx >= 0 ? line.slice(commentIdx) : '';
-
-            // Tokenize strings safely first
-            const strings = [];
-            codePart = codePart.replace(/"(?:\\.|[^"\\])*"/g, (m) => {
-                strings.push(m);
-                return `___STR${strings.length - 1}___`;
-            });
-
-            codePart = esc(codePart);
-
-            if (/^\s*#\w+/.test(codePart)) {
-                codePart = codePart.replace(/^(\s*#\w+)/, '<span class="tok-pp">$1</span>');
-            }
-
-            codePart = codePart.replace(
-                /\b(void|int|long|unsigned|float|double|bool|char|byte|uint8_t|uint16_t|uint32_t|uint64_t|int16_t|int32_t|size_t|const|static|struct|typedef|if|else|for|while|return|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|String)\b/g,
-                '<span class="tok-kw">$1</span>'
-            );
-
-            codePart = codePart.replace(/\b(0x[0-9A-Fa-f]+|\d+(?:\.\d+)?f?)\b/g, '<span class="tok-num">$1</span>');
-
-            codePart = codePart.replace(/___STR(\d+)___/g, (_, idx) => {
-                return `<span class="tok-str">${esc(strings[Number(idx)])}</span>`;
-            });
-
-            if (commPart) {
-                codePart += `<span class="tok-com">${esc(commPart)}</span>`;
-            }
-            return codePart || ' ';
+            if (tick === 0) return `[BOOT] ${proj.boardModel} baslatildi (115200 baud)...`;
+            if (id === 'ESP-01') return `24GHz Radar -> Durum: INSAN ALGILANDI | Sabit Mesafe: ${Math.round(rnd(85, 165))} cm`;
+            if (id === 'ESP-02') return `Irms: ${rnd(1.8, 3.4).toFixed(2)} A | Anlik Guc: ${rnd(420, 780).toFixed(1)} W`;
+            if (id === 'ESP-03') return `Nabiz: ${Math.round(rnd(68, 82))} BPM | Temassiz Isi: ${rnd(36.4, 36.9).toFixed(1)} C`;
+            if (id === 'ESP-04') return `ESP-NOW Paket #${tick} -> ${t} C | %${h} Nem | 1.2 ms OK`;
+            if (id === 'ESP-05') return `SGP30 -> eCO2: ${Math.round(rnd(460, 920))} ppm | TVOC: ${Math.round(rnd(18, 95))} ppb`;
+            if (id === 'ESP-07') return `Modbus OK -> {"sicaklik":${t},"rpm":${Math.round(rnd(1350, 1480))}}`;
+            if (id === 'ESP-08') return tick % 2 ? `Kart UID: A3 B7 12 4F -> Giris Onaylandi (Role 3sn)` : `RFID Okuyucu Beklemede...`;
+            if (id === 'ESP-10') return `OBD-II CAN -> DEVIR: ${Math.round(rnd(820, 2650))} RPM | HIZ: ${Math.round(rnd(0, 74))} km/s`;
+            if (id === 'ESP-11') return `Toprak Nemi: %${Math.round(rnd(28, 62))} | Isik: ${Math.round(rnd(1200, 9800))} lx`;
+            if (id === 'ESP-12') return `VL53L0X Lazer -> Mesafe: ${cm * 10} mm | Doluluk: %${Math.max(5, Math.min(98, 100 - cm))}`;
+            if (id === 'ESP-13') return `Titresim RMS: ${rnd(0.4, 1.9).toFixed(2)} m/s2 | Motor Isi: ${rnd(42, 54).toFixed(1)} C [NORMAL]`;
+            if (id === 'ESP-15') return `HX711 -> Agirlik: ${(tick * 2.5 + 25).toFixed(1)} g | Tahmini Stok: ${10 + tick} Adet`;
+            if (id === 'ESP-16') return `LoRa 433MHz Gonderildi -> ${t} C | %${h} | Duman ADC:${Math.round(rnd(320, 580))}`;
+            if (id === 'ESP-19') return `PMS5003 -> PM1.0: 8 | PM2.5: ${Math.round(rnd(10, 22))} ug/m3 | PM10: ${Math.round(rnd(16, 30))} ug/m3`;
+            if (id === 'ESP-22') return `Ultrasonik Mesafe: ${cm} cm -> Peron: ${cm < 30 ? 'DOLU (Kirmizi)' : 'BOS (Yesil)'}`;
+            if (id === 'ESP-23') return `MAX6675 Firin: ${rnd(206, 211).toFixed(2)} C | Hedef: 210.0 C | SSR: AKTIF`;
+            if (id === 'ESP-24') return `GPS SD Kayit OK -> 38.456120, 27.224810 | ${rnd(24, 58).toFixed(1)} km/s | 8 Uydu`;
+            if (id === 'ESP-25') return `Su Isisi: ${rnd(21, 24).toFixed(1)} C | TDS Saflik: ${Math.round(rnd(32, 48))} ppm`;
+            if (id === 'ESP-26') return `Solar Tracker Pan:${Math.round(rnd(75, 110))} Tilt:${Math.round(rnd(35, 55))} | Uretim: ${rnd(480, 740).toFixed(1)} mW`;
+            if (id === 'ESP-27') return `DHT22 Web Sunucu (192.168.1.42) -> ${t} C | Nem: %${h}`;
+            if (id === 'ESP-28') return `Akilli Ev 4-Kanal Role IP: http://192.168.1.45 | Kanal 1: ACIK`;
+            if (id === 'ESP-29') return `HC-SR04 -> Mesafe: ${cm} cm | Depo Doluluk: %${Math.max(10, Math.min(95, 100 - cm))}`;
+            if (id === 'ESP-30') return `ADC1(GPIO34): ${Math.round(rnd(800, 3200))} -> SG90 Servo Acisi: ${Math.round(rnd(35, 145))} derece`;
+            if (id === 'ESP-31') return `LDR Isik ADC: ${Math.round(rnd(240, 560))} | Bahce Lambasi: ${tick % 3 === 0 ? 'ACIK' : 'KAPALI'}`;
+            if (id === 'ESP-34') return `ESP32_ARAC AP (192.168.4.1) -> Komut: ILERI | PWM Hiz: 200`;
+            if (id === 'ESP-39') return `BMP280 -> ${t} C | Basinc: ${rnd(1011, 1015).toFixed(1)} hPa | Hava Dengeli`;
+            if (id === 'ESP-40') return `TouchRead -> Nota: ${['DO (262Hz)', 'RE (294Hz)', 'MI (330Hz)', 'FA (349Hz)'][tick % 4]}`;
+            return `${id} Sensör Okuma #${tick} -> Veri OK (${t} C | Durum: AKTIF)`;
         }
+
+        function appendSerialLine() {
+            const p = PROJECTS[currentIdx];
+            const feed = document.getElementById('serialFeed');
+            if (!p || !feed) return;
+            const now = new Date().toLocaleTimeString('tr-TR');
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="serial-ts">[${now}]</span>${window.studioEscHtml(generateSerialSample(p, serialStep++))}`;
+            feed.appendChild(line);
+            while (feed.children.length > 26) feed.removeChild(feed.firstChild);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function restartSerialSim() {
+            if (serialTimer) clearInterval(serialTimer);
+            const feed = document.getElementById('serialFeed');
+            if (feed) feed.innerHTML = '';
+            serialStep = 0;
+            serialRunning = true;
+            const btn = document.getElementById('serialToggleBtn');
+            if (btn) btn.textContent = 'Durdur';
+            appendSerialLine();
+            appendSerialLine();
+            serialTimer = setInterval(() => { if (serialRunning) appendSerialLine(); }, 1600);
+        }
+
+        window.toggleSerialSim = function () {
+            serialRunning = !serialRunning;
+            document.getElementById('serialToggleBtn').textContent = serialRunning ? 'Durdur' : 'Başlat';
+        };
+
+        window.clearSerialSim = function () {
+            document.getElementById('serialFeed').innerHTML = '';
+            serialStep = 0;
+        };
 
         function buildRealisticBoardSvg(proj) {
             const wires = proj.wiring;
-
-            // 1. Unique physical pins on the ESP board (never duplicate the same pin!)
             const uniqueMcuPins = [];
-            wires.forEach(w => {
-                if (!uniqueMcuPins.includes(w.mcu)) uniqueMcuPins.push(w.mcu);
-            });
+            wires.forEach(w => { if (!uniqueMcuPins.includes(w.mcu)) uniqueMcuPins.push(w.mcu); });
 
-            // 2. Group right-side modules cleanly
             const modGroups = [];
             wires.forEach((w, wIdx) => {
                 let g = modGroups.find(x => x.mod === w.mod);
-                if (!g) {
-                    g = { mod: w.mod, pins: [] };
-                    modGroups.push(g);
-                }
+                if (!g) { g = { mod: w.mod, pins: [] }; modGroups.push(g); }
                 g.pins.push({ ...w, wireIndex: wIdx });
             });
 
-            // Layout geometry
-            const boardX = 26;
-            const boardW = 216;
-            const mcuPinStartOffset = 88;
-            const mcuPinGap = 32;
+            const boardX = 26, boardW = 216, mcuPinStartOffset = 88, mcuPinGap = 32;
             const boardH = Math.max(245, mcuPinStartOffset + uniqueMcuPins.length * mcuPinGap + 24);
-
-            const modX = 548;
-            const modW = 304;
+            const modX = 548, modW = 304;
             let rightCursorY = 28;
             const modPositions = [];
-
             modGroups.forEach(g => {
                 const h = 48 + g.pins.length * 30 + 12;
                 modPositions.push({ group: g, y: rightCursorY, h });
@@ -1030,78 +834,57 @@
             const totalH = Math.max(boardH + 56, rightCursorY + 18, subList.length ? (subAreaY + subH + 18) : 0);
             const boardY = Math.max(28, Math.round((Math.min(totalH - subH, rightCursorY) - boardH) / 2));
 
-            // Map each unique MCU pin to its Y coordinate
             const mcuPinY = {};
-            uniqueMcuPins.forEach((pinName, i) => {
-                mcuPinY[pinName] = boardY + mcuPinStartOffset + i * mcuPinGap;
-            });
+            uniqueMcuPins.forEach((pinName, i) => { mcuPinY[pinName] = boardY + mcuPinStartOffset + i * mcuPinGap; });
 
-            // Board visual flavor (ESP32 vs ESP8266 vs ESP32-CAM)
             const is8266 = proj.mcu === 'ESP8266';
             const isCam = proj.boardModel.includes('CAM');
             const pcbFill = is8266 ? '#0e1f26' : '#101826';
             const pcbStroke = is8266 ? '#34d399' : '#38bdf8';
             const chipLabel = isCam ? 'ESP32-CAM + OV2640' : (is8266 ? 'ESP-12E Wi-Fi SoC' : 'ESP-WROOM-32');
 
-            // Render MCU Pin Pads
             let mcuPadsSvg = '';
             uniqueMcuPins.forEach((pinName, idx) => {
                 const py = mcuPinY[pinName];
-                const isPwr = pinName.includes('5V') || pinName === '3V3';
-                const isGnd = pinName === 'GND';
-                const padCol = pinName.includes('5V') ? '#ef4444' : (isPwr ? '#f97316' : (isGnd ? '#94a3b8' : '#d4af37'));
+                const padCol = pinName.includes('5V') ? '#ef4444' : (pinName === '3V3' ? '#f97316' : (pinName === 'GND' ? '#94a3b8' : '#f59e0b'));
                 mcuPadsSvg += `
                     <line x1="${boardX + boardW - 14}" y1="${py}" x2="${boardX + boardW + 6}" y2="${py}" stroke="${padCol}" stroke-width="3"/>
                     <rect x="${boardX + boardW - 10}" y="${py - 6}" width="14" height="12" rx="3" fill="#0b0f17" stroke="${padCol}" stroke-width="2"/>
-                    <circle cx="${boardX + boardW - 3}" cy="${py}" r="9" fill="none" stroke="${padCol}" class="pin-pad-ring mcu-ring-${idx}" data-mpin="${esc(pinName)}"/>
-                    <text x="${boardX + boardW - 18}" y="${py + 4}" fill="#f8fafc" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="600" text-anchor="end">${esc(pinName)}</text>
+                    <circle cx="${boardX + boardW - 3}" cy="${py}" r="9" fill="none" stroke="${padCol}" class="pin-pad-ring mcu-ring-${idx}" data-mpin="${window.studioEscHtml(pinName)}"/>
+                    <text x="${boardX + boardW - 18}" y="${py + 4}" fill="#f8fafc" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="600" text-anchor="end">${window.studioEscHtml(pinName)}</text>
                 `;
             });
 
-            // Render Modules & Animated Jumper Cables
-            let modulesSvg = '';
-            let cablesBgSvg = '';
-            let cablesMainSvg = '';
-            let cablesFlowSvg = '';
-
-            // Distribute vertical lanes between X=268 and X=522 so zero vertical segments overlap!
+            let modulesSvg = '', cablesBgSvg = '', cablesMainSvg = '', cablesFlowSvg = '';
             const totalWires = wires.length;
-            const laneMinX = 274;
-            const laneMaxX = 516;
+            const laneMinX = 274, laneMaxX = 516;
             const laneStep = totalWires > 1 ? (laneMaxX - laneMinX) / (totalWires - 1) : 0;
 
             modPositions.forEach((mp) => {
-                const g = mp.group;
-                const by = mp.y;
-                const bh = mp.h;
-
+                const g = mp.group, by = mp.y, bh = mp.h;
                 modulesSvg += `
                     <g>
-                        <rect x="${modX}" y="${by}" width="${modW}" height="${bh}" rx="12" fill="#121926" stroke="rgba(212,175,55,0.45)" stroke-width="1.5"/>
-                        <rect x="${modX}" y="${by}" width="${modW}" height="32" rx="12" fill="rgba(212,175,55,0.13)"/>
-                        <circle cx="${modX + 16}" cy="${by + 16}" r="4" fill="#d4af37"/>
-                        <text x="${modX + 28}" y="${by + 20}" fill="#f1d382" font-size="12" font-family="Inter, sans-serif" font-weight="700">${esc(g.mod)}</text>
+                        <rect x="${modX}" y="${by}" width="${modW}" height="${bh}" rx="12" fill="#121926" stroke="rgba(245,158,11,0.48)" stroke-width="1.5"/>
+                        <rect x="${modX}" y="${by}" width="${modW}" height="32" rx="12" fill="rgba(245,158,11,0.14)"/>
+                        <circle cx="${modX + 16}" cy="${by + 16}" r="4" fill="#f59e0b"/>
+                        <text x="${modX + 28}" y="${by + 20}" fill="#fcd34d" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">${window.studioEscHtml(g.mod)}</text>
                     </g>
                 `;
 
                 g.pins.forEach((pItem, pIdx) => {
                     const wIdx = pItem.wireIndex;
                     const col = COLOR_MAP[pItem.color] || '#eab308';
-                    const startX = boardX + boardW + 6;
-                    const startY = mcuPinY[pItem.mcu];
-                    const endX = modX - 6;
-                    const endY = by + 50 + pIdx * 30;
+                    const startX = boardX + boardW + 6, startY = mcuPinY[pItem.mcu];
+                    const endX = modX - 6, endY = by + 50 + pIdx * 30;
                     const laneX = Math.round(laneMinX + wIdx * laneStep);
 
-                    // Sensor Pad
                     modulesSvg += `
                         <rect x="${modX - 8}" y="${endY - 6}" width="14" height="12" rx="3" fill="#0b0f17" stroke="${col}" stroke-width="2"/>
                         <circle cx="${modX - 1}" cy="${endY}" r="9" fill="none" stroke="${col}" class="pin-pad-ring mod-ring-${wIdx}"/>
-                        <text x="${modX + 14}" y="${endY + 4}" fill="#f1f5f9" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="600">${esc(pItem.pin)}</text>
+                        <text x="${modX + 14}" y="${endY + 4}" fill="#f1f5f9" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="600">${window.studioEscHtml(pItem.pin)}</text>
                         <text x="${modX + modW - 12}" y="${endY + 4}" fill="#8b96a9" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">#${wIdx + 1}</text>
                     `;
 
-                    // Smooth rounded orthogonal jumper cable path
                     let d = '';
                     const dy = endY - startY;
                     if (Math.abs(dy) < 4) {
@@ -1109,82 +892,54 @@
                     } else {
                         const r = Math.min(9, Math.abs(dy) / 2, (laneX - startX) / 2, (endX - laneX) / 2);
                         const dir = dy > 0 ? 1 : -1;
-                        d = `M ${startX} ${startY} ` +
-                            `L ${laneX - r} ${startY} ` +
-                            `Q ${laneX} ${startY} ${laneX} ${startY + dir * r} ` +
-                            `L ${laneX} ${endY - dir * r} ` +
-                            `Q ${laneX} ${endY} ${laneX + r} ${endY} ` +
-                            `L ${endX} ${endY}`;
+                        d = `M ${startX} ${startY} L ${laneX - r} ${startY} Q ${laneX} ${startY} ${laneX} ${startY + dir * r} L ${laneX} ${endY - dir * r} Q ${laneX} ${endY} ${laneX + r} ${endY} L ${endX} ${endY}`;
                     }
 
                     const isSignal = !(pItem.color === 'power5' || pItem.color === 'power3' || pItem.color === 'gnd');
-
                     cablesBgSvg += `<path d="${d}" stroke="${col}" class="cable-bg" id="cbg-${wIdx}" pathLength="1000"/>`;
                     cablesMainSvg += `<path d="${d}" stroke="${col}" class="cable-line" id="cline-${wIdx}" pathLength="1000" onclick="focusSingleWire(${wIdx})" style="cursor:pointer"/>`;
-                    if (isSignal) {
-                        cablesFlowSvg += `<path d="${d}" class="cable-flow" id="cflow-${wIdx}"/>`;
-                    }
+                    if (isSignal) cablesFlowSvg += `<path d="${d}" class="cable-flow" id="cflow-${wIdx}"/>`;
                 });
             });
 
-            // Optional Module-to-Module / External Power Sub-Wiring strip at bottom
             let subSvg = '';
             if (subList.length) {
                 subSvg += `
-                    <rect x="26" y="${subAreaY}" width="826" height="${subH}" rx="10" fill="rgba(212,175,55,0.05)" stroke="rgba(212,175,55,0.25)" stroke-dasharray="5 4"/>
-                    <text x="42" y="${subAreaY + 20}" fill="#f1d382" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700">MODÜLLER ARASI / HARİCİ GÜÇ BAĞLANTILARI:</text>
+                    <rect x="26" y="${subAreaY}" width="826" height="${subH}" rx="10" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.28)" stroke-dasharray="5 4"/>
+                    <text x="42" y="${subAreaY + 20}" fill="#fcd34d" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700">MODÜLLER ARASI / HARİCİ GÜÇ BAĞLANTILARI:</text>
                 `;
                 subList.forEach((sw, sIdx) => {
                     const sy = subAreaY + 42 + sIdx * 30;
-                    subSvg += `
-                        <circle cx="46" cy="${sy - 4}" r="3.5" fill="#d4af37"/>
-                        <text x="58" y="${sy}" fill="#e2e8f0" font-size="11.5" font-family="JetBrains Mono, monospace">
-                            ${esc(sw.fromMod)} [${esc(sw.fromPin)}]  ━━▶  ${esc(sw.toMod)} [${esc(sw.toPin)}]  (${esc(sw.label)})
-                        </text>
-                    `;
+                    subSvg += `<circle cx="46" cy="${sy - 4}" r="3.5" fill="#f59e0b"/><text x="58" y="${sy}" fill="#e2e8f0" font-size="11.5" font-family="JetBrains Mono, monospace">${window.studioEscHtml(sw.fromMod)} [${window.studioEscHtml(sw.fromPin)}]  ━━▶  ${window.studioEscHtml(sw.toMod)} [${window.studioEscHtml(sw.toPin)}]  (${window.studioEscHtml(sw.label)})</text>`;
                 });
             }
 
             return `
-                <svg viewBox="0 0 878 ${totalH}" width="100%" style="min-width:680px; display:block;">
+                <svg viewBox="0 0 878 ${totalH}" width="100%" style="min-width:650px; display:block;">
                     <defs>
                         <pattern id="benchGrid" width="22" height="22" patternUnits="userSpaceOnUse">
-                            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
                         </pattern>
                     </defs>
                     <rect width="878" height="${totalH}" rx="10" fill="url(#benchGrid)"/>
-
-                    <!-- Realistic ESP Microcontroller PCB -->
                     <g>
-                        <!-- PCB Body -->
                         <rect x="${boardX}" y="${boardY}" width="${boardW}" height="${boardH}" rx="14" fill="${pcbFill}" stroke="${pcbStroke}" stroke-width="2"/>
-                        <!-- Mounting Holes -->
                         <circle cx="${boardX + 14}" cy="${boardY + 14}" r="4" fill="#090d14" stroke="#475569" stroke-width="1.5"/>
                         <circle cx="${boardX + boardW - 14}" cy="${boardY + 14}" r="4" fill="#090d14" stroke="#475569" stroke-width="1.5"/>
                         <circle cx="${boardX + 14}" cy="${boardY + boardH - 14}" r="4" fill="#090d14" stroke="#475569" stroke-width="1.5"/>
                         <circle cx="${boardX + boardW - 14}" cy="${boardY + boardH - 14}" r="4" fill="#090d14" stroke="#475569" stroke-width="1.5"/>
-
-                        <!-- USB Connector -->
                         <rect x="${boardX + 74}" y="${boardY - 8}" width="68" height="18" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
                         <text x="${boardX + 108}" y="${boardY + 4}" fill="#e2e8f0" font-size="8" font-family="JetBrains Mono, monospace" text-anchor="middle">${isCam ? '5V BESLEME' : 'USB PORT'}</text>
-
-                        <!-- Metallic RF Shield & Chip -->
                         <rect x="${boardX + 20}" y="${boardY + 22}" width="92" height="44" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
-                        <text x="${boardX + 66}" y="${boardY + 41}" fill="#e2e8f0" font-size="8" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">${esc(chipLabel)}</text>
+                        <text x="${boardX + 66}" y="${boardY + 41}" fill="#e2e8f0" font-size="8" font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">${window.studioEscHtml(chipLabel)}</text>
                         <circle cx="${boardX + 126}" cy="${boardY + 32}" r="3" fill="#ef4444"/>
                         <text x="${boardX + 134}" y="${boardY + 35}" fill="#94a3b8" font-size="7.5" font-family="JetBrains Mono, monospace">PWR</text>
-
-                        <!-- Board Title -->
-                        <text x="${boardX + 20}" y="${boardY + 80}" fill="${pcbStroke}" font-size="12" font-family="Inter, sans-serif" font-weight="800">${esc(proj.boardModel)}</text>
+                        <text x="${boardX + 20}" y="${boardY + 80}" fill="${pcbStroke}" font-size="12" font-family="Plus Jakarta Sans, sans-serif" font-weight="800">${window.studioEscHtml(proj.boardModel)}</text>
                         <line x1="${boardX + 16}" y1="${boardY + 87}" x2="${boardX + boardW - 16}" y2="${boardY + 87}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
                     </g>
-
-                    <!-- Cables Layer -->
                     <g>${cablesBgSvg}</g>
                     <g>${cablesMainSvg}</g>
                     <g>${cablesFlowSvg}</g>
-
-                    <!-- Pads & Sensor Modules -->
                     <g>${mcuPadsSvg}</g>
                     <g>${modulesSvg}</g>
                     <g>${subSvg}</g>
@@ -1193,27 +948,16 @@
         }
 
         function stopTimer() {
-            if (animTimer) {
-                clearInterval(animTimer);
-                animTimer = null;
-            }
+            if (animTimer) { clearInterval(animTimer); animTimer = null; }
             isPlaying = false;
-            updatePlayButtonLabel();
-        }
-
-        function updatePlayButtonLabel() {
             const btn = document.getElementById('btnPlayPause');
-            if (!btn) return;
-            btn.textContent = isPlaying ? '⏸ Duraklat' : '▶ Tek Tek Çek';
+            if (btn) btn.textContent = '▶ Tek Tek Çek';
         }
 
         function applyWireVisualState() {
             const proj = PROJECTS[currentIdx];
             if (!proj) return;
-            const wires = proj.wiring;
-            const total = wires.length;
-
-            // Clear all rings
+            const wires = proj.wiring, total = wires.length;
             document.querySelectorAll('.pin-pad-ring').forEach(r => r.classList.remove('pulsing'));
 
             wires.forEach((w, i) => {
@@ -1221,20 +965,17 @@
                 const bg = document.getElementById(`cbg-${i}`);
                 const flow = document.getElementById(`cflow-${i}`);
                 const stepBtn = document.getElementById(`wstep-${i}`);
-
                 if (!line) return;
+
                 line.classList.remove('drawn', 'dimmed', 'active-wire');
                 if (bg) bg.classList.remove('active-glow');
                 if (flow) flow.classList.remove('flowing');
-                if (stepBtn) stepBtn.classList.remove('done-step', 'current-step');
+                if (stepBtn) stepBtn.classList.remove('current-step');
 
                 if (currentWireIdx === -1) {
-                    // Show all cables cleanly
                     line.classList.add('drawn');
                     if (flow) flow.classList.add('flowing');
-                    if (stepBtn) stepBtn.classList.add('done-step');
                 } else if (spotlightOnly) {
-                    // User clicked a single cable step: spotlight that cable, dim others
                     if (i === currentWireIdx) {
                         line.classList.add('active-wire');
                         if (bg) bg.classList.add('active-glow');
@@ -1244,10 +985,8 @@
                         line.classList.add('dimmed');
                     }
                 } else {
-                    // Progressive one-by-one drawing animation (0 .. currentWireIdx)
                     if (i < currentWireIdx) {
                         line.classList.add('drawn');
-                        if (stepBtn) stepBtn.classList.add('done-step');
                     } else if (i === currentWireIdx) {
                         line.classList.add('active-wire');
                         if (bg) bg.classList.add('active-glow');
@@ -1257,31 +996,25 @@
                 }
             });
 
-            // Pulse active pin pads & update banner
             const counterEl = document.getElementById('liveWireCounter');
             const routeEl = document.getElementById('liveWireRoute');
             const noteEl = document.getElementById('liveWireNote');
 
             if (currentWireIdx >= 0 && currentWireIdx < total) {
-                const activeW = wires[currentWireIdx];
+                const aw = wires[currentWireIdx];
                 counterEl.textContent = `Kablo ${currentWireIdx + 1} / ${total}`;
-                routeEl.textContent = `${activeW.mcu} ➔ ${activeW.mod} [${activeW.pin}]`;
-                noteEl.textContent = activeW.stepNote;
+                routeEl.textContent = `${aw.mcu} ➔ ${aw.mod} [${aw.pin}]`;
+                noteEl.textContent = aw.stepNote;
 
                 const modRing = document.querySelector(`.mod-ring-${currentWireIdx}`);
                 if (modRing) modRing.classList.add('pulsing');
                 document.querySelectorAll('.pin-pad-ring[data-mpin]').forEach(r => {
-                    if (r.getAttribute('data-mpin') === activeW.mcu) r.classList.add('pulsing');
+                    if (r.getAttribute('data-mpin') === aw.mcu) r.classList.add('pulsing');
                 });
-
-                const activeStepBtn = document.getElementById(`wstep-${currentWireIdx}`);
-                if (activeStepBtn) {
-                    activeStepBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                }
             } else {
                 counterEl.textContent = `Tamamlandı (${total} / ${total} Kablo)`;
                 routeEl.textContent = `${proj.boardModel} ➔ Tüm Modüller Bağlı`;
-                noteEl.textContent = 'Herhangi bir kabloyu tek başına incelemek için sağdaki listeden üzerine tıklayabilirsiniz.';
+                noteEl.textContent = 'Tek bir kabloyu odaklamak için sağdaki listeden üzerine tıklayabilirsiniz.';
             }
         }
 
@@ -1292,12 +1025,11 @@
             spotlightOnly = false;
             currentWireIdx = 0;
             isPlaying = true;
-            updatePlayButtonLabel();
+            document.getElementById('btnPlayPause').textContent = '⏸ Duraklat';
             applyWireVisualState();
 
             animTimer = setInterval(() => {
-                const total = proj.wiring.length;
-                if (currentWireIdx < total - 1) {
+                if (currentWireIdx < proj.wiring.length - 1) {
                     currentWireIdx++;
                     applyWireVisualState();
                 } else {
@@ -1305,42 +1037,25 @@
                     currentWireIdx = -1;
                     applyWireVisualState();
                 }
-            }, 1050);
+            }, SPEEDS[speedIdx].ms);
         }
 
-        function togglePlayWiring() {
-            if (isPlaying) {
-                stopTimer();
-            } else {
-                startAutoWiring();
-            }
-        }
+        window.cycleSpeed = function () {
+            speedIdx = (speedIdx + 1) % SPEEDS.length;
+            document.getElementById('speedBtn').textContent = SPEEDS[speedIdx].label;
+            if (isPlaying) startAutoWiring();
+        };
 
-        function focusSingleWire(idx) {
-            stopTimer();
-            spotlightOnly = true;
-            currentWireIdx = idx;
-            applyWireVisualState();
-        }
-
-        function stepWire(delta) {
+        window.togglePlayWiring = function () { if (isPlaying) stopTimer(); else startAutoWiring(); };
+        window.focusSingleWire = function (idx) { stopTimer(); spotlightOnly = true; currentWireIdx = idx; applyWireVisualState(); };
+        window.stepWire = function (delta) {
             stopTimer();
             const total = PROJECTS[currentIdx].wiring.length;
             spotlightOnly = false;
-            if (currentWireIdx === -1) {
-                currentWireIdx = delta > 0 ? 0 : total - 1;
-            } else {
-                currentWireIdx = (currentWireIdx + delta + total) % total;
-            }
+            currentWireIdx = currentWireIdx === -1 ? (delta > 0 ? 0 : total - 1) : (currentWireIdx + delta + total) % total;
             applyWireVisualState();
-        }
-
-        function showAllWires() {
-            stopTimer();
-            spotlightOnly = false;
-            currentWireIdx = -1;
-            applyWireVisualState();
-        }
+        };
+        window.showAllWires = function () { stopTimer(); spotlightOnly = false; currentWireIdx = -1; applyWireVisualState(); };
 
         function loadProject(index, pushUrl = true) {
             stopTimer();
@@ -1350,107 +1065,80 @@
             document.title = `${p.id}: ${p.title} | Arda Sancaklı`;
             document.getElementById('projectSelect').value = String(currentIdx);
 
-            // Hero
-            const mcuCls = p.mcu === 'ESP32' ? 'chip-esp32' : 'chip-esp8266';
+            const mcuCls = p.mcu === 'ESP32' ? 'badge-accent' : 'badge-emerald';
             document.getElementById('heroBadges').innerHTML = `
-                <span class="chip chip-num">PROJE #${String(p.num).padStart(2, '0')} / ${PROJECTS.length}</span>
-                <span class="chip ${mcuCls}">${esc(p.boardModel)}</span>
-                <span class="chip">${esc(p.category)}</span>
-                <span class="chip">Zorluk: ${esc(p.difficulty)}</span>
-                <span class="chip">Besleme: ${esc(p.power)}</span>
+                <span class="badge-pill badge-copper">PROJE #${String(p.num).padStart(2, '0')} / ${PROJECTS.length}</span>
+                <span class="badge-pill ${mcuCls}">${window.studioEscHtml(p.boardModel)}</span>
+                <span class="badge-pill">${window.studioEscHtml(p.category)}</span>
+                <span class="badge-pill">Zorluk: ${window.studioEscHtml(p.difficulty)}</span>
+                <span class="badge-pill">Besleme: ${window.studioEscHtml(p.power)}</span>
             `;
             document.getElementById('heroTitle').textContent = p.title;
-            document.getElementById('heroWhat').textContent = p.whatItDoes;
+            document.getElementById('heroWhat').innerHTML = window.studioFormatInline(p.whatItDoes);
 
-            // Wiring SVG + Sidebar Steps
+            // Cross-links to Technology Encyclopedia
+            const concepts = detectConcepts(p);
+            document.getElementById('relatedConcepts').innerHTML =
+                `<span class="mono" style="font-size:0.72rem; color:var(--ink-muted); font-weight:700;">BU PROJEDE KULLANILAN TEKNOLOJİLERİ ÖĞREN:</span>` +
+                concepts.map(c => `<a href="teknoloji-rehberi.html#${c.id}" class="concept-link-chip">${window.studioEscHtml(c.label)} ↗</a>`).join('');
+
             document.getElementById('svgBoardWrap').innerHTML = buildRealisticBoardSvg(p);
-            document.getElementById('wireStepsList').innerHTML = p.wiring.map((w, i) => {
-                const col = COLOR_MAP[w.color] || '#eab308';
-                return `
-                    <button type="button" class="wire-step-item" id="wstep-${i}" onclick="focusSingleWire(${i})">
-                        <span class="w-num" style="background:${col}">${i + 1}</span>
-                        <span>
-                            <span class="w-route">${esc(w.mcu)} ➔ ${esc(w.mod)} (${esc(w.pin)})</span>
-                            <span class="w-desc">${esc(w.stepNote)}</span>
-                        </span>
-                    </button>
-                `;
-            }).join('');
+            document.getElementById('wireStepsList').innerHTML = p.wiring.map((w, i) => `
+                <button type="button" class="wire-step-item" id="wstep-${i}" onclick="focusSingleWire(${i})">
+                    <span class="w-num" style="background:${COLOR_MAP[w.color] || '#eab308'}">${i + 1}</span>
+                    <span>
+                        <span class="w-route">${window.studioEscHtml(w.mcu)} ➔ ${window.studioEscHtml(w.mod)} (${window.studioEscHtml(w.pin)})</span>
+                        <span class="w-desc">${window.studioFormatInline(w.stepNote)}</span>
+                    </span>
+                </button>
+            `).join('');
 
             document.getElementById('wiringSafetyBox').innerHTML = `
                 <strong>Kritik Bağlantı ve Donanım Notu</strong>
-                ${esc(p.wiringNote)}
+                ${window.studioFormatInline(p.wiringNote)}
             `;
 
-            // BOM & Libraries
-            document.getElementById('toolsList').innerHTML = p.tools.map(t => `
-                <li><span class="bullet-dot"></span><span>${esc(t)}</span></li>
-            `).join('');
-
+            document.getElementById('toolsList').innerHTML = p.tools.map(t => `<li><span class="bullet-dot"></span><span>${window.studioEscHtml(t)}</span></li>`).join('');
             const boardChoice = p.boardModel.includes('CAM')
-                ? 'AI Thinker ESP32-CAM (esp32 paketi)'
+                ? 'AI Thinker ESP32-CAM'
                 : (p.mcu === 'ESP32' ? 'ESP32 Dev Module (esp32 by Espressif)' : 'NodeMCU 1.0 (ESP-12E Module)');
             document.getElementById('boardConfigNote').innerHTML =
-                `Arduino IDE üzerinden <strong>Tools → Board → ${esc(boardChoice)}</strong> kartını ve <strong>115200</strong> Seri Port hızını seçin. Kurulacak kütüphaneler:`;
+                `Arduino IDE → <strong>Tools → Board → ${window.studioEscHtml(boardChoice)}</strong> ve <strong>115200</strong> baud seçin:`;
+            document.getElementById('libsList').innerHTML = p.libraries.map(l => `<li><span class="bullet-dot"></span><span class="mono" style="font-size:0.84rem; color:var(--ink-primary);">${window.studioEscHtml(l)}</span></li>`).join('');
 
-            document.getElementById('libsList').innerHTML = p.libraries.map(l => `
-                <li><span class="bullet-dot"></span><span class="mono" style="color:var(--gold-100); font-size:0.84rem;">${esc(l)}</span></li>
+            document.getElementById('inoFileName').textContent = `${p.id.toLowerCase()}_${p.mcu.toLowerCase()}.ino`;
+            document.getElementById('codeTable').innerHTML = p.code.split('\n').map((ln, i) => `
+                <tr><td class="ln-col">${i + 1}</td><td class="cd-col">${window.highlightCodeLine(ln)}</td></tr>
             `).join('');
 
-            // Code Viewer
-            const fileName = `${p.id.toLowerCase()}_${p.mcu.toLowerCase()}.ino`;
-            document.getElementById('inoFileName').textContent = fileName;
-            const lines = p.code.split('\n');
-            document.getElementById('codeTable').innerHTML = lines.map((ln, idx) => `
-                <tr>
-                    <td class="ln-col">${idx + 1}</td>
-                    <td class="cd-col">${highlightCppLine(ln)}</td>
-                </tr>
-            `).join('');
+            document.getElementById('prosList').innerHTML = p.pros.map(x => `<li><span class="bullet-dot" style="background:var(--emerald)"></span><span>${window.studioFormatInline(x)}</span></li>`).join('');
+            document.getElementById('consList').innerHTML = p.cons.map(x => `<li><span class="bullet-dot" style="background:var(--danger)"></span><span>${window.studioFormatInline(x)}</span></li>`).join('');
+            document.getElementById('sectorsList').innerHTML = p.sectors.map(x => `<li><span class="bullet-dot"></span><span>${window.studioEscHtml(x)}</span></li>`).join('');
 
-            // Pros, Cons, Sectors
-            document.getElementById('prosList').innerHTML = p.pros.map(x => `
-                <li><span class="bullet-dot" style="background:#34d399"></span><span>${esc(x)}</span></li>
-            `).join('');
-            document.getElementById('consList').innerHTML = p.cons.map(x => `
-                <li><span class="bullet-dot" style="background:#f87171"></span><span>${esc(x)}</span></li>
-            `).join('');
-            document.getElementById('sectorsList').innerHTML = p.sectors.map(x => `
-                <li><span class="bullet-dot"></span><span>${esc(x)}</span></li>
-            `).join('');
-
-            // Bottom Pager Links
-            const prevIdx = (currentIdx - 1 + PROJECTS.length) % PROJECTS.length;
-            const nextIdx = (currentIdx + 1) % PROJECTS.length;
-            const prevP = PROJECTS[prevIdx];
-            const nextP = PROJECTS[nextIdx];
-
-            const prevLink = document.getElementById('bottomPrevLink');
-            const nextLink = document.getElementById('bottomNextLink');
-            prevLink.href = `esp-proje.html?id=${prevP.id}`;
-            nextLink.href = `esp-proje.html?id=${nextP.id}`;
+            const prevP = PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length];
+            const nextP = PROJECTS[(currentIdx + 1) % PROJECTS.length];
+            document.getElementById('bottomPrevLink').href = `esp-proje.html?id=${prevP.id}`;
+            document.getElementById('bottomNextLink').href = `esp-proje.html?id=${nextP.id}`;
             document.getElementById('bottomPrevTitle').textContent = `${prevP.id}: ${prevP.title}`;
             document.getElementById('bottomNextTitle').textContent = `${nextP.id}: ${nextP.title}`;
 
-            if (pushUrl && history.replaceState) {
-                history.replaceState(null, '', `?id=${p.id}`);
-            }
+            if (pushUrl && history.replaceState) history.replaceState(null, '', `?id=${p.id}`);
 
-            // Start smooth one-by-one wire drawing animation automatically!
-            setTimeout(() => startAutoWiring(), 180);
+            restartSerialSim();
+            setTimeout(() => startAutoWiring(), 160);
         }
 
-        function copyArduinoCode() {
+        window.copyArduinoCode = function () {
             const p = PROJECTS[currentIdx];
             if (!p) return;
             navigator.clipboard.writeText(p.code).then(() => {
                 const btn = document.getElementById('copyCodeBtn');
                 btn.textContent = '✓ Kopyalandı';
-                setTimeout(() => { btn.textContent = 'Kodu Kopyala'; }, 1800);
+                setTimeout(() => { btn.textContent = 'Kodu Kopyala'; }, 1600);
             });
-        }
+        };
 
-        function downloadArduinoIno() {
+        window.downloadArduinoIno = function () {
             const p = PROJECTS[currentIdx];
             if (!p) return;
             const blob = new Blob([p.code], { type: 'text/plain;charset=utf-8' });
@@ -1459,41 +1147,24 @@
             a.download = `${p.id.toLowerCase()}_${p.mcu.toLowerCase()}.ino`;
             a.click();
             URL.revokeObjectURL(a.href);
-        }
+        };
 
         window.addEventListener('DOMContentLoaded', () => {
             if (!PROJECTS.length) return;
-
             const sel = document.getElementById('projectSelect');
-            sel.innerHTML = PROJECTS.map((p, i) =>
-                `<option value="${i}">#${String(p.num).padStart(2, '0')} [${p.mcu}] ${esc(p.title)}</option>`
-            ).join('');
-
-            sel.addEventListener('change', () => {
-                loadProject(Number(sel.value));
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
+            sel.innerHTML = PROJECTS.map((p, i) => `<option value="${i}">#${String(p.num).padStart(2, '0')} [${p.mcu}] ${window.studioEscHtml(p.title)}</option>`).join('');
+            sel.addEventListener('change', () => { loadProject(Number(sel.value)); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
             document.getElementById('topPrevBtn').addEventListener('click', () => loadProject(currentIdx - 1));
             document.getElementById('topNextBtn').addEventListener('click', () => loadProject(currentIdx + 1));
-
-            document.getElementById('bottomPrevLink').addEventListener('click', (e) => {
-                e.preventDefault();
-                loadProject(currentIdx - 1);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-            document.getElementById('bottomNextLink').addEventListener('click', (e) => {
-                e.preventDefault();
-                loadProject(currentIdx + 1);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
+            document.getElementById('bottomPrevLink').addEventListener('click', (e) => { e.preventDefault(); loadProject(currentIdx - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            document.getElementById('bottomNextLink').addEventListener('click', (e) => { e.preventDefault(); loadProject(currentIdx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
             const params = new URLSearchParams(window.location.search);
             const rawId = (params.get('id') || window.location.hash.replace('#', '') || 'ESP-01').toUpperCase();
-            let foundIdx = PROJECTS.findIndex(p => p.id === rawId || String(p.num) === rawId);
-            if (foundIdx === -1) foundIdx = 0;
-
-            loadProject(foundIdx, false);
+            let idx = PROJECTS.findIndex(p => p.id === rawId || String(p.num) === rawId);
+            if (idx === -1) idx = 0;
+            loadProject(idx, false);
         });
     </script>
 </body>

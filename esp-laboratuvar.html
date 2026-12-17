@@ -3,298 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0c1017">
+    <meta name="theme-color" content="#f6f8fc">
     <title>40 ESP32 &amp; ESP8266 Projesi — Animasyonlu Bağlantı ve Kod Rehberi | Arda Sancaklı</title>
-    <meta name="description" content="ESP32 ve ESP8266 ile hazırlanan 40 doğrulanmış proje. Her proje için tekil sayfa, adım adım animasyonlu kablo çekimi, malzeme listesi ve çalışır Arduino IDE kodu.">
+    <meta name="description" content="ESP32 ve ESP8266 ile hazırlanan 40 doğrulanmış proje. Her proje için tekil tam ekran sayfa, adım adım animasyonlu kablo çekimi, canlı seri port simülatörü ve çalışır Arduino IDE kodu.">
     <link rel="icon" href="resimler/bolum-logo.png" type="image/png">
+    <script>(function(){try{if(localStorage.getItem('as_studio_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="studio-theme.css">
 
     <style>
-        :root {
-            --bg-canvas: #0c1017;
-            --bg-surface: #131924;
-            --bg-elevated: #1a2232;
-
-            --gold-100: #fbf0c9;
-            --gold-200: #f1d382;
-            --gold-300: #d4af37;
-            --gold-border: rgba(212, 175, 55, 0.34);
-            --line-soft: rgba(255, 255, 255, 0.09);
-
-            --text-main: #f8fafc;
-            --text-sub: #cbd5e1;
-            --text-muted: #8b96a9;
-
-            --font-display: 'Cinzel', Georgia, serif;
-            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-            --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            overflow-x: hidden;
-            background: var(--bg-canvas);
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            line-height: 1.62;
-        }
-
-        body {
-            overflow-x: hidden;
-            min-height: 100vh;
-            background:
-                radial-gradient(ellipse at 18% 0%, rgba(212, 175, 55, 0.09) 0%, transparent 48%),
-                radial-gradient(ellipse at 85% 10%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
-                linear-gradient(180deg, #0c1017 0%, #101621 55%, #0b0f16 100%);
-        }
-
-        .container {
-            max-width: 1320px;
-            margin: 0 auto;
-            padding: 0 22px;
-        }
-
-        .mono { font-family: var(--font-mono); }
-
-        /* Sticky Header */
-        .top-header {
-            position: sticky;
-            top: 0;
-            z-index: 900;
-            background: rgba(12, 16, 23, 0.92);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--gold-border);
-        }
-
-        .header-row {
-            min-height: 72px;
-            padding: 10px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .brand-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-        }
-
-        .brand-crest {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            background: linear-gradient(145deg, #1b2232, #0d121b);
-            border: 1.5px solid var(--gold-300);
-            color: var(--gold-200);
-            font-family: var(--font-display);
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn-gold {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #f1d382 0%, #d4af37 55%, #a5801f 100%);
-            color: #090b10;
-            font-weight: 700;
-            font-size: 0.81rem;
-            padding: 10px 16px;
-            border-radius: 10px;
-            border: 1px solid #f7e2a4;
-            text-decoration: none;
-            transition: transform 0.16s ease, filter 0.16s ease;
-        }
-
-        .btn-gold:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-        }
-
-        .btn-ghost {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: var(--bg-surface);
-            color: var(--text-sub);
-            font-weight: 600;
-            font-size: 0.8rem;
-            padding: 9px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--line-soft);
-            text-decoration: none;
-            transition: all 0.16s ease;
-        }
-
-        .btn-ghost:hover {
-            border-color: var(--gold-300);
-            color: var(--gold-100);
-            background: var(--bg-elevated);
-        }
-
-        /* Hero Showcase with Live Animated Mini Board */
-        .hero-section {
+        .lab-hero {
             padding: 44px 0 32px;
         }
 
-        .hero-split {
+        .lab-hero-split {
             display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
+            grid-template-columns: 1.18fr 0.82fr;
             gap: 28px;
             align-items: center;
-        }
-
-        .eyebrow {
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            color: var(--gold-200);
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-
-        .hero-h1 {
-            font-size: clamp(1.85rem, 3.6vw, 2.8rem);
-            font-weight: 800;
-            line-height: 1.16;
-            margin-bottom: 14px;
-        }
-
-        .gold-txt {
-            background: linear-gradient(120deg, #fff6db 0%, #f1d382 48%, #d4af37 90%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-desc {
-            color: var(--text-sub);
-            font-size: 0.98rem;
-            margin-bottom: 20px;
-            max-width: 660px;
         }
 
         .stats-row {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
+            margin-top: 20px;
         }
 
-        .stat-pill {
+        .stat-box {
             background: var(--bg-surface);
-            border: 1px solid var(--line-soft);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 10px 16px;
+            padding: 11px 16px;
+            box-shadow: var(--shadow-sm);
         }
 
-        .stat-pill strong {
+        .stat-box strong {
             display: block;
-            font-size: 1.15rem;
-            color: var(--gold-200);
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            color: var(--accent);
         }
 
-        .stat-pill span {
+        .stat-box span {
             font-size: 0.76rem;
-            color: var(--text-muted);
+            color: var(--ink-muted);
         }
 
-        /* Live Animated Demo Card in Hero */
-        .hero-anim-card {
+        .anim-preview-card {
             background: var(--bg-surface);
-            border: 1px solid var(--gold-border);
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-md);
         }
 
-        .hero-anim-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: var(--font-mono);
-            font-size: 0.73rem;
-            color: var(--gold-200);
-            margin-bottom: 10px;
-        }
+        @keyframes demoDraw1 { 0%,10%{stroke-dashoffset:300;opacity:.2} 28%,88%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:.25} }
+        @keyframes demoDraw2 { 0%,30%{stroke-dashoffset:300;opacity:.2} 48%,88%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:.25} }
+        @keyframes demoDraw3 { 0%,50%{stroke-dashoffset:300;opacity:.2} 68%,88%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:.25} }
+        @keyframes demoDraw4 { 0%,68%{stroke-dashoffset:300;opacity:.2} 84%,92%{stroke-dashoffset:0;opacity:1} 100%{stroke-dashoffset:0;opacity:.25} }
+        .demo-w1 { stroke-dasharray: 300; animation: demoDraw1 4.6s ease-in-out infinite; }
+        .demo-w2 { stroke-dasharray: 300; animation: demoDraw2 4.6s ease-in-out infinite; }
+        .demo-w3 { stroke-dasharray: 300; animation: demoDraw3 4.6s ease-in-out infinite; }
+        .demo-w4 { stroke-dasharray: 300; animation: demoDraw4 4.6s ease-in-out infinite; }
 
-        @keyframes demoDraw1 {
-            0%, 10% { stroke-dashoffset: 300; opacity: 0.2; }
-            28%, 88% { stroke-dashoffset: 0; opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 0.25; }
-        }
-        @keyframes demoDraw2 {
-            0%, 30% { stroke-dashoffset: 300; opacity: 0.2; }
-            48%, 88% { stroke-dashoffset: 0; opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 0.25; }
-        }
-        @keyframes demoDraw3 {
-            0%, 50% { stroke-dashoffset: 300; opacity: 0.2; }
-            68%, 88% { stroke-dashoffset: 0; opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 0.25; }
-        }
-        @keyframes demoDraw4 {
-            0%, 68% { stroke-dashoffset: 300; opacity: 0.2; }
-            84%, 92% { stroke-dashoffset: 0; opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 0.25; }
-        }
-
-        .demo-w1 { stroke-dasharray: 300; animation: demoDraw1 4.8s ease-in-out infinite; }
-        .demo-w2 { stroke-dasharray: 300; animation: demoDraw2 4.8s ease-in-out infinite; }
-        .demo-w3 { stroke-dasharray: 300; animation: demoDraw3 4.8s ease-in-out infinite; }
-        .demo-w4 { stroke-dasharray: 300; animation: demoDraw4 4.8s ease-in-out infinite; }
-
-        /* Filter Bar */
-        .filter-panel {
+        .filter-box {
             background: var(--bg-surface);
-            border: 1px solid var(--line-soft);
-            border-radius: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
             padding: 18px 20px;
-            margin-bottom: 26px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
         }
 
-        .filter-controls {
+        .filter-row {
             display: grid;
             grid-template-columns: 1.5fr 0.75fr 0.75fr;
             gap: 12px;
             margin-bottom: 14px;
         }
 
-        .inp-box, .sel-box {
+        .inp-field, .sel-field {
             width: 100%;
-            background: #0b0f17;
-            border: 1px solid rgba(255, 255, 255, 0.13);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
             border-radius: 10px;
             padding: 11px 14px;
-            color: var(--text-main);
+            color: var(--ink-primary);
             font-family: var(--font-sans);
-            font-size: 0.89rem;
+            font-size: 0.9rem;
         }
 
-        .inp-box:focus, .sel-box:focus {
+        .inp-field:focus, .sel-field:focus {
             outline: none;
-            border-color: var(--gold-300);
+            border-color: var(--accent);
+            background: var(--bg-surface);
         }
 
         .cat-bar {
@@ -312,9 +118,9 @@
         }
 
         .cat-btn {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--line-soft);
-            color: var(--text-sub);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--ink-secondary);
             padding: 7px 13px;
             border-radius: 9px;
             font-size: 0.79rem;
@@ -324,23 +130,27 @@
         }
 
         .cat-btn:hover, .cat-btn.active {
-            background: rgba(212, 175, 55, 0.16);
-            border-color: var(--gold-300);
-            color: var(--gold-100);
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
         }
 
-        /* Clean 3-Column Project Cards (1 Click = Dedicated Full Page!) */
+        html[data-theme="dark"] .cat-btn:hover,
+        html[data-theme="dark"] .cat-btn.active {
+            color: #06101f;
+        }
+
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 18px;
             padding-bottom: 64px;
         }
 
         .p-card {
             background: var(--bg-surface);
-            border: 1px solid var(--line-soft);
-            border-radius: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
             padding: 20px;
             text-decoration: none;
             color: inherit;
@@ -348,14 +158,14 @@
             flex-direction: column;
             justify-content: space-between;
             gap: 16px;
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .p-card:hover {
             transform: translateY(-3px);
-            border-color: var(--gold-300);
-            background: #171f2e;
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
         }
 
         .card-top-meta {
@@ -368,41 +178,41 @@
 
         .mcu-tag {
             font-family: var(--font-mono);
-            font-size: 0.72rem;
+            font-size: 0.71rem;
             font-weight: 700;
             padding: 4px 10px;
             border-radius: 7px;
         }
 
         .tag-esp32 {
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            color: #7dd3fc;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
         }
 
         .tag-esp8266 {
-            background: rgba(52, 211, 153, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.35);
-            color: #6ee7b7;
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald);
         }
 
         .diff-tag {
             font-family: var(--font-mono);
             font-size: 0.71rem;
-            color: var(--text-muted);
+            color: var(--ink-muted);
         }
 
         .p-card h2 {
-            font-size: 1.07rem;
+            font-size: 1.05rem;
             font-weight: 700;
-            line-height: 1.35;
-            color: #ffffff;
+            line-height: 1.34;
+            color: var(--ink-primary);
             margin-bottom: 8px;
         }
 
         .p-card p {
             font-size: 0.86rem;
-            color: var(--text-sub);
+            color: var(--ink-secondary);
             line-height: 1.58;
         }
 
@@ -417,147 +227,131 @@
             font-size: 0.73rem;
             padding: 3px 9px;
             border-radius: 6px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            color: var(--text-sub);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--ink-secondary);
         }
 
         .card-open-bar {
             padding-top: 12px;
-            border-top: 1px solid var(--line-soft);
+            border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-family: var(--font-mono);
             font-size: 0.75rem;
             font-weight: 700;
-            color: var(--gold-200);
-        }
-
-        .site-footer {
-            border-top: 1px solid var(--line-soft);
-            padding: 28px 0 42px;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.82rem;
+            color: var(--accent);
         }
 
         @media (max-width: 1060px) {
-            .hero-split {
-                grid-template-columns: 1fr;
-            }
-            .cards-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .filter-controls {
-                grid-template-columns: 1fr;
-            }
+            .lab-hero-split { grid-template-columns: 1fr; }
+            .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-row { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 680px) {
-            .cards-grid {
-                grid-template-columns: 1fr;
-            }
+            .cards-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
+    <div id="scroll-progress"></div>
 
-    <header class="top-header">
-        <div class="container header-row">
-            <a href="portfoy.html" class="brand-link">
-                <div class="brand-crest">AS</div>
-                <div>
-                    <div style="font-family:var(--font-display); font-weight:700; color:#fff; font-size:0.96rem; letter-spacing:0.05em;">
-                        ARDA SANCAKLI • ESP PROJE MERKEZİ
-                    </div>
-                    <div class="mono" style="font-size:0.68rem; color:var(--gold-200);">
-                        40 DOĞRULANMIŞ ESP32 &amp; ESP8266 PROJESİ • ADIM ADIM KABLO &amp; KOD
-                    </div>
-                </div>
+    <header class="studio-nav">
+        <div class="container studio-nav-row">
+            <a href="portfoy.html" class="brand-mark">
+                <span class="brand-monogram">AS</span>
+                <span>
+                    <span class="brand-title">ARDA SANCAKLI</span>
+                    <span class="brand-sub">40 Doğrulanmış ESP32 &amp; ESP8266 Projesi</span>
+                </span>
             </a>
 
-            <div class="header-actions">
-                <a href="portfoy.html" class="btn-ghost">← Portfolyoya Dön</a>
-                <a href="donanim-rehberi.html" class="btn-gold">Pinout &amp; Arduino IDE Rehberi</a>
-                <a href="index.html?portal=1" class="btn-ghost">Ege Portalı</a>
+            <nav class="nav-links" aria-label="Ana Menü">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
+                <a href="esp-laboratuvar.html" class="active">40 ESP Projesi</a>
+                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleStudioTheme()" aria-label="Tema Değiştir">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                    <span class="theme-label-txt">Gece Modu</span>
+                </button>
+                <a href="index.html?portal=1" class="btn-outline btn-sm portal-back-desktop">← Ege Portalı</a>
+                <button type="button" class="mob-menu-btn" onclick="toggleMobDrawer()" aria-label="Menüyü Aç">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
             </div>
+        </div>
+        <div class="mob-nav-drawer" id="mobNavDrawer">
+            <a href="portfoy.html">Ana Portfolyo</a>
+            <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi (12 Bölüm)</a>
+            <a href="esp-laboratuvar.html" class="active">40 ESP32 &amp; ESP8266 Projesi</a>
+            <a href="donanim-rehberi.html">Pinout &amp; Arduino IDE Rehberi</a>
+            <a href="index.html?portal=1">← Ege Üniversitesi MYO Portalı</a>
         </div>
     </header>
 
     <main class="container">
-        <section class="hero-section">
-            <div class="hero-split">
+        <section class="lab-hero">
+            <div class="lab-hero-split">
                 <div>
-                    <div class="eyebrow">// 1 SAYFA = 1 PROJE • ADIM ADIM KABLO ÇEKİMİ &amp; ÇALIŞIR ARDUINO KODU</div>
-                    <h1 class="hero-h1">
-                        ESP32 &amp; ESP8266 İle <span class="gold-txt">40 Sade, Anlaşılır ve Doğrulanmış Proje</span>
-                    </h1>
-                    <p class="hero-desc">
-                        Karmaşık pencereler yerine her proje <strong>kendi tam ekran sayfasında</strong> açılır. Karttan sensöre hangi kablonun hangi pine çekileceğini <strong>tek tek animasyonla</strong> izleyebilir, malzeme listesini görebilir ve pin uyumu %100 kontrol edilmiş Arduino IDE kodunu kopyalayabilirsiniz.
+                    <div class="sec-kicker">// 1 SAYFA = 1 PROJE • ADIM ADIM KABLO ÇEKİMİ &amp; SERİ PORT SİMÜLATÖRÜ</div>
+                    <h1 class="sec-title">ESP32 &amp; ESP8266 İle 40 Sade, Anlaşılır ve Doğrulanmış Proje</h1>
+                    <p class="sec-lead">
+                        Her proje kendi tam ekran sayfasında açılır. Karttan sensöre hangi kablonun hangi pine çekileceğini <strong>tek tek animasyonla</strong> izleyebilir, canlı <strong>Seri Port çıktısını</strong> simüle edebilir ve pin uyumu %100 kontrol edilmiş Arduino IDE kodunu indirebilirsiniz.
                     </p>
 
                     <div class="stats-row">
-                        <div class="stat-pill">
-                            <strong>40 Proje</strong>
-                            <span>24 ESP32 + 16 ESP8266</span>
-                        </div>
-                        <div class="stat-pill">
-                            <strong>Tek Tek Kablo</strong>
-                            <span>Adım Adım Çizim Animasyonu</span>
-                        </div>
-                        <div class="stat-pill">
-                            <strong>%100 Pin Uyumu</strong>
-                            <span>Şema ve .ino Kodu Birebir</span>
-                        </div>
+                        <div class="stat-box"><strong>40 Proje</strong><span>24 ESP32 + 16 ESP8266</span></div>
+                        <div class="stat-box"><strong>339 Kablo</strong><span>Tek Tek Çizim Animasyonu</span></div>
+                        <div class="stat-box"><strong>Canlı Seri Port</strong><span>115200 Baud Çıktı Önizleme</span></div>
                     </div>
                 </div>
 
-                <!-- Live Mini Animated ESP Cable Routing Preview -->
-                <div class="hero-anim-card" aria-hidden="true">
-                    <div class="hero-anim-top">
-                        <span>CANLI ÖNİZLEME: ADIM ADIM KABLO ÇEKİMİ</span>
+                <div class="anim-preview-card" aria-hidden="true">
+                    <div class="mono" style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--accent); font-weight:700; margin-bottom:10px;">
+                        <span>CANLI ÖNİZLEME: KABLO ÇEKİMİ</span>
                         <span>1 SAYFA / 1 PROJE</span>
                     </div>
-                    <svg viewBox="0 0 430 190" width="100%" style="display:block; background:#090d14; border-radius:12px;">
-                        <!-- Mini ESP32 Board -->
-                        <rect x="18" y="22" width="118" height="146" rx="10" fill="#101826" stroke="#38bdf8" stroke-width="1.8"/>
-                        <rect x="34" y="34" width="64" height="28" rx="4" fill="#1e293b" stroke="#64748b"/>
-                        <text x="66" y="51" fill="#e2e8f0" font-size="7.5" font-family="JetBrains Mono, monospace" text-anchor="middle">ESP32 / 8266</text>
-                        <text x="28" y="84" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">3V3</text>
-                        <text x="28" y="106" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">GND</text>
-                        <text x="28" y="128" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">GPIO 21</text>
-                        <text x="28" y="150" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">GPIO 22</text>
+                    <svg viewBox="0 0 430 186" width="100%" style="display:block; background:#0b1120; border-radius:12px;">
+                        <rect x="18" y="20" width="118" height="146" rx="10" fill="#101826" stroke="#38bdf8" stroke-width="1.8"/>
+                        <rect x="34" y="32" width="64" height="28" rx="4" fill="#1e293b" stroke="#64748b"/>
+                        <text x="66" y="49" fill="#e2e8f0" font-size="7.5" font-family="JetBrains Mono, monospace" text-anchor="middle">ESP32 / 8266</text>
+                        <text x="28" y="82" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">3V3</text>
+                        <text x="28" y="104" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">GND</text>
+                        <text x="28" y="126" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">GPIO 21</text>
+                        <text x="28" y="148" fill="#f8fafc" font-size="9" font-family="JetBrains Mono, monospace">GPIO 22</text>
 
-                        <!-- Animated Jumper Wires Drawing One by One -->
-                        <path d="M 136 81 L 205 81 L 205 58 L 284 58" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="demo-w1"/>
-                        <path d="M 136 103 L 222 103 L 222 84 L 284 84" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" class="demo-w2"/>
-                        <path d="M 136 125 L 238 125 L 238 110 L 284 110" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" class="demo-w3"/>
-                        <path d="M 136 147 L 254 147 L 254 136 L 284 136" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" class="demo-w4"/>
+                        <path d="M 136 79 L 205 79 L 205 56 L 284 56" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" class="demo-w1"/>
+                        <path d="M 136 101 L 222 101 L 222 82 L 284 82" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" class="demo-w2"/>
+                        <path d="M 136 123 L 238 123 L 238 108 L 284 108" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" class="demo-w3"/>
+                        <path d="M 136 145 L 254 145 L 254 134 L 284 134" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" class="demo-w4"/>
 
-                        <!-- Mini Sensor Module -->
-                        <rect x="284" y="26" width="128" height="132" rx="10" fill="#131926" stroke="#d4af37" stroke-width="1.6"/>
-                        <rect x="284" y="26" width="128" height="22" rx="10" fill="rgba(212,175,55,0.16)"/>
-                        <text x="348" y="41" fill="#f1d382" font-size="8.5" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">SENSÖR / EKRAN</text>
-                        <text x="298" y="61" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">VCC (3.3V)</text>
-                        <text x="298" y="87" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">GND</text>
-                        <text x="298" y="113" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">SDA (Veri)</text>
-                        <text x="298" y="139" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">SCL (Saat)</text>
+                        <rect x="284" y="24" width="128" height="132" rx="10" fill="#131c2e" stroke="#f59e0b" stroke-width="1.6"/>
+                        <rect x="284" y="24" width="128" height="22" rx="10" fill="rgba(245,158,11,0.16)"/>
+                        <text x="348" y="39" fill="#fcd34d" font-size="8.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" text-anchor="middle">SENSÖR / EKRAN</text>
+                        <text x="298" y="59" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">VCC (3.3V)</text>
+                        <text x="298" y="85" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">GND</text>
+                        <text x="298" y="111" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">SDA (Veri)</text>
+                        <text x="298" y="137" fill="#f1f5f9" font-size="9" font-family="JetBrains Mono, monospace">SCL (Saat)</text>
                     </svg>
                 </div>
             </div>
         </section>
 
-        <!-- FILTER BAR -->
-        <section class="filter-panel" aria-label="Proje Arama ve Filtreleme">
-            <div class="filter-controls">
-                <input type="search" id="qInput" class="inp-box" placeholder="Proje adı veya sensör ara (örn: DHT22, Ultrasonik, Servo, Röle, OLED, RFID, L298N)...">
-                <select id="mcuFilter" class="sel-box" aria-label="Kart Seçimi">
+        <section class="filter-box" aria-label="Proje Arama ve Filtreleme">
+            <div class="filter-row">
+                <input type="search" id="qInput" class="inp-field" placeholder="Proje adı veya sensör ara (örn: DHT22, Ultrasonik, Servo, Röle, OLED, RFID, L298N)...">
+                <select id="mcuFilter" class="sel-field" aria-label="Kart Seçimi">
                     <option value="all">Tüm Kartlar (ESP32 + ESP8266)</option>
                     <option value="ESP32">Sadece ESP32 Projeleri (24)</option>
                     <option value="ESP8266">Sadece ESP8266 Projeleri (16)</option>
                 </select>
-                <select id="diffFilter" class="sel-box" aria-label="Zorluk Seviyesi">
+                <select id="diffFilter" class="sel-field" aria-label="Zorluk Seviyesi">
                     <option value="all">Tüm Seviyeler</option>
                     <option value="Başlangıç">Başlangıç Seviyesi</option>
                     <option value="Orta">Orta Seviye</option>
@@ -574,32 +368,30 @@
                     <button type="button" class="cat-btn" data-cat="Ekran & Görsel">Ekran &amp; Görsel</button>
                     <button type="button" class="cat-btn" data-cat="Haberleşme & IoT">Haberleşme &amp; IoT</button>
                 </div>
-                <div class="mono" id="countLabel" style="font-size:0.78rem; color:var(--gold-200);">40 Proje Gösteriliyor</div>
+                <div class="mono" id="countLabel" style="font-size:0.78rem; font-weight:700; color:var(--accent);">40 / 40 Proje Gösteriliyor</div>
             </div>
         </section>
 
-        <!-- 40 PROJECTS GRID -->
-        <section class="cards-grid" id="projectsGrid" aria-label="ESP Projeleri Listesi"></section>
+        <section class="cards-grid" id="projectsGrid" aria-label="40 ESP Projesi Listesi"></section>
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <strong>Arda Sancaklı</strong> © 2026 — 40 Doğrulanmış ESP32 &amp; ESP8266 Projesi
+    <footer class="studio-footer">
+        <div class="container studio-footer-row">
+            <div><strong style="color:var(--ink-primary);">Arda Sancaklı</strong> © 2026 — 40 Doğrulanmış ESP32 &amp; ESP8266 Projesi</div>
+            <div class="footer-links">
+                <a href="portfoy.html">Portfolyo</a>
+                <a href="teknoloji-rehberi.html">Teknoloji Ansiklopedisi</a>
+                <a href="donanim-rehberi.html">Pinout &amp; IDE</a>
+                <a href="index.html?portal=1">Ege Portalı</a>
+            </div>
         </div>
     </footer>
 
+    <script src="studio-ui.js"></script>
     <script src="esp-projeler-veri.js"></script>
     <script>
         const ALL_PROJECTS = window.ESP_PROJECTS || [];
         let selectedCat = 'all';
-
-        function esc(s) {
-            return String(s || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
 
         function renderCatalog() {
             const q = document.getElementById('qInput').value.trim().toLowerCase();
@@ -621,7 +413,7 @@
 
             const grid = document.getElementById('projectsGrid');
             if (!filtered.length) {
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:44px; background:var(--bg-surface); border-radius:16px; color:var(--text-sub);">Aramanızla eşleşen proje bulunamadı. Filtreleri temizleyip tekrar deneyebilirsiniz.</div>`;
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:44px; background:var(--bg-surface); border:1px solid var(--border); border-radius:16px; color:var(--ink-secondary);">Aramanızla eşleşen proje bulunamadı.</div>`;
                 return;
             }
 
@@ -631,19 +423,18 @@
                     <a href="esp-proje.html?id=${encodeURIComponent(p.id)}" class="p-card">
                         <div>
                             <div class="card-top-meta">
-                                <span class="mcu-tag ${tagCls}">#${String(p.num).padStart(2, '0')} • ${esc(p.mcu)}</span>
-                                <span class="diff-tag">${esc(p.difficulty)} • ${p.wiring.length} Kablo</span>
+                                <span class="mcu-tag ${tagCls}">#${String(p.num).padStart(2, '0')} • ${window.studioEscHtml(p.mcu)}</span>
+                                <span class="diff-tag">${window.studioEscHtml(p.difficulty)} • ${p.wiring.length} Kablo</span>
                             </div>
-                            <h2>${esc(p.title)}</h2>
-                            <p>${esc(p.summary)}</p>
+                            <h2>${window.studioEscHtml(p.title)}</h2>
+                            <p>${window.studioFormatInline(p.summary)}</p>
                         </div>
-
                         <div>
                             <div class="parts-row">
-                                ${p.sensors.map(s => `<span class="part-chip">${esc(s)}</span>`).join('')}
+                                ${p.sensors.map(s => `<span class="part-chip">${window.studioEscHtml(s)}</span>`).join('')}
                             </div>
                             <div class="card-open-bar">
-                                <span>Adım Adım Kablo &amp; Kod</span>
+                                <span>Animasyonlu Kablo &amp; Kod</span>
                                 <span>Sayfayı Aç →</span>
                             </div>
                         </div>
@@ -666,7 +457,6 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
-            // Legacy hash redirect (#ESP-05 -> esp-proje.html?id=ESP-05)
             const h = window.location.hash.replace('#', '').toUpperCase();
             if (h && ALL_PROJECTS.some(p => p.id === h)) {
                 window.location.replace(`esp-proje.html?id=${encodeURIComponent(h)}`);
