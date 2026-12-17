@@ -1205,7 +1205,7 @@ window.TECH_CHAPTERS = [
     "architecture": "**ESP32**'de dahili ADC'nin doğrusallık eğrisi uçlarda (0.1V altı ve 3.1V üstü) sapar; bu yüzden ham `analogRead()` yerine fabrika kalibrasyon verisini kullanan `analogReadMilliVolts(pin)` çağrısı çok daha isabetlidir. Ayrıca Wi-Fi açıkken **yalnızca ADC1** pinleri (`GPIO 32–39`) kullanılabilir. **STM32F401RE**'de ise `ADC1` hem donanımsal `VREFINT` referansı hem de 16 kanallı DMA tarama moduyla yüksek doğruluk sunar.",
     "howItWorks": [
       "1. Donanım Ön Filtre: Sensör pini ile GND arasına `100 nF` seramik kondansatör eklemek yüksek frekanslı RF gürültüsünü doğrudan kırar.",
-      "2. Çoklu Örnekleme (Oversampling): Tek okuma yerine 16 veya 32 ardışık okuma alıp ortalamasını almak rastgele gürültüyü $\\sqrt{N}$ kat azaltır.",
+      "2. Çoklu Örnekleme (Oversampling): Tek okuma yerine 16 veya 32 ardışık okuma alıp ortalamasını almak rastgele gürültüyü √N kat azaltır.",
       "3. Medyan Filtre (Ani Sıçrama Önleme): Son 5 ölçümü sıralayıp ortadakini seçmek tek seferlik parazit tepe noktalarını %100 eler.",
       "4. EMA (Üstel Hareketli Ortalama): `y = alpha * x + (1 - alpha) * y` formülü tek bir `float` değişkeniyle pürüzsüz düşük geçiren filtre üretir."
     ],
