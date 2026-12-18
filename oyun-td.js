@@ -181,56 +181,80 @@
             pushHud();
         }
 
-        // ---- 30-MOB HIGH-DENSITY SWARM WAVE GENERATOR (15-35+ & ENDLESS!) ----
+        // ---- 30-MOB HARDCORE OVERLAPPING MULTI-SPAWN WAVE GENERATOR ----
         function buildWaveQueue(wNum) {
             const map = MAPS[mapIdx];
             const mode = MODES[modeId];
-            const baseScale = (1 + mapIdx * 0.20 + (wNum - 1) * 0.13) * mode.hpMul;
-            const endlessBoost = mode.endless && wNum > 20 ? Math.pow(1.06, wNum - 20) : 1;
+            const steep = wNum > 5 ? (Math.pow(1.105, wNum - 5) - 1) : 0;
+            const baseScale = (1 + mapIdx * 0.28 + (wNum - 1) * 0.22 + steep) * mode.hpMul;
+            const endlessBoost = mode.endless && wNum > 15 ? Math.pow(1.09, wNum - 15) : 1;
             const scale = baseScale * endlessBoost;
             const q = [];
-            const push = (type, n, gap) => { for (let i = 0; i < n; i++) q.push({ type, scale, gap: gap || 0.36 }); };
+            // pack(types[], count, gap): spawns ALL types in the array SIMULTANEOUSLY overlapping!
+            const pack = (types, n, gap) => {
+                for (let i = 0; i < n; i++) q.push({ types, scale, gap: gap || 0.34 });
+            };
 
             const isFinal = !mode.endless && wNum >= map.waves;
             const isMiniBoss = wNum > 0 && wNum % 5 === 0 && !isFinal;
             const isEndlessBoss = mode.endless && wNum % 10 === 0;
 
             if (wNum === 1) {
-                push('goblin', 14, 0.38); push('skeleton', 8, 0.40); push('hellhound', 6, 0.34);
+                pack(['goblin', 'skeleton'], 8, 0.42);
+                pack(['hellhound', 'goblin'], 6, 0.36);
+                pack(['orc', 'spider'], 4, 0.48);
             } else if (wNum === 2) {
-                push('skeleton', 12, 0.36); push('spider', 10, 0.30); push('orc', 8, 0.48); push('scorpion', 6, 0.42);
+                pack(['skeleton', 'spider'], 9, 0.34);
+                pack(['orc', 'scorpion', 'goblin'], 6, 0.44);
+                pack(['hellhound', 'hellhound'], 5, 0.32);
             } else if (wNum === 3) {
-                push('goblin', 14, 0.28); push('hellhound', 8, 0.30); push('knight', 6, 0.55); push('slime', 6, 0.52); push('wyvern', 7, 0.40); push('treasure', 1, 0.5);
+                pack(['knight', 'goblin', 'hellhound'], 6, 0.46);
+                pack(['slime', 'wyvern'], 6, 0.42);
+                pack(['drone', 'spider'], 6, 0.34);
+                pack(['treasure', 'goblin'], 1, 0.4);
             } else if (wNum === 4) {
-                push('spider', 14, 0.26); push('drone', 9, 0.34); push('shroom', 6, 0.48); push('healer', 4, 0.62); push('imp', 12, 0.30); push('samurai', 5, 0.46);
+                pack(['knight', 'healer', 'imp'], 5, 0.48);
+                pack(['samurai', 'drone', 'spider'], 7, 0.34);
+                pack(['shroom', 'scorpion', 'slime'], 5, 0.44);
             } else if (isMiniBoss) {
-                push('knight', 9, 0.42); push('frostmage', 6, 0.48); push('healer', 5, 0.52); push('samurai', 8, 0.36);
-                push('ram', 3, 0.9); push(wNum >= 15 ? 'crystalgiant' : 'golem', 3, 0.85);
-                push(wNum >= 20 ? 'boss_frostlord' : (wNum >= 10 ? 'boss_lich' : 'boss_phoenix'), 1, 1.6);
-                push('phantom', 12, 0.28); push('treasure', 1, 0.4);
+                pack(['juggernaut', 'healer', 'samurai'], 5, 0.44);
+                pack(['frostmage', 'wyvern', 'phantom'], 6, 0.36);
+                pack(['ram', 'golem', 'healer'], 3, 0.80);
+                pack([wNum >= 20 ? 'boss_frostlord' : (wNum >= 10 ? 'boss_lich' : 'boss_phoenix'), 'healer', 'knight'], 1, 1.4);
+                pack(['hellhound', 'phantom', 'bomber'], 7, 0.28);
+                pack(['treasure'], 1, 0.4);
             } else if (isFinal || isEndlessBoss) {
-                push('deathknight', 7, 0.46); push('juggernaut', 7, 0.48); push('summoner', 5, 0.62);
-                push('seraph', 6, 0.48); push('vampire', 9, 0.36); push('crystalgiant', 4, 0.72);
-                push('tank', 4, 0.85); push('gargoyle', 12, 0.32); push('healer', 6, 0.45);
+                pack(['deathknight', 'juggernaut', 'healer'], 6, 0.42);
+                pack(['seraph', 'vampire', 'summoner'], 6, 0.40);
+                pack(['tank', 'crystalgiant', 'gargoyle'], 5, 0.65);
                 const bossPick = isEndlessBoss
                     ? (wNum % 30 === 0 ? 'boss_overlord' : (wNum % 20 === 0 ? 'boss_frostlord' : 'boss_lich'))
                     : map.boss;
-                push(bossPick, 1, 1.8);
-                push('bomber', 10, 0.26); push('hellhound', 12, 0.24);
+                // Double Boss on Endless Wave 20+ or Impossible Final!
+                if ((isEndlessBoss && wNum >= 20) || (modeId === 'impossible' && isFinal)) {
+                    pack([bossPick, 'boss_phoenix', 'seraph', 'healer'], 1, 1.6);
+                } else {
+                    pack([bossPick, 'deathknight', 'healer', 'seraph'], 1, 1.6);
+                }
+                pack(['bomber', 'hellhound', 'phantom', 'samurai'], 8, 0.25);
             } else {
                 const earlyPool = ['goblin', 'skeleton', 'orc', 'spider', 'hellhound', 'slime', 'imp', 'scorpion'];
                 const midPool   = ['knight', 'wyvern', 'drone', 'healer', 'phantom', 'gargoyle', 'shroom', 'frostmage', 'samurai', 'bomber', 'yeti'];
                 const latePool  = ['ram', 'vampire', 'juggernaut', 'golem', 'summoner', 'deathknight', 'crystalgiant', 'tank', 'seraph'];
                 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-                const groups = 5 + Math.min(5, Math.floor(wNum / 4));
-                for (let g = 0; g < groups; g++) {
-                    const tp = (wNum >= 8 && g < 2) ? pick(latePool) : (wNum >= 3 && g % 2 === 1 ? pick(midPool) : pick(earlyPool));
-                    const cnt = (tp === 'tank' || tp === 'golem' || tp === 'ram' || tp === 'crystalgiant')
-                        ? 3 + Math.floor(wNum / 6)
-                        : 9 + Math.floor(wNum / 3);
-                    push(tp, cnt, Math.max(0.18, 0.48 - wNum * 0.012));
+                const squads = 5 + Math.min(6, Math.floor(wNum / 3));
+                const overlapSize = wNum >= 12 ? 4 : (wNum >= 6 ? 3 : 2);
+                for (let g = 0; g < squads; g++) {
+                    const types = [];
+                    for (let k = 0; k < overlapSize; k++) {
+                        if (wNum >= 7 && k === 0) types.push(pick(latePool));
+                        else if (wNum >= 3 && k === 1) types.push(pick(midPool));
+                        else types.push(pick(wNum >= 10 ? midPool : earlyPool));
+                    }
+                    const cnt = 5 + Math.floor(wNum / 3);
+                    pack(types, cnt, Math.max(0.20, 0.46 - wNum * 0.01));
                 }
-                if (wNum % 3 === 0) push('treasure', 2, 0.35);
+                if (wNum % 3 === 0) pack(['treasure', 'hellhound', 'hellhound'], 2, 0.35);
             }
             return q;
         }
@@ -278,7 +302,8 @@
             }
 
             const totalW = mode.endless ? '∞' : map.waves;
-            statusMsg = 'Dalga ' + wave + '/' + totalW + ' başladı! (' + spawnQueue.length + ' düşman)';
+            const mobCount = spawnQueue.reduce((acc, item) => acc + (item.types ? item.types.length : 1), 0);
+            statusMsg = 'Dalga ' + wave + '/' + totalW + ' BASKIN! (' + mobCount + ' iç içe mob)';
             if (SFX().powerup) SFX().powerup();
             renderDock();
             pushHud();
@@ -290,7 +315,11 @@
             const mode = MODES[modeId];
             const sp = waypoints[wpIdx || 0];
             const maxHp = Math.round(def.hp * scale);
-            const sh = def.shield ? Math.round(def.shield * scale * 0.7) : 0;
+            let sh = def.shield ? Math.round(def.shield * scale * 0.85) : 0;
+            if (modeId === 'impossible' && !sh && (def.idx >= 12 || def.boss)) sh = Math.round(maxHp * 0.35);
+            const jitterX = xOv !== undefined ? xOv : (sp.x + (Math.random() - 0.5) * 18);
+            const jitterY = yOv !== undefined ? yOv : (sp.y + (Math.random() - 0.5) * 18);
+            const effReward = def.type === 'treasure' || type === 'treasure' ? def.reward : Math.max(3, Math.round((def.reward || 10) * 0.86));
             mobs.push({
                 id: Math.random().toString(36).slice(2),
                 type, name: def.name, col: def.col, r: def.r, aura: def.aura || null,
@@ -298,13 +327,14 @@
                 heals: !!def.heals, splits: !!def.splits, phases: !!def.phases,
                 fireImm: !!def.fireImm, frostImm: !!def.frostImm, bomber: !!def.bomber, sporeBurst: !!def.sporeBurst,
                 regen: def.regen || 0, spawns: def.spawns || null, revive: def.revive || 0, revived: false,
-                armor: def.armor || 0, lives: def.lives || 1, reward: def.reward || 10,
+                armor: Math.min(0.72, (def.armor || 0) + (mode.armorAdd || 0)), lives: def.lives || 1, reward: effReward,
                 hp: maxHp, maxHp, shield: sh, maxShield: sh,
                 spd: def.spd * mode.spdMul,
-                x: xOv !== undefined ? xOv : sp.x, y: yOv !== undefined ? yOv : sp.y,
+                x: jitterX, y: jitterY,
                 wp: (wpIdx || 0) + 1,
                 slowT: 0, slowAmt: 0, freezeT: 0, shredT: 0, burnT: 0, burnDps: 0,
-                healCd: 2.8, phaseCd: 3.6, spawnMinionCd: 4.5, engagedBy: null, walkPhase: Math.random() * 6,
+                healCd: 2.5, phaseCd: 3.4, spawnMinionCd: def.boss ? 4.2 : 5.4, empCd: def.boss ? 7.5 : 0,
+                engagedBy: null, walkPhase: Math.random() * 6,
                 scale
             });
             if (def.boss) {
@@ -359,16 +389,17 @@
                 if (m.revive > 0 && !m.revived) {
                     m.revived = true;
                     m.hp = Math.round(m.maxHp * m.revive);
-                    m.shield = Math.round(m.maxShield * 0.85);
-                    m.spd *= 1.28;
-                    shakeT = 0.55;
-                    addShockwave(m.x, m.y, 130, '#fbbf24', 6);
-                    addFx(m.x, m.y, '#fbbf24', 36, 1.8);
-                    showBanner('🔥 ' + m.name + ' ÖLÜMDEN DİRİLDİ! FAZ 2 BAŞLADI!', '#fbbf24', 3.8);
+                    m.shield = Math.max(Math.round(m.maxHp * 0.35), m.maxShield);
+                    m.maxShield = Math.max(m.maxShield, m.shield);
+                    m.spd *= 1.35;
+                    shakeT = 0.6;
+                    addExplosion(m.x, m.y, 145, '#fbbf24');
+                    showBanner('🔥 ' + m.name + ' ÖLÜMDEN DİRİLDİ! FAZ 2 + 5 ELİT MUHAFIZ!', '#fbbf24', 4.0);
                     if (SFX().clear) SFX().clear(3);
-                    // Spawn escort pack on rebirth!
-                    for (let k = 0; k < 3; k++) {
-                        spawnMob(m.spawns || 'skeleton', m.scale * 0.8, Math.max(0, m.wp - 1), m.x + (k - 1) * 22, m.y + (Math.random() - 0.5) * 18);
+                    // Spawn 5 overlapping elite escorts simultaneously on rebirth!
+                    for (let k = 0; k < 5; k++) {
+                        const ang = (k / 5) * Math.PI * 2;
+                        spawnMob(m.spawns || 'skeleton', m.scale * 0.85, Math.max(0, m.wp - 1), m.x + Math.cos(ang) * 22, m.y + Math.sin(ang) * 22);
                     }
                     return;
                 }
@@ -667,12 +698,16 @@
             if (freezeCd > 0) freezeCd = Math.max(0, freezeCd - step);
             if (ultCd > 0) ultCd = Math.max(0, ultCd - step);
 
-            // Spawn wave mobs
+            // Spawn overlapping simultaneous multi-mob packs!
             if (waveActive && spawnQueue.length > 0) {
                 spawnCd -= step;
                 if (spawnCd <= 0) {
                     const nxt = spawnQueue.shift();
-                    spawnMob(nxt.type, nxt.scale, 0);
+                    if (nxt.types && nxt.types.length) {
+                        nxt.types.forEach(tp => spawnMob(tp, nxt.scale, 0));
+                    } else if (nxt.type) {
+                        spawnMob(nxt.type, nxt.scale, 0);
+                    }
                     spawnCd = nxt.gap;
                 }
             }
@@ -746,16 +781,30 @@
                         mobs.forEach(a => { if (a.hp > 0 && Math.hypot(a.x - m.x, a.y - m.y) <= 95) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.14)); });
                     }
                 }
-                // Summoner / Boss Minion Spawner!
+                // Summoner / Boss Overlapping Minion Spawner!
                 if (m.spawns && m.freezeT <= 0) {
                     m.spawnMinionCd -= step;
                     if (m.spawnMinionCd <= 0) {
-                        m.spawnMinionCd = m.boss ? 5.8 : 6.8;
-                        const cnt = m.boss ? 2 : 1;
-                        addShockwave(m.x, m.y, 48, '#a855f7', 2.5);
+                        m.spawnMinionCd = m.boss ? 4.4 : 5.5;
+                        const cnt = m.boss ? 3 : 2;
+                        addShockwave(m.x, m.y, 58, '#a855f7', 3);
                         for (let k = 0; k < cnt; k++) {
-                            spawnMob(m.spawns, m.scale * 0.65, Math.max(0, m.wp - 1), m.x + (k ? 18 : -18), m.y);
+                            spawnMob(m.spawns, m.scale * 0.72, Math.max(0, m.wp - 1), m.x + (Math.random() - 0.5) * 28, m.y + (Math.random() - 0.5) * 24);
                         }
+                    }
+                }
+                // BOSS EMP DISRUPTER PULSE (briefly jams nearby towers!)
+                if (m.boss && m.freezeT <= 0) {
+                    m.empCd -= step;
+                    if (m.empCd <= 0) {
+                        m.empCd = m.revived ? 6.0 : 8.0;
+                        addShockwave(m.x, m.y, 185, '#ef4444', 5);
+                        addFx(m.x, m.y, '#ef4444', 20, 1.3);
+                        let jammed = 0;
+                        towers.forEach(tw => {
+                            if (Math.hypot(tw.x - m.x, tw.y - m.y) <= 185) { tw.jamT = 1.8; jammed++; }
+                        });
+                        if (jammed > 0) showBanner('⚡ ' + m.name + ' EMP ŞOKU! ' + jammed + ' KULE 1.8sn SERSEMLEDİ!', '#ef4444', 2.4);
                     }
                 }
                 // Phantom blink
@@ -857,6 +906,7 @@
             // Update Towers
             beams = [];
             towers.forEach(t => {
+                if (t.jamT > 0) { t.jamT -= step; return; }
                 if (t.type === 'barracks') return;
                 if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - step * 5);
                 if (t.cd > 0) t.cd -= step;
@@ -1238,7 +1288,17 @@
             }
 
             // 5. Entities
-            towers.forEach(t => D.drawTower2D(ctx, t, animT));
+            towers.forEach(t => {
+                D.drawTower2D(ctx, t, animT);
+                if (t.jamT > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(t.x, t.y, 24, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                    ctx.fillText('⚡EMP', t.x, t.y - 24);
+                    ctx.restore();
+                }
+            });
             soldiers.forEach(s => {
                 if (s.deadCd > 0) return;
                 ctx.save(); ctx.translate(s.x, s.y);

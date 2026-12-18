@@ -16,65 +16,65 @@
     const H = ROWS * TILE; // 576
 
     const MODES = {
-        normal:     { id: 'normal',     name: 'Normal',     col: '#34d399', hpMul: 1.0,  spdMul: 1.0,  goldMul: 1.0,  lives: 20, scoreMul: 1.0, endless: false, desc: 'Dengeli yüksek aksiyonlu zindan savunması (20 Can)' },
-        hard:       { id: 'hard',       name: 'Zor',        col: '#f59e0b', hpMul: 1.45, spdMul: 1.12, goldMul: 0.96, lives: 15, scoreMul: 1.5, endless: false, desc: 'Daha kalabalık & güçlü ordular (15 Can • 1.5x Skor)' },
-        impossible: { id: 'impossible', name: 'Impossible', col: '#ef4444', hpMul: 2.10, spdMul: 1.22, goldMul: 0.92, lives: 10, scoreMul: 2.5, endless: false, desc: 'Kabus zorluğu, dev elit sürüleri (10 Can • 2.5x Skor)' },
-        endless:    { id: 'endless',    name: 'Endless',    col: '#a855f7', hpMul: 1.12, spdMul: 1.05, goldMul: 1.05, lives: 20, scoreMul: 2.0, endless: true,  desc: 'Sonsuz dalgalar! Her 10 dalgada Çok Aşamalı Dev Boss!' }
+        normal:     { id: 'normal',     name: 'Normal',     col: '#34d399', hpMul: 1.28, spdMul: 1.06, goldMul: 0.95, armorAdd: 0,    lives: 20, scoreMul: 1.0, endless: false, desc: 'Zorlayıcı zindan savunması — Evrim şart! (20 Can)' },
+        hard:       { id: 'hard',       name: 'Zor',        col: '#f59e0b', hpMul: 1.90, spdMul: 1.18, goldMul: 0.90, armorAdd: 0.08, lives: 15, scoreMul: 1.6, endless: false, desc: 'İç içe sürüler, ekstra zırh & hızlı moblar (15 Can • 1.6x Skor)' },
+        impossible: { id: 'impossible', name: 'Impossible', col: '#ef4444', hpMul: 2.90, spdMul: 1.30, goldMul: 0.85, armorAdd: 0.14, lives: 10, scoreMul: 3.0, endless: false, desc: 'GERÇEK KABUS! Dev kalkanlı sürüler + Boss EMP (10 Can • 3x Skor)' },
+        endless:    { id: 'endless',    name: 'Endless',    col: '#a855f7', hpMul: 1.45, spdMul: 1.10, goldMul: 0.95, armorAdd: 0.04, lives: 20, scoreMul: 2.2, endless: true,  desc: 'Sonsuz üstel zorluk! Her 10 dalgada Çift/Dev Boss!' }
     };
 
     const MAPS = [
         {
             id: 0, code: 'BÖLÜM 1', name: 'Zindan Avlusu', subtitle: 'Taş Koridorlar & Goblin/Tazı Akını',
-            theme: 'dungeon', waves: 15, gold: 340, boss: 'boss_phoenix',
+            theme: 'dungeon', waves: 15, gold: 290, boss: 'boss_phoenix',
             bg1: '#1c2430', bg2: '#10151e', floor: '#283242', road: '#645c52', roadEdge: '#3b352f', accent: '#34d399',
             ambientCol: '#fbbf24', nodeX: 115, nodeY: 365,
             path: [[0,2],[3,2],[3,6],[7,6],[7,2],[11,2],[11,6],[14,6]]
         },
         {
             id: 1, code: 'BÖLÜM 2', name: 'Zümrüt Mezarlık', subtitle: 'Lanetli Orman & İskelet Ordusu',
-            theme: 'crypt', waves: 18, gold: 360, boss: 'boss_lich',
+            theme: 'crypt', waves: 18, gold: 310, boss: 'boss_lich',
             bg1: '#152922', bg2: '#0b1713', floor: '#1d382e', road: '#5d574b', roadEdge: '#2e2a23', accent: '#2dd4bf',
             ambientCol: '#34d399', nodeX: 230, nodeY: 225,
             path: [[0,1],[12,1],[12,4],[2,4],[2,7],[14,7]]
         },
         {
             id: 2, code: 'BÖLÜM 3', name: 'Kızıl Çöl Tapınağı', subtitle: 'Antik Kum Zindanı & Akrep/Samuraylar',
-            theme: 'desert', waves: 20, gold: 380, boss: 'boss_phoenix',
+            theme: 'desert', waves: 20, gold: 330, boss: 'boss_phoenix',
             bg1: '#3b2615', bg2: '#24150a', floor: '#4f331c', road: '#b88c52', roadEdge: '#6e4d23', accent: '#f59e0b',
             ambientCol: '#fb923c', nodeX: 355, nodeY: 380,
             path: [[0,7],[3,7],[3,1],[7,1],[7,7],[11,7],[11,2],[14,2]]
         },
         {
             id: 3, code: 'BÖLÜM 4', name: 'Buzul Mahzeni', subtitle: 'Donmuş Kale & Buzul Leviathan',
-            theme: 'ice', waves: 22, gold: 400, boss: 'boss_frostlord',
+            theme: 'ice', waves: 22, gold: 350, boss: 'boss_frostlord',
             bg1: '#12263e', bg2: '#091525', floor: '#1a3657', road: '#6992b8', roadEdge: '#315375', accent: '#38bdf8',
             ambientCol: '#bae6fd', nodeX: 475, nodeY: 210,
             path: [[0,4],[4,4],[4,1],[9,1],[9,7],[5,7],[5,5],[12,5],[12,2],[14,2]]
         },
         {
             id: 4, code: 'BÖLÜM 5', name: 'Zehirli Kanalizasyon', subtitle: 'Asit Havuzları & Spor Mantarları',
-            theme: 'swamp', waves: 25, gold: 420, boss: 'boss_lich',
+            theme: 'swamp', waves: 25, gold: 370, boss: 'boss_lich',
             bg1: '#162418', bg2: '#0b140c', floor: '#1f3322', road: '#5c4e3c', roadEdge: '#362d20', accent: '#84cc16',
             ambientCol: '#a3e635', nodeX: 595, nodeY: 375,
             path: [[0,1],[2,1],[2,7],[6,7],[6,2],[10,2],[10,7],[13,7],[13,4],[14,4]]
         },
         {
             id: 5, code: 'BÖLÜM 6', name: 'Lav Dökümhanesi', subtitle: 'Volkanik Magma & Cehennem Ordusu',
-            theme: 'lava', waves: 28, gold: 450, boss: 'boss_phoenix',
+            theme: 'lava', waves: 28, gold: 390, boss: 'boss_phoenix',
             bg1: '#2b1010', bg2: '#170606', floor: '#381616', road: '#4a3d3d', roadEdge: '#ea580c', accent: '#f97316',
             ambientCol: '#f97316', nodeX: 710, nodeY: 225,
             path: [[0,4],[2,4],[2,1],[6,1],[6,4],[4,4],[4,7],[10,7],[10,1],[13,1],[13,5],[14,5]]
         },
         {
             id: 6, code: 'BÖLÜM 7', name: 'Kristal Katedral', subtitle: 'Arcane Rünler & Kıyamet Seraphları',
-            theme: 'crystal', waves: 30, gold: 480, boss: 'boss_overlord',
+            theme: 'crystal', waves: 30, gold: 410, boss: 'boss_overlord',
             bg1: '#1e1236', bg2: '#100820', floor: '#2b1a4d', road: '#5c4b82', roadEdge: '#a855f7', accent: '#c084fc',
             ambientCol: '#c084fc', nodeX: 815, nodeY: 365,
             path: [[0,2],[5,2],[5,7],[1,7],[1,5],[9,5],[9,1],[13,1],[13,7],[14,7]]
         },
         {
             id: 7, code: 'FİNAL BÖLÜM', name: 'Kıyamet Tahtı', subtitle: 'Obsidyen Zindan & Overlord',
-            theme: 'obsidian', waves: 35, gold: 520, boss: 'boss_overlord',
+            theme: 'obsidian', waves: 35, gold: 440, boss: 'boss_overlord',
             bg1: '#1a0915', bg2: '#0b0309', floor: '#290f21', road: '#3d2838', roadEdge: '#f43f5e', accent: '#f43f5e',
             ambientCol: '#fb7185', nodeX: 875, nodeY: 195,
             path: [[0,1],[4,1],[4,4],[1,4],[1,7],[7,7],[7,2],[11,2],[11,7],[13,7],[13,3],[14,3]]
@@ -182,11 +182,11 @@
         crystalgiant: { idx: 27, name: 'Kristal Dev',        hp: 540,  spd: 36,  reward: 38, armor: 0.30, r: 21, col: '#c084fc', shield: 320, lives: 2, aura: '#e879f9' },
         tank:         { idx: 28, name: 'Meka Kuşatma Tankı', hp: 640,  spd: 34,  reward: 42, armor: 0.45, r: 21, col: '#475569', lives: 3, aura: '#f59e0b' },
         seraph:       { idx: 29, name: 'Kıyamet Seraphı',    hp: 460,  spd: 72,  reward: 45, armor: 0.22, r: 19, col: '#fbbf24', flying: true, heals: true, shield: 240, lives: 2, aura: '#fde047' },
-        // 4 DEV ÇOK AŞAMALI BOSS (30. SINIF — ÖLÜNCE DİRİLİR, AURA SAÇAR & MOB SPAWNLAR!)
-        boss_phoenix:   { idx: 30, name: 'ANKA EJDERHASI',     hp: 2500, spd: 40, reward: 220, armor: 0.20, r: 31, col: '#f97316', flying: true,  boss: true, revive: 0.72, spawns: 'hellhound', lives: 6, fireImm: true, aura: '#f97316' },
-        boss_lich:      { idx: 30, name: 'ÖLÜMSÜZ LİCH KRAL',  hp: 3100, spd: 35, reward: 260, armor: 0.25, r: 31, col: '#a855f7', flying: false, boss: true, revive: 0.75, spawns: 'phantom',   lives: 7, shield: 700, aura: '#c084fc' },
-        boss_frostlord: { idx: 30, name: 'BUZUL LEVİATHAN',    hp: 3500, spd: 33, reward: 290, armor: 0.28, r: 32, col: '#38bdf8', flying: false, boss: true, revive: 0.75, spawns: 'frostmage', lives: 8, shield: 850, frostImm: true, aura: '#7dd3fc' },
-        boss_overlord:  { idx: 30, name: 'KIYAMET OVERLORD',   hp: 4400, spd: 32, reward: 380, armor: 0.34, r: 35, col: '#f43f5e', flying: false, boss: true, revive: 0.82, spawns: 'deathknight',lives: 10, shield: 1100, aura: '#fbbf24' }
+        // 4 DEV ÇOK AŞAMALI BOSS (30. SINIF — ÖLÜNCE DİRİLİR, EMP ATAR & İÇ İÇE MOB SPAWNLAR!)
+        boss_phoenix:   { idx: 30, name: 'ANKA EJDERHASI',     hp: 4200, spd: 44, reward: 220, armor: 0.24, r: 32, col: '#f97316', flying: true,  boss: true, revive: 0.80, spawns: 'hellhound',   lives: 6, fireImm: true, shield: 900,  aura: '#f97316' },
+        boss_lich:      { idx: 30, name: 'ÖLÜMSÜZ LİCH KRAL',  hp: 5200, spd: 38, reward: 260, armor: 0.28, r: 32, col: '#a855f7', flying: false, boss: true, revive: 0.85, spawns: 'phantom',     lives: 7, shield: 1400, aura: '#c084fc' },
+        boss_frostlord: { idx: 30, name: 'BUZUL LEVİATHAN',    hp: 6200, spd: 36, reward: 290, armor: 0.32, r: 33, col: '#38bdf8', flying: false, boss: true, revive: 0.85, spawns: 'frostmage',   lives: 8, shield: 1800, frostImm: true, aura: '#7dd3fc' },
+        boss_overlord:  { idx: 30, name: 'KIYAMET OVERLORD',   hp: 8200, spd: 34, reward: 380, armor: 0.38, r: 36, col: '#f43f5e', flying: false, boss: true, revive: 0.90, spawns: 'deathknight', lives: 10, shield: 2400, aura: '#fbbf24' }
     };
 
     function seededRand(seed) {
