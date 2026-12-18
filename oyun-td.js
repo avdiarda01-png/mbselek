@@ -51,11 +51,12 @@
         let torches = [];
         let towers = [], soldiers = [], mobs = [], projs = [], beams = [];
         let particles = [], shockwaves = [], craters = [], floatTexts = [], burnZones = [], snowFlakes = [];
+        let explosions = [], tracers = [], critBursts = [];
         let hero = null;
         let activeJet = null;
         let nextJetWave = 2;
 
-        let gold = 280, lives = 20, score = 0, wave = 0, totalKills = 0;
+        let gold = 340, lives = 20, score = 0, wave = 0, totalKills = 0;
         let waveActive = false, spawnQueue = [], spawnCd = 0;
         let speedMul = 1, paused = false, over = false, victory = false, autoWave = false;
         let buildType = 'archer';
@@ -81,12 +82,28 @@
         }
 
         function addFx(x, y, col, n, spd) {
-            if (particles.length > 360) return;
+            if (particles.length > 520) return;
             for (let i = 0; i < n; i++) {
                 const a = Math.random() * Math.PI * 2;
-                const sp = (35 + Math.random() * 130) * (spd || 1);
-                particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.4, maxLife: 0.85, col, sz: 2 + Math.random() * 3.5 });
+                const sp = (40 + Math.random() * 155) * (spd || 1);
+                particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.45, maxLife: 0.9, col, sz: 2 + Math.random() * 3.8, glow: true });
             }
+        }
+
+        function addExplosion(x, y, r, col) {
+            explosions.push({ x, y, r, col: col || '#f97316', life: 0.34, maxLife: 0.34 });
+            addShockwave(x, y, r * 1.15, col || '#fb923c', r > 80 ? 5 : 3);
+            addShockwave(x, y, r * 0.72, '#fef08a', 2);
+            addFx(x, y, col || '#f97316', r > 80 ? 22 : 12, 1.35);
+            addFx(x, y, '#fef08a', r > 80 ? 10 : 5, 1.0);
+        }
+
+        function addTracer(x1, y1, x2, y2, col, w) {
+            tracers.push({ x1, y1, x2, y2, col, w: w || 2.2, life: 0.22, maxLife: 0.22 });
+        }
+
+        function addCritBurst(x, y, col) {
+            critBursts.push({ x, y, col: col || '#fbbf24', life: 0.28, maxLife: 0.28 });
         }
 
         function addShockwave(x, y, maxR, col, lw) {
@@ -135,6 +152,7 @@
 
             towers = []; soldiers = []; mobs = []; projs = []; beams = [];
             particles = []; shockwaves = []; craters = []; floatTexts = []; burnZones = []; snowFlakes = [];
+            explosions = []; tracers = []; critBursts = [];
             activeJet = null;
             nextJetWave = 2 + Math.floor(Math.random() * 2); // 2 or 3
 
@@ -163,50 +181,56 @@
             pushHud();
         }
 
-        // ---- 20-MOB PROGRESSIVE LONG WAVE GENERATOR (15-35+ & ENDLESS!) ----
+        // ---- 30-MOB HIGH-DENSITY SWARM WAVE GENERATOR (15-35+ & ENDLESS!) ----
         function buildWaveQueue(wNum) {
             const map = MAPS[mapIdx];
             const mode = MODES[modeId];
-            const baseScale = (1 + mapIdx * 0.22 + (wNum - 1) * 0.14) * mode.hpMul;
+            const baseScale = (1 + mapIdx * 0.20 + (wNum - 1) * 0.13) * mode.hpMul;
             const endlessBoost = mode.endless && wNum > 20 ? Math.pow(1.06, wNum - 20) : 1;
             const scale = baseScale * endlessBoost;
             const q = [];
-            const push = (type, n, gap) => { for (let i = 0; i < n; i++) q.push({ type, scale, gap: gap || 0.58 }); };
+            const push = (type, n, gap) => { for (let i = 0; i < n; i++) q.push({ type, scale, gap: gap || 0.36 }); };
 
             const isFinal = !mode.endless && wNum >= map.waves;
             const isMiniBoss = wNum > 0 && wNum % 5 === 0 && !isFinal;
             const isEndlessBoss = mode.endless && wNum % 10 === 0;
 
             if (wNum === 1) {
-                push('goblin', 10, 0.65); push('skeleton', 5, 0.7);
+                push('goblin', 14, 0.38); push('skeleton', 8, 0.40); push('hellhound', 6, 0.34);
             } else if (wNum === 2) {
-                push('skeleton', 8, 0.58); push('orc', 5, 0.8); push('spider', 6, 0.5);
+                push('skeleton', 12, 0.36); push('spider', 10, 0.30); push('orc', 8, 0.48); push('scorpion', 6, 0.42);
             } else if (wNum === 3) {
-                push('goblin', 8, 0.45); push('knight', 4, 0.9); push('slime', 4, 0.85); push('wyvern', 5, 0.65);
+                push('goblin', 14, 0.28); push('hellhound', 8, 0.30); push('knight', 6, 0.55); push('slime', 6, 0.52); push('wyvern', 7, 0.40); push('treasure', 1, 0.5);
             } else if (wNum === 4) {
-                push('spider', 9, 0.42); push('healer', 3, 0.95); push('orc', 7, 0.65); push('imp', 6, 0.5);
+                push('spider', 14, 0.26); push('drone', 9, 0.34); push('shroom', 6, 0.48); push('healer', 4, 0.62); push('imp', 12, 0.30); push('samurai', 5, 0.46);
             } else if (isMiniBoss) {
-                push('knight', 5, 0.7); push('healer', 3, 0.85); push('ram', 2, 1.3);
-                push(wNum >= 15 ? 'tank' : 'golem', 2, 1.2);
-                push(wNum >= 20 ? 'boss_lich' : 'boss_phoenix', 1, 2.0);
-                push('phantom', 6, 0.48);
+                push('knight', 9, 0.42); push('frostmage', 6, 0.48); push('healer', 5, 0.52); push('samurai', 8, 0.36);
+                push('ram', 3, 0.9); push(wNum >= 15 ? 'crystalgiant' : 'golem', 3, 0.85);
+                push(wNum >= 20 ? 'boss_frostlord' : (wNum >= 10 ? 'boss_lich' : 'boss_phoenix'), 1, 1.6);
+                push('phantom', 12, 0.28); push('treasure', 1, 0.4);
             } else if (isFinal || isEndlessBoss) {
-                push('juggernaut', 4, 0.8); push('summoner', 3, 0.95); push('vampire', 5, 0.6);
-                push('tank', 3, 1.2); push('gargoyle', 7, 0.55); push('healer', 4, 0.75);
-                push(isEndlessBoss ? (wNum % 20 === 0 ? 'boss_overlord' : 'boss_lich') : map.boss, 1, 2.4);
-                push('bomber', 6, 0.45);
+                push('deathknight', 7, 0.46); push('juggernaut', 7, 0.48); push('summoner', 5, 0.62);
+                push('seraph', 6, 0.48); push('vampire', 9, 0.36); push('crystalgiant', 4, 0.72);
+                push('tank', 4, 0.85); push('gargoyle', 12, 0.32); push('healer', 6, 0.45);
+                const bossPick = isEndlessBoss
+                    ? (wNum % 30 === 0 ? 'boss_overlord' : (wNum % 20 === 0 ? 'boss_frostlord' : 'boss_lich'))
+                    : map.boss;
+                push(bossPick, 1, 1.8);
+                push('bomber', 10, 0.26); push('hellhound', 12, 0.24);
             } else {
-                // Dynamic rich 20-mob mix scaling with wave number!
-                const earlyPool = ['goblin', 'skeleton', 'orc', 'spider', 'slime', 'imp'];
-                const midPool   = ['knight', 'wyvern', 'healer', 'phantom', 'gargoyle', 'bomber', 'yeti'];
-                const latePool  = ['ram', 'vampire', 'juggernaut', 'golem', 'summoner', 'tank'];
+                const earlyPool = ['goblin', 'skeleton', 'orc', 'spider', 'hellhound', 'slime', 'imp', 'scorpion'];
+                const midPool   = ['knight', 'wyvern', 'drone', 'healer', 'phantom', 'gargoyle', 'shroom', 'frostmage', 'samurai', 'bomber', 'yeti'];
+                const latePool  = ['ram', 'vampire', 'juggernaut', 'golem', 'summoner', 'deathknight', 'crystalgiant', 'tank', 'seraph'];
                 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-                const groups = 3 + Math.min(4, Math.floor(wNum / 5));
+                const groups = 5 + Math.min(5, Math.floor(wNum / 4));
                 for (let g = 0; g < groups; g++) {
-                    const tp = (wNum >= 10 && g === 0) ? pick(latePool) : (wNum >= 4 && g % 2 === 1 ? pick(midPool) : pick(earlyPool));
-                    const cnt = (tp === 'tank' || tp === 'golem' || tp === 'ram') ? 2 + Math.floor(wNum / 8) : 5 + Math.floor(wNum / 4);
-                    push(tp, cnt, Math.max(0.32, 0.75 - wNum * 0.015));
+                    const tp = (wNum >= 8 && g < 2) ? pick(latePool) : (wNum >= 3 && g % 2 === 1 ? pick(midPool) : pick(earlyPool));
+                    const cnt = (tp === 'tank' || tp === 'golem' || tp === 'ram' || tp === 'crystalgiant')
+                        ? 3 + Math.floor(wNum / 6)
+                        : 9 + Math.floor(wNum / 3);
+                    push(tp, cnt, Math.max(0.18, 0.48 - wNum * 0.012));
                 }
+                if (wNum % 3 === 0) push('treasure', 2, 0.35);
             }
             return q;
         }
@@ -269,10 +293,10 @@
             const sh = def.shield ? Math.round(def.shield * scale * 0.7) : 0;
             mobs.push({
                 id: Math.random().toString(36).slice(2),
-                type, name: def.name, col: def.col, r: def.r,
+                type, name: def.name, col: def.col, r: def.r, aura: def.aura || null,
                 flying: !!def.flying, boss: !!def.boss,
                 heals: !!def.heals, splits: !!def.splits, phases: !!def.phases,
-                fireImm: !!def.fireImm, frostImm: !!def.frostImm, bomber: !!def.bomber,
+                fireImm: !!def.fireImm, frostImm: !!def.frostImm, bomber: !!def.bomber, sporeBurst: !!def.sporeBurst,
                 regen: def.regen || 0, spawns: def.spawns || null, revive: def.revive || 0, revived: false,
                 armor: def.armor || 0, lives: def.lives || 1, reward: def.reward || 10,
                 hp: maxHp, maxHp, shield: sh, maxShield: sh,
@@ -369,9 +393,15 @@
                     }
                 }
 
-                addFx(m.x, m.y, m.col, m.boss ? 42 : 12, m.boss ? 1.8 : 1.0);
-                if (m.boss) { addShockwave(m.x, m.y, 145, m.col, 6); shakeT = 0.45; }
-                addFloat(m.x, m.y - 12, '+' + m.reward + 'g', '#fbbf24');
+                addFx(m.x, m.y, m.col, m.boss ? 46 : 14, m.boss ? 1.9 : 1.1);
+                if (m.boss) { addExplosion(m.x, m.y, 145, m.col); shakeT = 0.5; }
+                if (m.type === 'treasure') {
+                    addExplosion(m.x, m.y, 75, '#facc15');
+                    addFloat(m.x, m.y - 22, '★ HAZİNE +' + m.reward + 'g!', '#fde047');
+                } else {
+                    addFloat(m.x, m.y - 12, '+' + m.reward + 'g', '#fbbf24');
+                }
+                if (m.sporeBurst) { addShockwave(m.x, m.y, 68, '#a3e635', 3.5); addFx(m.x, m.y, '#a3e635', 16, 1.2); }
 
                 if (m.splits) {
                     spawnMob('minislime', m.scale, Math.max(0, m.wp - 1), m.x - 10, m.y - 6);
@@ -810,10 +840,12 @@
                     if (SFX().shoot) SFX().shoot();
                 } else {
                     const isCrit = t.crit && Math.random() < t.crit;
+                    if (t.evo === 'sniper') addTracer(t.x, t.y, tgt.x, tgt.y, '#fbbf24', 3.2);
+                    else if (t.type === 'archer') addTracer(t.x, t.y, tgt.x, tgt.y, t.color, 1.4);
                     projs.push({
                         x: t.x + Math.cos(t.angle) * 16, y: t.y + Math.sin(t.angle) * 16,
-                        target: tgt, spd: t.evo === 'sniper' ? 760 : (t.type === 'cannon' ? 300 : 480),
-                        dmg: Math.round(t.dmg * (tgt.flying ? t.airBonus : 1) * (isCrit ? 2.4 : 1)),
+                        target: tgt, spd: t.evo === 'sniper' ? 820 : (t.type === 'cannon' ? 320 : 500),
+                        dmg: Math.round(t.dmg * (tgt.flying ? t.airBonus : 1) * (isCrit ? 2.5 : 1)),
                         isCrit, col: t.color, kind: t.type,
                         splash: t.splash, slow: t.slow, freeze: t.freeze, shred: t.shred, burn: t.burn, tower: t
                     });
@@ -839,22 +871,31 @@
                         if (p.stun && !m.boss) m.freezeT = Math.max(m.freezeT, p.stun);
                         if (p.shred) m.shredT = Math.max(m.shredT, 4.2);
                     });
-                    if (p.burn) burnZones.push({ x: p.target.x, y: p.target.y, r: 58, dps: p.burn, life: 4.5 });
-                    if (p.splash >= 60) {
-                        addShockwave(p.target.x, p.target.y, p.splash, p.col, p.isJetMissile || p.splash > 100 ? 4.5 : 2.5);
-                        if (p.kind === 'missile' || p.splash > 90) { addCrater(p.target.x, p.target.y, 18); shakeT = Math.max(shakeT, 0.14); }
+                    if (p.burn) burnZones.push({ x: p.target.x, y: p.target.y, r: 62, dps: p.burn, life: 4.8 });
+                    if (p.splash >= 55) {
+                        addExplosion(p.target.x, p.target.y, p.splash, p.col);
+                        if (p.kind === 'missile' || p.splash > 85) { addCrater(p.target.x, p.target.y, 20); shakeT = Math.max(shakeT, 0.16); }
                     }
-                    if (p.isCrit) addFloat(p.target.x, p.target.y - 18, 'KRİTİK ' + p.dmg + '!', '#fbbf24');
-                    addFx(p.target.x, p.target.y, p.col, p.splash ? 16 : 5, p.splash ? 1.25 : 0.7);
+                    if (p.isCrit) {
+                        addCritBurst(p.target.x, p.target.y, '#fbbf24');
+                        addFloat(p.target.x, p.target.y - 18, 'KRİTİK ' + p.dmg + '!', '#fbbf24');
+                    }
+                    addFx(p.target.x, p.target.y, p.col, p.splash ? 16 : 6, p.splash ? 1.25 : 0.8);
                 } else {
                     p.x += (dx / d) * p.spd * step; p.y += (dy / d) * p.spd * step;
                 }
             });
             projs = projs.filter(p => !p.dead);
 
-            // Particles, Shockwaves, Snow, Floats
+            // Particles, Explosions, Tracers, CritBursts, Shockwaves, Snow, Floats
             particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; });
             particles = particles.filter(pt => pt.life > 0);
+            explosions.forEach(ex => { ex.life -= dt; });
+            explosions = explosions.filter(ex => ex.life > 0);
+            tracers.forEach(tr => { tr.life -= dt; });
+            tracers = tracers.filter(tr => tr.life > 0);
+            critBursts.forEach(cb => { cb.life -= dt; });
+            critBursts = critBursts.filter(cb => cb.life > 0);
             shockwaves.forEach(sw => { sw.life -= dt; sw.r = sw.maxR * (1 - sw.life / sw.maxLife); });
             shockwaves = shockwaves.filter(sw => sw.life > 0);
             snowFlakes.forEach(sf => { sf.x += sf.vx * dt; sf.y += sf.vy * dt; sf.life -= dt; });
@@ -914,7 +955,7 @@
             // Title Emblem
             ctx.textAlign = 'center';
             ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px "JetBrains Mono", monospace';
-            ctx.fillText('DUNGEON RAMPAGE EDITION • 8 ZİNDAN • 20 MOB • HİLAL HAVA DESTEĞİ', W / 2, 185);
+            ctx.fillText('DUNGEON RAMPAGE EDITION • 8 ZİNDAN • 30 MOB • GERÇEKÇİ AURA & HİLAL UÇAK', W / 2, 185);
             ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px "Space Grotesk", sans-serif';
             ctx.fillText('KALE SAVUNMA 2D', W / 2, 246);
             ctx.fillStyle = '#f97316'; ctx.font = 'bold 26px "Space Grotesk", sans-serif';
@@ -1017,16 +1058,33 @@
             // 1. Baked Dungeon Terrain
             ctx.drawImage(mapCache, 0, 0);
 
-            // 2. Flickering Dungeon Torches (Ambient Lighting!)
+            // 2. Flickering Dungeon Torches + Animated Spawn Portal & Castle Protective Auras!
+            if (waypoints.length) {
+                D.drawRealisticAura(ctx, waypoints[0].x, waypoints[0].y, 44, '#ef4444', animT, true);
+                const ep = waypoints[waypoints.length - 1];
+                D.drawRealisticAura(ctx, ep.x, ep.y, 46, MAPS[mapIdx].accent, animT, true);
+            }
             torches.forEach(tc => {
-                const fl = 28 + Math.sin(animT * 11 + tc.phase) * 6;
+                const fl = 32 + Math.sin(animT * 11 + tc.phase) * 7;
                 const g = ctx.createRadialGradient(tc.x, tc.y, 2, tc.x, tc.y, fl);
-                g.addColorStop(0, 'rgba(253,224,71,0.85)');
-                g.addColorStop(0.35, 'rgba(249,115,22,0.32)');
+                g.addColorStop(0, 'rgba(253,224,71,0.9)');
+                g.addColorStop(0.35, 'rgba(249,115,22,0.36)');
                 g.addColorStop(1, 'transparent');
                 ctx.fillStyle = g;
                 ctx.beginPath(); ctx.arc(tc.x, tc.y, fl, 0, Math.PI * 2); ctx.fill();
             });
+            // Atmospheric floating biome motes across the battlefield
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            embers.forEach((e, idx) => {
+                if (idx >= 28) return;
+                e.y += e.vy * 0.012; e.x += e.vx * 0.012;
+                if (e.y < -8) { e.y = H + 8; e.x = Math.random() * W; }
+                ctx.fillStyle = MAPS[mapIdx].ambientCol || e.col;
+                ctx.globalAlpha = 0.42;
+                ctx.beginPath(); ctx.arc(e.x, e.y, e.sz * 0.85, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
 
             // 3. Scorch Craters & Burn Zones
             craters.forEach(cr => {
@@ -1084,49 +1142,86 @@
             mobs.filter(m => !m.flying).forEach(m => D.drawMob2D(ctx, m, animT));
             mobs.filter(m => m.flying).forEach(m => D.drawMob2D(ctx, m, animT));
 
-            // 6. Lightning & Beams (with bright white inner core!)
+            // 6. Additive Lightning, Beams, Sniper/Archer Tracers & Target Lock Reticles!
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            tracers.forEach(tr => {
+                ctx.globalAlpha = tr.life / tr.maxLife;
+                ctx.strokeStyle = tr.col; ctx.lineWidth = tr.w;
+                ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
+            });
             beams.forEach(b => {
-                ctx.save();
-                ctx.strokeStyle = b.col; ctx.lineWidth = b.w + 2;
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = b.col; ctx.lineWidth = b.w + 4;
                 ctx.beginPath();
                 if (b.kind === 'lightning') {
-                    const mx = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 26;
-                    const my = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 26;
-                    ctx.moveTo(b.x1, b.y1); ctx.lineTo(mx, my); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
+                    const mx1 = b.x1 + (b.x2 - b.x1) * 0.35 + (Math.random() - 0.5) * 24;
+                    const my1 = b.y1 + (b.y2 - b.y1) * 0.35 + (Math.random() - 0.5) * 24;
+                    const mx2 = b.x1 + (b.x2 - b.x1) * 0.70 + (Math.random() - 0.5) * 24;
+                    const my2 = b.y1 + (b.y2 - b.y1) * 0.70 + (Math.random() - 0.5) * 24;
+                    ctx.moveTo(b.x1, b.y1); ctx.lineTo(mx1, my1); ctx.lineTo(mx2, my2); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
                 } else {
                     ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.0; ctx.stroke();
                 }
-                ctx.restore();
             });
+            ctx.restore();
 
-            // 7. Projectiles & Missiles
+            // 7. Projectiles, Missiles & Bomber Target Lock Reticles
             projs.forEach(p => {
+                if (p.isJetMissile && p.target) {
+                    ctx.strokeStyle = 'rgba(239,68,68,0.75)'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.arc(p.target.x, p.target.y, 16, 0, Math.PI * 2); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(p.target.x - 20, p.target.y); ctx.lineTo(p.target.x + 20, p.target.y); ctx.moveTo(p.target.x, p.target.y - 20); ctx.lineTo(p.target.x, p.target.y + 20); ctx.stroke();
+                }
                 ctx.fillStyle = p.col;
                 if (p.kind === 'missile') {
-                    ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill();
                 } else {
-                    ctx.beginPath(); ctx.arc(p.x, p.y, p.kind === 'cannon' ? 5.5 : 3.8, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.kind === 'cannon' ? 5.8 : 4, 0, Math.PI * 2); ctx.fill();
                 }
             });
 
             // 8. Crescent Bomber Jet (flies above everything!)
             if (activeJet) D.drawBomberJet2D(ctx, activeJet, animT);
 
-            // 9. Shockwaves, Particles, Snow, Floats
+            // 9. Additive Layered Fireball Explosions, Crit Starbursts, Shockwaves, Particles, Snow, Floats
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            explosions.forEach(ex => {
+                const prog = 1 - ex.life / ex.maxLife;
+                const rad = ex.r * (0.35 + prog * 0.8);
+                const g = ctx.createRadialGradient(ex.x, ex.y, 2, ex.x, ex.y, rad);
+                g.addColorStop(0, 'rgba(255,255,255,' + (0.9 * (1 - prog)) + ')');
+                g.addColorStop(0.35, ex.col + 'cc');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(ex.x, ex.y, rad, 0, Math.PI * 2); ctx.fill();
+            });
+            critBursts.forEach(cb => {
+                const a = cb.life / cb.maxLife;
+                ctx.globalAlpha = a;
+                ctx.strokeStyle = cb.col; ctx.lineWidth = 3;
+                const s = 18 * (1.2 - a * 0.5);
+                ctx.beginPath();
+                ctx.moveTo(cb.x - s, cb.y - s); ctx.lineTo(cb.x + s, cb.y + s);
+                ctx.moveTo(cb.x + s, cb.y - s); ctx.lineTo(cb.x - s, cb.y + s);
+                ctx.stroke();
+            });
             shockwaves.forEach(sw => {
                 ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
                 ctx.strokeStyle = sw.col; ctx.lineWidth = sw.lw;
                 ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
             });
-            ctx.globalAlpha = 1;
             particles.forEach(pt => {
                 ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
                 ctx.fillStyle = pt.col;
                 ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI * 2); ctx.fill();
             });
+            ctx.restore();
+            ctx.globalAlpha = 1;
             snowFlakes.forEach(sf => {
                 ctx.globalAlpha = Math.min(0.85, sf.life);
                 ctx.fillStyle = '#e0f2fe';
@@ -1194,7 +1289,7 @@
                         <span class="mono" style="font-size:0.7rem;color:#38bdf8;">ZİNDAN AKINI</span>
                     </div>
                     <p style="font-size:0.8rem;color:#94a3b8;line-height:1.5;margin:8px 0 12px;">
-                        Dungeon Rampage atmosferinde 8 zindan bölümü, <strong>20 benzersiz 2D mob</strong>, ölünce <strong>dirilen &amp; mob spawnlayan dev Boss'lar</strong> ve 2–3 dalgada bir <strong>hilal rotasında füze atan bombardıman uçağı</strong>!
+                        Dungeon Rampage atmosferinde 8 zindan bölümü, <strong>30 benzersiz auralı 2D mob</strong>, kalabalık sürüler, <strong>dirilen 4 dev Boss</strong> ve 2–3 dalgada bir <strong>hilal rotasında füze atan bombardıman uçağı</strong>!
                     </p>
                     <button type="button" class="st-btn st-btn-go" id="tdPlayMainBtn" style="width:100%;padding:13px;font-size:0.95rem;margin-bottom:8px;">⚔ OYNA — BÖLÜM SEÇ →</button>
                     <button type="button" class="st-btn" id="tdQuickEndlessBtn" style="width:100%;padding:10px;border-color:#a855f7;color:#c084fc;margin-bottom:12px;">∞ Hızlı Sonsuz Mod (Endless)</button>
@@ -1411,9 +1506,9 @@
         window.ArcadeEngine.registerStrategy({
             id: '6',
             loginCode: 'Oyun6',
-            tag: '2D ZİNDAN KULE SAVUNMA • 8 BÖLÜM & 20 MOB',
+            tag: '2D ZİNDAN KULE SAVUNMA • 8 BÖLÜM & 30 MOB',
             title: 'Kale Savunma 2D: Zindan Akını',
-            desc: 'Dungeon Rampage tarzı harita seçimi, Normal/Zor/Impossible/Endless modları, 6 kule (Füze Kulesi dahil) + 12 evrim, 20 benzersiz mob, dirilen Boss\'lar ve hilal rotasında füze atan bombardıman uçağı!',
+            desc: 'Dungeon Rampage harita seçimi, Normal/Zor/Impossible/Endless, 6 kule (Füze Kulesi) + 12 evrim, 30 auralı mob, 4 dirilen Boss ve hilal bombardıman uçağı!',
             controls: 'OYNA -> Zindan & Mod & Kahraman seç -> Sağ tıkla Kahramanı yönlendir',
             accent: '#f97316',
             factory: createDungeonTD
