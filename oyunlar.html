@@ -361,9 +361,119 @@
         }
         .act-btn:active { background: var(--cyan); color: #050914; }
 
+        /* Strategy Games Interactive Dock (TFT / Tower Defense / Card Strategy) */
+        #strategyDock {
+            display: none;
+            margin-top: 14px;
+            background: var(--surface);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        #strategyDock.show { display: block; }
+
+        .st-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .st-note { font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+        .st-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin: 12px 0 8px;
+        }
+        .st-traits { display: flex; flex-wrap: wrap; gap: 7px; }
+        .st-pill {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .st-pill-on {
+            background: rgba(52, 211, 153, 0.16);
+            border-color: rgba(52, 211, 153, 0.5);
+            color: var(--emerald);
+        }
+        .st-bench {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .st-slot {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 6px;
+            color: var(--ink);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 0.74rem;
+            min-height: 48px;
+            justify-content: center;
+        }
+        .st-slot small { font-size: 0.65rem; color: var(--muted); }
+        .st-slot.sel, .st-shop-card.sel { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
+
+        .st-shop {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 9px;
+        }
+        .st-shop-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px;
+            color: var(--ink);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            text-align: left;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+        }
+        .st-shop-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+        .st-shop-card.sold { opacity: 0.4; pointer-events: none; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+        .st-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            padding: 8px 13px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .st-btn:hover:not(:disabled) { border-color: var(--cyan); }
+        .st-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .st-btn-go { background: linear-gradient(135deg, #34d399, #059669); color: #050914; border: none; }
+        .st-btn-warn { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
         @media (max-width: 820px) {
             .games-grid { grid-template-columns: minmax(0, 1fr); }
             .hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .st-shop { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .st-bench { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (max-width: 600px) {
             .controls-dock { justify-content: center; }
@@ -389,16 +499,19 @@
                 <span class="arcade-logo">AS</span>
                 <div>
                     <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:0.96rem;">GİZLİ OYUN MERKEZİ</div>
-                    <div class="mono" style="font-size:0.66rem; color:var(--cyan);">4 OYUN • 60 FPS ARCADE</div>
+                    <div class="mono" style="font-size:0.66rem; color:var(--cyan);">7 OYUN • ARCADE + STRATEJİ</div>
                 </div>
             </div>
 
             <div class="quick-tabs" id="quickTabs">
-                <button type="button" class="nav-pill active" data-tab="hub" onclick="showHub()">Merkez</button>
-                <button type="button" class="nav-pill" data-tab="1" onclick="launchGame('1')">Oyun 1</button>
-                <button type="button" class="nav-pill" data-tab="2" onclick="launchGame('2')">Oyun 2</button>
-                <button type="button" class="nav-pill" data-tab="3" onclick="launchGame('3')">Oyun 3</button>
-                <button type="button" class="nav-pill" data-tab="4" onclick="launchGame('4')">Oyun 4</button>
+                <button type="button" class="nav-pill active" data-tab="hub" onclick="showHub()">Merkez (7)</button>
+                <button type="button" class="nav-pill" data-tab="1" onclick="launchGame('1')">1: Yılan</button>
+                <button type="button" class="nav-pill" data-tab="2" onclick="launchGame('2')">2: Uzay</button>
+                <button type="button" class="nav-pill" data-tab="3" onclick="launchGame('3')">3: 2048</button>
+                <button type="button" class="nav-pill" data-tab="4" onclick="launchGame('4')">4: Tetris</button>
+                <button type="button" class="nav-pill" data-tab="5" onclick="launchGame('5')">5: TFT</button>
+                <button type="button" class="nav-pill" data-tab="6" onclick="launchGame('6')">6: 8-Harita TD</button>
+                <button type="button" class="nav-pill" data-tab="7" onclick="launchGame('7')">7: Kart</button>
             </div>
 
             <div class="nav-right">
@@ -412,17 +525,17 @@
         <!-- 1. ARCADE HUB VIEW -->
         <section id="hubView">
             <div class="hub-hero">
-                <span class="gc-tag">ÖZEL ERİŞİM ONAYLANDI // 4 BAĞIMSIZ 60 FPS OYUN</span>
-                <h1>Arda Sancaklı Gizli Oyun Merkezi</h1>
+                <span class="gc-tag">ÖZEL ERİŞİM ONAYLANDI // 4 ARCADE + 3 GELİŞMİŞ STRATEJİ OYUNU</span>
+                <h1>Arda Sancaklı Gizli Oyun Merkezi (7 Oyun)</h1>
                 <p>
-                    Sıfırdan geliştirilmiş 4 tam sürüm arcade oyunu; anlık yüksek skor kaydı, sentezlenen ses efektleri, klavye ve mobil dokunmatik kontrolleriyle doğrudan tarayıcıda çalışır.
+                    4 klasik 60 FPS arcade oyununun yanına <strong>TFT tarzı Oto-Savaş</strong>, <strong>8 Haritalı Kule Savunma (Tower Defense)</strong> ve <strong>Deste Kurmalı Taktik Kart Düellosu</strong> eklendi. Tüm skorlar ve açılan haritalar tarayıcında kaydedilir.
                 </p>
             </div>
 
             <div class="games-grid" id="gamesGrid"></div>
 
             <div class="shortcut-strip">
-                <span><strong style="color:var(--ink);">Hızlı Giriş Kısayolları:</strong> Özel Giriş'te şifre daima <span class="mono" style="color:var(--amber);">Oyun</span> — doğrudan girmek için kullanıcı adına <span class="mono" style="color:var(--cyan);">Oyun</span> (Merkez), <span class="mono" style="color:var(--cyan);">Oyun1</span>, <span class="mono" style="color:var(--cyan);">Oyun2</span>, <span class="mono" style="color:var(--cyan);">Oyun3</span> veya <span class="mono" style="color:var(--cyan);">Oyun4</span> yazabilirsiniz.</span>
+                <span><strong style="color:var(--ink);">Hızlı Giriş Kısayolları:</strong> Özel Giriş'te şifre daima <span class="mono" style="color:var(--amber);">Oyun</span> — doğrudan açmak için kullanıcı adına <span class="mono" style="color:var(--cyan);">Oyun</span> (Merkez) veya <span class="mono" style="color:var(--cyan);">Oyun1</span> – <span class="mono" style="color:var(--cyan);">Oyun7</span> yazabilirsiniz.</span>
                 <a href="portfoy.html" class="nav-pill" style="text-decoration:none;">← Portfolyoya Dön</a>
             </div>
         </section>
@@ -462,7 +575,10 @@
                 </div>
             </div>
 
-            <div class="controls-dock">
+            <!-- Strategy Interactive Controls Dock (TFT Shop / TD Towers / Card Hand) -->
+            <div id="strategyDock"></div>
+
+            <div class="controls-dock" id="arcadeControlsDock">
                 <div style="font-size:0.8rem; color:var(--muted);" id="arenaControlsHint">—</div>
                 <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center;">
                     <div class="dpad-grid" aria-label="Dokunmatik Yön Tuşları">
@@ -483,6 +599,7 @@
     </main>
 
     <script src="oyun-motoru.js"></script>
+    <script src="oyun-strateji.js"></script>
     <script>
         let currentGameId = null;
         let isGameOver = false;
@@ -543,7 +660,15 @@
             setActiveNavTab(currentGameId);
 
             const canvas = document.getElementById('gameCanvas');
-            const meta = ArcadeEngine.start(currentGameId, canvas, (hud) => {
+            const stratDock = document.getElementById('strategyDock');
+            const arcDock = document.getElementById('arcadeControlsDock');
+            const isStrat = ['5', '6', '7'].includes(currentGameId);
+
+            stratDock.classList.toggle('show', isStrat);
+            arcDock.style.display = isStrat ? 'none' : 'flex';
+            if (!isStrat) stratDock.innerHTML = '';
+
+            const onHud = (hud) => {
                 document.getElementById('hudScore').textContent = hud.score;
                 document.getElementById('hudBest').textContent = hud.best;
                 document.getElementById('hudEx1Lbl').textContent = hud.extra1Label;
@@ -566,7 +691,11 @@
                 } else {
                     ov.classList.remove('show');
                 }
-            });
+            };
+
+            const meta = isStrat
+                ? ArcadeEngine.startStrategy(currentGameId, canvas, stratDock, onHud)
+                : ArcadeEngine.start(currentGameId, canvas, onHud);
 
             if (meta) {
                 document.getElementById('arenaTag').textContent = meta.loginCode.toUpperCase() + ' • ' + meta.tag;
@@ -628,7 +757,7 @@
             if (!checkGate()) return;
             renderHubCards();
             const q = (new URLSearchParams(window.location.search).get('oyun') || '').trim();
-            if (['1', '2', '3', '4'].includes(q)) launchGame(q);
+            if (['1', '2', '3', '4', '5', '6', '7'].includes(q)) launchGame(q);
         });
     </script>
 </body>
