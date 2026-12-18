@@ -104,48 +104,48 @@
             id: 'archer', name: 'Okçu Kulesi', short: 'Okçu', cost: 65, color: '#34d399',
             range: 170, dmg: 26, rate: 0.42, kind: 'arrow', desc: 'Hızlı, yüksek menzil',
             evos: {
-                sniper:  { name: 'Plazma Nişancı', cost: 185, range: 330, dmg: 185, rate: 1.12, crit: 0.38, color: '#fbbf24', desc: 'Lazer izli dev menzil, %38 kritik (2.5x)' },
-                gatling: { name: 'Gatling Fırtına', cost: 180, range: 180, dmg: 22,  rate: 0.11, color: '#10b981', desc: '4 namlulu aşırı hızlı makineli' }
+                ricochet:    { name: 'Seken Ok Ustası',  cost: 185, range: 215, dmg: 68,  rate: 0.34, bounce: 2, crit: 0.25, color: '#fbbf24', desc: 'Oklar hedefe çarpınca yakındaki 2 düşmana daha SEKER (toplam 3 hedef) + %25 kritik!' },
+                twin_archer: { name: 'İkiz Okçu Kulesi', cost: 190, range: 205, dmg: 44,  rate: 0.20, multi: 2,  crit: 0.30, color: '#10b981', desc: 'Okçu sayısı 2 KATINA çıkar! Aynı anda 2 hedefe ultra hızlı kritik ok yağdırır!' }
             }
         },
         frost: {
-            id: 'frost', name: 'Buz Kulesi', short: 'Buz', cost: 80, color: '#38bdf8',
-            range: 155, dmg: 18, rate: 0.76, slow: 0.50, kind: 'frost', desc: 'Yavaşlatma & dondurma',
+            id: 'frost', name: 'Buz Büyü Kulesi', short: 'Buz', cost: 80, color: '#38bdf8',
+            range: 155, dmg: 18, rate: 0.76, slow: 0.50, slowDur: 2.6, kind: 'frost', desc: 'Yavaşlatma & dondurma',
             evos: {
-                glacier: { name: 'Buzul Dondurucu',   cost: 195, range: 180, dmg: 52, rate: 0.95, splash: 78, freeze: 1.35, slow: 0.66, color: '#7dd3fc', desc: 'Kristal patlama + 1.35sn TAM DONMA' },
-                cryo:    { name: 'Kriyo Zırh Kırıcı', cost: 190, range: 190, dmg: 34, rate: 0.58, splash: 95, slow: 0.62, shred: 0.42, color: '#0ea5e9', desc: 'Dev alan yavaşlatma + %42 Zırh Kırma' }
+                permafrost: { name: 'Ebedi Buzul Laneti', cost: 190, range: 195, dmg: 46, rate: 0.60, slow: 0.72, slowDur: 6.5, frostDot: 24, shred: 0.42, color: '#0ea5e9', desc: 'Buz büyüsü düşmanda 6.5sn boyunca KALIR! %72 ağır yavaşlatma + sürekli buz hasarı + %42 zırh kırma!' },
+                blizzard:   { name: 'Buzul Alan Fırtınası', cost: 195, range: 185, dmg: 58, rate: 0.92, splash: 108, freeze: 1.5, slow: 0.64, slowDur: 4.0, color: '#7dd3fc', desc: 'Geniş alana (108px) buz kristali patlaması atar ve alandaki tüm düşmanları 1.5sn TAM DONDURUR!' }
             }
         },
         cannon: {
             id: 'cannon', name: 'Topçu Kulesi', short: 'Topçu', cost: 100, color: '#f59e0b',
             range: 162, dmg: 58, rate: 1.25, splash: 74, kind: 'cannon', desc: 'Ağır patlamalı alan hasarı',
             evos: {
-                howitzer: { name: 'Kuşatma Obüsü', cost: 215, range: 215, dmg: 165, rate: 1.48, splash: 112, burn: 36, color: '#fb7185', desc: 'Dev krater patlaması + yakıcı napalm' },
-                flak:     { name: 'Uçaksavar Top', cost: 205, range: 200, dmg: 84,  rate: 0.62, splash: 68,  airBonus: 1.9, color: '#f97316', desc: 'Uçanlara %190 hasar, hızlı şarapnel' }
+                howitzer: { name: 'Napalm Kuşatma Obüsü', cost: 215, range: 218, dmg: 168, rate: 1.45, splash: 120, burn: 42, color: '#fb7185', desc: 'Dev 120px krater patlaması + yerde 5.5sn yanan Napalm ateş çemberi!' },
+                cluster:  { name: 'Misket Bombası Topu',  cost: 210, range: 205, dmg: 92,  rate: 1.15, splash: 76,  cluster: 4, color: '#f97316', desc: 'Ana gülle patlayınca etrafa 4 MİSKET BOMBASI saçıp zincirleme patlama yapar!' }
             }
         },
         missile: {
             id: 'missile', name: 'Füze Kulesi', short: 'Füze', cost: 135, color: '#ef4444',
             range: 245, dmg: 70, rate: 1.38, splash: 72, multi: 2, kind: 'missile', desc: '2 güdümlü füze + uzun menzil',
             evos: {
-                icbm:      { name: 'Taktik Nükleer',  cost: 245, range: 320, dmg: 260, rate: 1.95, splash: 135, burn: 50, stun: 1.0, multi: 1, color: '#f43f5e', desc: 'Devasa nükleer şok dalgası + sersemletme' },
-                swarm_pod: { name: '5\'li Sürü Füze', cost: 235, range: 275, dmg: 76,  rate: 1.18, splash: 58,  multi: 5, airBonus: 1.6, color: '#fb923c', desc: 'Tek yaylımda 5 güdümlü füze salvosu!' }
+                icbm:      { name: 'Taktik Nükleer Füze', cost: 245, range: 325, dmg: 270, rate: 1.92, splash: 140, burn: 54, stun: 1.2, multi: 1, color: '#f43f5e', desc: 'Devasa 140px nükleer şok dalgası + 1.2sn sersemletme + radyasyon yanması!' },
+                swarm_pod: { name: '5\'li Sürü Bataryası', cost: 235, range: 278, dmg: 78,  rate: 1.15, splash: 60,  multi: 5, airBonus: 1.7, color: '#fb923c', desc: 'Tek yaylımda 5 güdümlü füze fırlatır! Uçan moblara %170 bonus hasar!' }
             }
         },
         tesla: {
             id: 'tesla', name: 'Tesla Bobini', short: 'Tesla', cost: 115, color: '#c084fc',
             range: 160, dmg: 40, rate: 0.70, chain: 4, kind: 'tesla', desc: 'Zırh delen 4\'lü zincir yıldırım',
             evos: {
-                storm: { name: 'Fırtına Bobini',   cost: 225, range: 195, dmg: 78, rate: 0.52, chain: 7, color: '#a855f7', desc: '7 hedefe yüksek voltaj elektrik fırtınası' },
-                beam:  { name: 'Plazma Odak Işını',cost: 230, range: 215, dmg: 32, rate: 0.11, ramp: true, color: '#ec4899', desc: 'Boss eritici 4.5x artan lazer ışını' }
+                storm: { name: 'Süper Fırtına Bobini', cost: 225, range: 198, dmg: 80, rate: 0.50, chain: 7, color: '#a855f7', desc: '7 düşmana aynı anda yüksek voltajlı zırh delen yıldırım fırtınası!' },
+                beam:  { name: 'Plazma Odak Işını',    cost: 230, range: 220, dmg: 34, rate: 0.11, ramp: true, color: '#ec4899', desc: 'Hedefe kilitlendikçe 4.5x\'e kadar artan kesintisiz lazer (Boss eritici)!' }
             }
         },
         barracks: {
             id: 'barracks', name: 'Şövalye Kışlası', short: 'Kışla', cost: 90, color: '#60a5fa',
             range: 135, dmg: 20, rate: 0.80, kind: 'barracks', desc: 'Yola 2D asker çıkarıp durdurur',
             evos: {
-                paladin:  { name: 'Altın Paladinler',    cost: 195, range: 145, dmg: 48, rate: 0.68, soldierHp: 380, count: 3, color: '#facc15', desc: '3 kutsal auralı Paladin + şifa' },
-                assassin: { name: 'Gölge Suikastçıları', cost: 195, range: 155, dmg: 66, rate: 0.42, soldierHp: 225, count: 3, crit: 0.42, color: '#f43f5e', desc: '3 kritik vuran zehirli suikastçı' }
+                paladin:  { name: 'Altın Paladin Birliği', cost: 195, range: 145, dmg: 50, rate: 0.66, soldierHp: 400, count: 3, color: '#facc15', desc: '3 kutsal auralı, yüksek zırhlı ve kendini iyileştiren Altın Paladin!' },
+                assassin: { name: 'Gölge Suikastçıları',   cost: 195, range: 155, dmg: 68, rate: 0.40, soldierHp: 230, count: 3, crit: 0.45, color: '#f43f5e', desc: '3 ultra hızlı suikastçı! %45 kritik ve ölümcül hançer darbeleri!' }
             }
         }
     };
@@ -414,13 +414,22 @@
         const rec = t.recoil * 4.5;
         if (t.type === 'archer') {
             ctx.save(); ctx.rotate(t.angle);
-            if (t.evo === 'sniper') {
-                ctx.fillStyle = '#fbbf24'; ctx.fillRect(-6 - rec, -3.5, 32, 7);
-                ctx.fillStyle = '#fef08a'; ctx.fillRect(8 - rec, -1.5, 20, 3);
-                ctx.fillStyle = '#0f172a'; ctx.fillRect(-2 - rec, -7, 10, 4);
-            } else if (t.evo === 'gatling') {
-                ctx.fillStyle = '#475569'; ctx.fillRect(-8, -9, 14, 18);
-                ctx.fillStyle = '#10b981'; for (let b = -6; b <= 6; b += 4) ctx.fillRect(4 - rec, b - 1, 19, 2.4);
+            if (t.evo === 'ricochet') {
+                // Golden Recurve Bow + Glowing Bouncing Energy Arrow
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.arc(4 - rec, 0, 15, -1.25, 1.25); ctx.stroke();
+                ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(-7 - rec, 0); ctx.lineTo(24 - rec, 0); ctx.stroke();
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath(); ctx.moveTo(27 - rec, 0); ctx.lineTo(20 - rec, -4.5); ctx.lineTo(20 - rec, 4.5); ctx.closePath(); ctx.fill();
+            } else if (t.evo === 'twin_archer') {
+                // 2x Twin Archers side-by-side!
+                [-7, 7].forEach(oy => {
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+                    ctx.beginPath(); ctx.arc(4 - rec, oy, 9, -1.1, 1.1); ctx.stroke();
+                    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(-5 - rec, oy); ctx.lineTo(20 - rec, oy); ctx.stroke();
+                });
             } else {
                 ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.arc(4 - rec, 0, 13, -1.1, 1.1); ctx.stroke();

@@ -531,7 +531,8 @@
                 x: col * TILE + TILE / 2, y: row * TILE + TILE / 2,
                 lvl: 1, evo: null, invested: def.cost,
                 range: def.range, dmg: def.dmg, rate: def.rate,
-                splash: def.splash || 0, slow: def.slow || 0, chain: def.chain || 0,
+                splash: def.splash || 0, slow: def.slow || 0, slowDur: def.slowDur || 2.6, frostDot: 0,
+                chain: def.chain || 0, bounce: 0, cluster: 0,
                 crit: 0, freeze: 0, shred: 0, burn: 0, stun: 0, multi: def.multi || 1,
                 airBonus: 1, ramp: false, color: def.color, prio: 'first',
                 cd: 0, angle: 0, recoil: 0, kills: 0, totalDmg: 0, beamTargetId: null, beamRamp: 1
@@ -545,6 +546,59 @@
             statusMsg = def.name + ' kuruldu! Sağ panelden yükselt veya Lv3 sonrası EVRİM seç.';
             renderDock();
             pushHud();
+        }
+
+        // ---- INTERACTIVE "EVRİMLEŞSİN Mİ?" MODAL OVERLAY ----
+        let evoModalEl = null;
+        function closeEvoModal() {
+            if (evoModalEl && evoModalEl.parentNode) evoModalEl.parentNode.removeChild(evoModalEl);
+            evoModalEl = null;
+        }
+        function openEvoModal(tower) {
+            if (!tower || tower.lvl < 3 || tower.evo) return;
+            closeEvoModal();
+            const host = canvas.parentNode;
+            if (!host) return;
+            const bDef = TOWERS[tower.type];
+            const el = document.createElement('div');
+            el.id = 'tdEvoModal';
+            el.style.cssText = 'position:absolute;inset:0;z-index:40;background:rgba(5,9,20,0.82);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;';
+            const cards = Object.entries(bDef.evos).map(([k, ev]) => {
+                const canAfford = gold >= ev.cost;
+                return `
+                    <div style="background:#0f172a;border:2px solid ${ev.color};border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;box-shadow:0 0 24px ${ev.color}33;">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                                <strong style="color:${ev.color};font-size:0.98rem;">★ ${ev.name}</strong>
+                                <span class="mono" style="color:#fbbf24;font-weight:800;font-size:0.86rem;">${ev.cost}g</span>
+                            </div>
+                            <p style="font-size:0.78rem;color:#cbd5e1;line-height:1.5;margin:0;">${ev.desc}</p>
+                        </div>
+                        <button type="button" class="st-btn ${canAfford ? 'st-btn-go' : ''}" data-modal-evo="${k}" ${canAfford ? '' : 'disabled'} style="width:100%;padding:9px;font-size:0.82rem;${canAfford ? 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#050914;border:none;font-weight:800;' : ''}">
+                            ${canAfford ? ('★ Evrimleştir (' + ev.cost + 'g)') : ('Yetersiz Altın (' + ev.cost + 'g gerekli)')}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            el.innerHTML = `
+                <div style="max-width:560px;width:100%;background:#0c1324;border:2px solid #fbbf24;border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.75);text-align:center;">
+                    <div class="mono" style="font-size:0.7rem;color:#fbbf24;letter-spacing:0.08em;margin-bottom:4px;">★ TIER-4 EVRİM AÇILDI • MEVCUT ALTIN: ${gold}g</div>
+                    <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;color:#ffffff;margin-bottom:4px;">${tower.name} (Lv3) Evrimleşsin mi?</h3>
+                    <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:14px;">İki farklı özel evrim dalından birini seçerek kulene eşsiz güçler kazandır:</p>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px;">${cards}</div>
+                    <button type="button" class="st-btn" id="tdEvoLaterBtn" style="padding:8px 18px;font-size:0.8rem;">Hayır, Şimdilik Lv3 Kalsın (Sonra Evrimleştir)</button>
+                </div>
+            `;
+            el.querySelectorAll('[data-modal-evo]').forEach(btn => {
+                btn.onclick = () => {
+                    selTower = tower;
+                    evolveSelected(btn.dataset.modalEvo);
+                    closeEvoModal();
+                };
+            });
+            el.querySelector('#tdEvoLaterBtn').onclick = () => closeEvoModal();
+            host.appendChild(el);
+            evoModalEl = el;
         }
 
         function upgradeSelected() {
@@ -563,6 +617,10 @@
             addFloat(selTower.x, selTower.y - 22, 'LEVEL ' + selTower.lvl + '!', '#fbbf24');
             if (SFX().bonus) SFX().bonus();
             renderDock(); pushHud();
+            if (selTower.lvl === 3 && !selTower.evo) {
+                statusMsg = selTower.name + ' Lv3 oldu! Evrimleşsin mi?';
+                openEvoModal(selTower);
+            }
         }
 
         function evolveSelected(evoKey) {
@@ -574,15 +632,17 @@
             selTower.name = ev.name; selTower.color = ev.color;
             selTower.range = ev.range; selTower.dmg = ev.dmg; selTower.rate = ev.rate;
             selTower.splash = ev.splash || 0; selTower.slow = ev.slow || 0;
+            selTower.slowDur = ev.slowDur || 2.8; selTower.frostDot = ev.frostDot || 0;
+            selTower.bounce = ev.bounce || 0; selTower.cluster = ev.cluster || 0;
             selTower.freeze = ev.freeze || 0; selTower.shred = ev.shred || 0;
             selTower.burn = ev.burn || 0; selTower.stun = ev.stun || 0;
             selTower.chain = ev.chain || 0; selTower.crit = ev.crit || 0;
             selTower.multi = ev.multi || 1; selTower.airBonus = ev.airBonus || 1; selTower.ramp = !!ev.ramp;
             if (selTower.type === 'barracks') spawnBarracksSoldiers(selTower);
-            shakeT = 0.25;
-            addShockwave(selTower.x, selTower.y, 85, ev.color, 4.5);
-            addFx(selTower.x, selTower.y, ev.color, 28, 1.4);
+            shakeT = 0.3;
+            addExplosion(selTower.x, selTower.y, 95, ev.color);
             addFloat(selTower.x, selTower.y - 26, '★ EVRİM: ' + ev.name.toUpperCase(), ev.color);
+            showBanner('★ EVRİM TAMAMLANDI: ' + ev.name.toUpperCase() + '!', ev.color, 2.8);
             if (SFX().clear) SFX().clear(3);
             renderDock(); pushHud();
         }
@@ -664,7 +724,15 @@
             mobs.forEach(m => {
                 if (m.hp <= 0) return;
                 m.walkPhase += step * (m.spd / 10);
-                if (m.slowT > 0) m.slowT -= step;
+                if (m.slowT > 0) {
+                    m.slowT -= step;
+                    if (m.frostDotDps > 0 && !m.frostImm) {
+                        m.hp -= m.frostDotDps * step;
+                        if (m.hp <= 0) { damageMob(m, 1, 'magic', null); return; }
+                    }
+                } else {
+                    m.frostDotDps = 0;
+                }
                 if (m.freezeT > 0) m.freezeT -= step;
                 if (m.shredT > 0) m.shredT -= step;
                 if (m.regen && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + m.regen * step);
@@ -825,7 +893,7 @@
                         cur = nxt;
                     }
                     if (SFX().shoot) SFX().shoot();
-                } else if (t.multi > 1 || t.type === 'missile') {
+                } else if (t.type === 'missile') {
                     const used = [];
                     for (let k = 0; k < t.multi; k++) {
                         const mt = pickTarget(t, used) || tgt;
@@ -838,16 +906,33 @@
                         });
                     }
                     if (SFX().shoot) SFX().shoot();
+                } else if (t.type === 'archer' && t.multi > 1) {
+                    // TWIN ARCHER EVO: 2x archers firing simultaneously at 2 targets!
+                    const used = [];
+                    for (let k = 0; k < t.multi; k++) {
+                        const mt = pickTarget(t, used) || tgt;
+                        used.push(mt.id);
+                        const isCrit = t.crit && Math.random() < t.crit;
+                        const off = (k === 0 ? -7 : 7);
+                        addTracer(t.x + off, t.y, mt.x, mt.y, isCrit ? '#fbbf24' : t.color, 1.8);
+                        projs.push({
+                            x: t.x + off, y: t.y, target: mt, spd: 620,
+                            dmg: Math.round(t.dmg * (isCrit ? 2.2 : 1)),
+                            isCrit, col: t.color, kind: 'arrow', splash: 0, tower: t
+                        });
+                    }
                 } else {
                     const isCrit = t.crit && Math.random() < t.crit;
-                    if (t.evo === 'sniper') addTracer(t.x, t.y, tgt.x, tgt.y, '#fbbf24', 3.2);
+                    if (t.evo === 'ricochet') addTracer(t.x, t.y, tgt.x, tgt.y, '#fbbf24', 2.4);
                     else if (t.type === 'archer') addTracer(t.x, t.y, tgt.x, tgt.y, t.color, 1.4);
                     projs.push({
                         x: t.x + Math.cos(t.angle) * 16, y: t.y + Math.sin(t.angle) * 16,
-                        target: tgt, spd: t.evo === 'sniper' ? 820 : (t.type === 'cannon' ? 320 : 500),
-                        dmg: Math.round(t.dmg * (tgt.flying ? t.airBonus : 1) * (isCrit ? 2.5 : 1)),
+                        target: tgt, spd: t.evo === 'ricochet' ? 680 : (t.type === 'cannon' ? 320 : 520),
+                        dmg: Math.round(t.dmg * (tgt.flying ? t.airBonus : 1) * (isCrit ? 2.4 : 1)),
                         isCrit, col: t.color, kind: t.type,
-                        splash: t.splash, slow: t.slow, freeze: t.freeze, shred: t.shred, burn: t.burn, tower: t
+                        splash: t.splash, slow: t.slow, slowDur: t.slowDur || 2.6, frostDot: t.frostDot || 0,
+                        bounce: t.bounce || 0, hitIds: [], cluster: t.cluster || 0,
+                        freeze: t.freeze, shred: t.shred, burn: t.burn, tower: t
                     });
                 }
             });
@@ -866,11 +951,37 @@
                         : (p.target.dummy ? [] : [p.target]);
                     hitList.forEach(m => {
                         damageMob(m, p.dmg, p.kind, p.tower);
-                        if (p.slow && !m.frostImm) { m.slowT = Math.max(m.slowT, 2.4); m.slowAmt = Math.max(m.slowAmt, p.slow); }
+                        if (p.slow && !m.frostImm) {
+                            m.slowT = Math.max(m.slowT, p.slowDur || 2.6);
+                            m.slowAmt = Math.max(m.slowAmt, p.slow);
+                            if (p.frostDot) m.frostDotDps = Math.max(m.frostDotDps || 0, p.frostDot);
+                        }
                         if (p.freeze && !m.boss && !m.frostImm) m.freezeT = Math.max(m.freezeT, p.freeze);
                         if (p.stun && !m.boss) m.freezeT = Math.max(m.freezeT, p.stun);
-                        if (p.shred) m.shredT = Math.max(m.shredT, 4.2);
+                        if (p.shred) m.shredT = Math.max(m.shredT, p.slowDur || 4.5);
                     });
+                    // RICOCHET BOUNCING ARROWS (Seken Ok Ustası!)
+                    if (p.bounce > 0 && p.target && !p.target.dummy) {
+                        const visited = (p.hitIds || []).concat(p.target.id);
+                        const nxt = mobs.find(m => m.hp > 0 && !visited.includes(m.id) && Math.hypot(m.x - p.target.x, m.y - p.target.y) <= 155);
+                        if (nxt) {
+                            addTracer(p.target.x, p.target.y, nxt.x, nxt.y, '#fde047', 2.6);
+                            projs.push({
+                                x: p.target.x, y: p.target.y, target: nxt, spd: 700,
+                                dmg: Math.round(p.dmg * 0.85), col: '#fbbf24', kind: 'arrow',
+                                splash: 0, bounce: p.bounce - 1, hitIds: visited, tower: p.tower
+                            });
+                        }
+                    }
+                    // CLUSTER SUB-BOMBLETS (Misket Bombası Topu!)
+                    if (p.cluster > 0) {
+                        for (let c = 0; c < p.cluster; c++) {
+                            const ang = (c / p.cluster) * Math.PI * 2 + Math.random() * 0.5;
+                            const bx = p.target.x + Math.cos(ang) * 44, by = p.target.y + Math.sin(ang) * 44;
+                            addExplosion(bx, by, 48, '#fb923c');
+                            mobs.forEach(m => { if (Math.hypot(m.x - bx, m.y - by) <= 52) damageMob(m, Math.round(p.dmg * 0.55), 'cannon', p.tower); });
+                        }
+                    }
                     if (p.burn) burnZones.push({ x: p.target.x, y: p.target.y, r: 62, dps: p.burn, life: 4.8 });
                     if (p.splash >= 55) {
                         addExplosion(p.target.x, p.target.y, p.splash, p.col);
@@ -1361,19 +1472,23 @@
             if (selTower) {
                 const bDef = TOWERS[selTower.type];
                 const upCost = selTower.lvl < 3 ? Math.round(bDef.cost * (selTower.lvl === 1 ? 0.85 : 1.35)) : 0;
-                const evoBtns = (selTower.lvl === 3 && !selTower.evo)
-                    ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0;">` +
-                      Object.entries(bDef.evos).map(([k, ev]) => `<button type="button" class="td-tower-btn" data-evo="${k}" style="border:1.5px solid ${ev.color};"><strong style="color:${ev.color};">★ ${ev.name}</strong><small>${ev.cost}g • ${ev.desc}</small></button>`).join('') +
-                      `</div>` : '';
+                const minEvoCost = Math.min(...Object.values(bDef.evos).map(e => e.cost));
+                let primaryActionBtn = '';
+                if (selTower.lvl < 3) {
+                    primaryActionBtn = `<button type="button" class="st-btn st-btn-go" id="tdUpBtn" style="flex:1;padding:6px;font-size:0.73rem;">Yükselt Lv${selTower.lvl + 1} (${upCost}g)</button>`;
+                } else if (!selTower.evo) {
+                    primaryActionBtn = `<button type="button" class="st-btn" id="tdOpenEvoBtn" style="flex:1;padding:7px;font-size:0.75rem;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#050914;border:none;font-weight:800;">★ EVRİMLEŞTİR? (${minEvoCost}g+)</button>`;
+                } else {
+                    primaryActionBtn = `<span class="mono" style="flex:1;text-align:center;font-size:0.7rem;color:#fbbf24;padding:6px 4px;border:1px solid rgba(251,191,36,0.4);border-radius:8px;">★ EVRİM TAMAMLANDI</span>`;
+                }
                 inspectHtml = `
                     <div style="padding:8px;border-radius:10px;background:rgba(15,23,42,0.92);border:1px solid ${selTower.color};">
                         <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;margin-bottom:5px;">
-                            <strong style="color:${selTower.color};">${selTower.name} Lv${selTower.lvl}</strong>
+                            <strong style="color:${selTower.color};">${selTower.name} ${selTower.evo ? '★' : ('Lv' + selTower.lvl)}</strong>
                             <span class="mono" style="font-size:0.68rem;color:#94a3b8;">DMG ${selTower.dmg} • ${selTower.kills} Kill</span>
                         </div>
-                        ${evoBtns}
-                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                            ${selTower.lvl < 3 ? `<button type="button" class="st-btn st-btn-go" id="tdUpBtn" style="flex:1;padding:6px;font-size:0.73rem;">Yükselt (${upCost}g)</button>` : ''}
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                            ${primaryActionBtn}
                             <button type="button" class="st-btn st-btn-warn" id="tdSellBtn" style="padding:6px 9px;font-size:0.73rem;">Sat +${Math.round(selTower.invested * 0.75)}g</button>
                         </div>
                     </div>
@@ -1406,13 +1521,13 @@
             `;
 
             dockEl.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { buildType = b.dataset.bt; activeAction = null; selTower = null; renderDock(); });
-            dockEl.querySelectorAll('[data-evo]').forEach(b => b.onclick = () => evolveSelected(b.dataset.evo));
             const up = dockEl.querySelector('#tdUpBtn'); if (up) up.onclick = upgradeSelected;
+            const openEvo = dockEl.querySelector('#tdOpenEvoBtn'); if (openEvo) openEvo.onclick = () => openEvoModal(selTower);
             const sell = dockEl.querySelector('#tdSellBtn'); if (sell) sell.onclick = sellSelected;
             dockEl.querySelector('#tdWaveBtn').onclick = startWave;
             dockEl.querySelector('#tdSpdBtn').onclick = () => { speedMul = speedMul === 1 ? 2 : (speedMul === 2 ? 3 : (speedMul === 3 ? 4 : 1)); renderDock(); };
             dockEl.querySelector('#tdAutoBtn').onclick = () => { autoWave = !autoWave; renderDock(); };
-            dockEl.querySelector('#tdMapMenuBtn').onclick = () => { screen = 'mapselect'; over = false; paused = false; renderDock(); pushHud(); };
+            dockEl.querySelector('#tdMapMenuBtn').onclick = () => { closeEvoModal(); screen = 'mapselect'; over = false; paused = false; renderDock(); pushHud(); };
             dockEl.querySelector('#tdMeteorBtn').onclick = () => { if (meteorCd <= 0) { activeAction = activeAction === 'meteor' ? null : 'meteor'; renderDock(); } };
             dockEl.querySelector('#tdFreezeBtn').onclick = castFreezeSkill;
             dockEl.querySelector('#tdUltBtn').onclick = triggerHeroUlt;
@@ -1489,6 +1604,7 @@
 
         return {
             stop() {
+                closeEvoModal();
                 cancelAnimationFrame(rafId);
                 canvas.removeEventListener('click', onCanvasClick);
                 canvas.removeEventListener('contextmenu', onCanvasContextMenu);
@@ -1497,7 +1613,7 @@
             },
             input(act) {
                 if (act === 'pause' && screen === 'playing' && !over) { paused = !paused; pushHud(); }
-                if (act === 'restart' && screen === 'playing') startMatch();
+                if (act === 'restart' && screen === 'playing') { closeEvoModal(); startMatch(); }
             }
         };
     }
