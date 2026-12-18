@@ -843,6 +843,11 @@
                 err.style.display = 'none';
                 sessionStorage.setItem('bahce_anahtar', 'su|aşk');
                 window.location.href = 'bahce.html';
+            } else if (sifre === 'oyun' && (kAdi === 'oyun' || kAdi === 'oyun1' || kAdi === 'oyun2' || kAdi === 'oyun3' || kAdi === 'oyun4')) {
+                err.style.display = 'none';
+                sessionStorage.setItem('oyun_anahtar', 'oyun_ok');
+                const num = kAdi.replace('oyun', '');
+                window.location.href = num ? ('oyunlar.html?oyun=' + num) : 'oyunlar.html';
             } else {
                 err.style.display = 'block';
             }
