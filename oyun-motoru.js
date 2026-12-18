@@ -234,17 +234,32 @@
                 ctx.shadowBlur = 0;
             }
 
-            // Snake body
+            // Snake body (detailed 2D scales + glowing head with eyes)
             for (let i = snake.length - 1; i >= 0; i--) {
                 const s = snake[i];
                 const isHead = i === 0;
-                const alpha = Math.max(0.35, 1 - (i / (snake.length + 6)));
+                const alpha = Math.max(0.4, 1 - (i / (snake.length + 8)));
+                const px = s.x * CELL, py = s.y * CELL;
                 ctx.fillStyle = isHead ? '#34d399' : `rgba(16, 185, 129, ${alpha.toFixed(2)})`;
-                if (isHead) { ctx.shadowColor = '#34d399'; ctx.shadowBlur = 12; }
+                if (isHead) { ctx.shadowColor = '#34d399'; ctx.shadowBlur = 14; }
                 ctx.beginPath();
-                ctx.roundRect(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, isHead ? 7 : 5);
+                ctx.roundRect(px + 2, py + 2, CELL - 4, CELL - 4, isHead ? 8 : 6);
                 ctx.fill();
                 ctx.shadowBlur = 0;
+                if (!isHead) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                    ctx.fillRect(px + 7, py + 6, CELL - 14, 3);
+                } else {
+                    // Directional glowing eyes
+                    const ex1 = dir.x === 1 ? px + 15 : (dir.x === -1 ? px + 5 : px + 6);
+                    const ey1 = dir.y === 1 ? py + 15 : (dir.y === -1 ? py + 5 : py + 6);
+                    const ex2 = dir.x === 1 ? px + 15 : (dir.x === -1 ? px + 5 : px + 14);
+                    const ey2 = dir.y === 1 ? py + 15 : (dir.y === -1 ? py + 5 : py + 14);
+                    ctx.fillStyle = '#050914';
+                    ctx.beginPath(); ctx.arc(ex1, ey1, 2.6, 0, Math.PI * 2); ctx.arc(ex2, ey2, 2.6, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(ex1, ey1, 1.2, 0, Math.PI * 2); ctx.arc(ex2, ey2, 1.2, 0, Math.PI * 2); ctx.fill();
+                }
             }
 
             // Particles
@@ -1087,12 +1102,26 @@
     ];
 
     window.ArcadeEngine = {
+        registerStrategy(meta) {
+            const idx = window.ARCADE_GAMES.findIndex(g => g.id === String(meta.id));
+            if (idx >= 0) window.ARCADE_GAMES[idx] = meta;
+            else window.ARCADE_GAMES.push(meta);
+            window.ARCADE_GAMES.sort((a, b) => Number(a.id) - Number(b.id));
+        },
         start(gameId, canvas, onHud) {
             this.stop();
             hudCallback = onHud;
             const meta = window.ARCADE_GAMES.find(g => g.id === String(gameId));
             if (!meta) return null;
             activeGame = meta.factory(canvas);
+            return meta;
+        },
+        startStrategy(gameId, canvas, dockEl, onHud) {
+            this.stop();
+            hudCallback = onHud;
+            const meta = window.ARCADE_GAMES.find(g => g.id === String(gameId));
+            if (!meta) return null;
+            activeGame = meta.factory(canvas, dockEl);
             return meta;
         },
         stop() {
@@ -1107,6 +1136,9 @@
             return soundEnabled;
         },
         isSoundOn: () => soundEnabled,
-        getBest
+        getBest,
+        saveBest,
+        emitHud,
+        sfx: SFX
     };
 })();
