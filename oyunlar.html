@@ -469,6 +469,52 @@
         .st-btn-go { background: linear-gradient(135deg, #34d399, #059669); color: #050914; border: none; }
         .st-btn-warn { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
 
+        /* Zero-Scroll Laptop Cockpit Layout for Tower Defense (Oyun 6) */
+        .td-side-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
+        .td-stat-box {
+            display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+            background:rgba(5,9,20,0.65); border:1px solid var(--border); border-radius:10px; padding:7px 9px;
+        }
+        .td-stat-box span { display:block; font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--muted); }
+        .td-stat-box strong { font-family:'JetBrains Mono',monospace; font-size:0.9rem; }
+        .td-tower-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+        .td-tower-btn {
+            background:var(--surface-2); border:1px solid var(--border); border-radius:9px;
+            padding:6px 7px; color:var(--ink); cursor:pointer; text-align:left;
+            display:flex; flex-direction:column; gap:2px; font-size:0.74rem;
+            transition:border-color 0.14s ease, transform 0.12s ease;
+        }
+        .td-tower-btn small { font-size:0.63rem; color:var(--muted); line-height:1.25; }
+        .td-tower-btn:hover { border-color:var(--cyan); transform:translateY(-1px); }
+        .td-tower-btn.sel { border-color:var(--amber); box-shadow:0 0 0 2px rgba(245,158,11,0.35); }
+        .td-skill-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+
+        @media (min-width: 980px) {
+            body.td-cockpit { overflow: hidden; }
+            body.td-cockpit .arcade-nav-row { min-height: 46px; padding: 4px 0; }
+            body.td-cockpit .arcade-logo { width: 30px; height: 30px; font-size: 0.78rem; }
+            body.td-cockpit .nav-pill, body.td-cockpit .btn-danger-ghost { padding: 5px 9px; font-size: 0.73rem; }
+            body.td-cockpit main.container { max-width: 1560px; padding: 0 12px; }
+            body.td-cockpit #arenaView { padding: 8px 0 8px; height: calc(100vh - 52px); }
+            body.td-cockpit .arena-header, body.td-cockpit .hud-grid { display: none !important; }
+            body.td-cockpit .arena-workspace {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 326px;
+                gap: 10px;
+                height: 100%;
+                align-items: stretch;
+            }
+            body.td-cockpit .stage-shell { height: 100%; padding: 8px; }
+            body.td-cockpit #gameCanvas { width: min(100%, calc((100vh - 84px) * 1.6667)); height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 15 / 9; }
+            body.td-cockpit #strategyDock {
+                margin-top: 0;
+                padding: 10px 11px;
+                height: 100%;
+                max-height: 100%;
+                overflow-y: auto;
+            }
+        }
+
         @media (max-width: 820px) {
             .games-grid { grid-template-columns: minmax(0, 1fr); }
             .hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -561,22 +607,24 @@
                 <div class="hud-box"><span id="hudEx2Lbl">SEVİYE</span><strong id="hudEx2Val">—</strong></div>
             </div>
 
-            <div class="stage-shell">
-                <canvas id="gameCanvas"></canvas>
-                <div class="stage-overlay" id="stageOverlay">
-                    <div class="overlay-box">
-                        <h3 id="ovTitle">Duraklatıldı</h3>
-                        <p id="ovDesc">Devam etmek veya yeniden başlamak için seçim yapın.</p>
-                        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                            <button type="button" class="btn-play" id="ovPrimaryBtn" onclick="overlayPrimary()">Devam Et</button>
-                            <button type="button" class="nav-pill" onclick="showHub()">Oyun Merkezi</button>
+            <div class="arena-workspace">
+                <div class="stage-shell">
+                    <canvas id="gameCanvas"></canvas>
+                    <div class="stage-overlay" id="stageOverlay">
+                        <div class="overlay-box">
+                            <h3 id="ovTitle">Duraklatıldı</h3>
+                            <p id="ovDesc">Devam etmek veya yeniden başlamak için seçim yapın.</p>
+                            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                                <button type="button" class="btn-play" id="ovPrimaryBtn" onclick="overlayPrimary()">Devam Et</button>
+                                <button type="button" class="nav-pill" onclick="showHub()">Oyun Merkezi</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Strategy Interactive Controls Dock (TFT Shop / TD Towers / Card Hand) -->
-            <div id="strategyDock"></div>
+                <!-- Strategy Interactive Controls Dock (Right-Side Cockpit for TD / Bottom Dock for TFT & Card) -->
+                <div id="strategyDock"></div>
+            </div>
 
             <div class="controls-dock" id="arcadeControlsDock">
                 <div style="font-size:0.8rem; color:var(--muted);" id="arenaControlsHint">—</div>
@@ -600,6 +648,7 @@
 
     <script src="oyun-motoru.js"></script>
     <script src="oyun-tft.js"></script>
+    <script src="oyun-td-data.js"></script>
     <script src="oyun-td.js"></script>
     <script src="oyun-kart.js"></script>
     <script>
@@ -647,6 +696,7 @@
         window.showHub = function () {
             ArcadeEngine.stop();
             currentGameId = null;
+            document.body.classList.remove('td-cockpit');
             document.getElementById('arenaView').classList.remove('show');
             document.getElementById('hubView').style.display = 'block';
             setActiveNavTab('hub');
@@ -657,6 +707,7 @@
         window.launchGame = function (id) {
             if (!checkGate()) return;
             currentGameId = String(id);
+            document.body.classList.toggle('td-cockpit', currentGameId === '6');
             document.getElementById('hubView').style.display = 'none';
             document.getElementById('arenaView').classList.add('show');
             setActiveNavTab(currentGameId);

@@ -1,392 +1,117 @@
 /* ============================================================================
-   OYUN 6: KALE SAVUNMA 2D — 8 HARİTALI EVRİMLİ TOWER DEFENSE
-   - 8 görsel 2D biyom haritası (önceden çizilmiş detaylı zemin, yollar, ağaçlar, kaleler)
-   - 5 farklı çok parçalı 2D kule (Lv1 -> Lv2 -> Lv3 -> 2 Dallı Tier-4 Evrim!)
-   - 10 benzersiz animasyonlu 2D mob sınıfı + 3 benzersiz Epic Boss
-   - Komutan aktif yetenekleri (Meteor Yağmuru & Buzul Fırtınası), hedef önceliği, 1x/2x/3x hız
+   OYUN 6: KALE SAVUNMA 2D — ZİNDAN AKINI (DUNGEON RAMPAGE EDITION)
+   - Giriş Ekranı (OYNA) -> Dungeon Rampage Harita/Bölüm/Mod/Kahraman Seçimi -> Savaş
+   - Normal / Zor / Impossible / Endless (Sonsuz) Modlar • 15–35+ Dalga
+   - 2-3 dalgada 1 rastgele kenardan HİLAL ROTASINDA geçip yola füze atan UÇAK!
+   - 6 Kule (Füze Kulesi dahil) + 12 Evrim • 20 Mob + Dirilen & Spawnlayan Dev Bosslar
+   - Oynanabilir Seviye Atlayan Kahraman + Meteor / Buzul / Ulti • Sıfır-Kaydırma Kokpit
    ============================================================================ */
 (function () {
     'use strict';
 
-    const TILE = 60;
-    const COLS = 15;
-    const ROWS = 9;
-    const W = COLS * TILE; // 900
-    const H = ROWS * TILE; // 540
-
-    const MAPS = [
-        {
-            id: 0, name: '1. Zümrüt Orman', theme: 'forest', waves: 6, gold: 240, lives: 20,
-            bg1: '#1d4d2f', bg2: '#173d25', road: '#b89668', roadEdge: '#7d623e', accent: '#34d399',
-            path: [[0,2],[3,2],[3,6],[7,6],[7,2],[11,2],[11,6],[14,6]]
-        },
-        {
-            id: 1, name: '2. Kızıl Çöl Kanyonu', theme: 'desert', waves: 7, gold: 260, lives: 20,
-            bg1: '#9a6b35', bg2: '#7c5326', road: '#d9b57e', roadEdge: '#8a5d2d', accent: '#f59e0b',
-            path: [[0,1],[12,1],[12,4],[2,4],[2,7],[14,7]]
-        },
-        {
-            id: 2, name: '3. Buzul Tundra', theme: 'ice', waves: 7, gold: 270, lives: 20,
-            bg1: '#1e3a5f', bg2: '#172c4a', road: '#7aa2c4', roadEdge: '#436788', accent: '#38bdf8',
-            path: [[0,7],[3,7],[3,1],[7,1],[7,7],[11,7],[11,2],[14,2]]
-        },
-        {
-            id: 3, name: '4. Volkanik Lav Kalesi', theme: 'lava', waves: 8, gold: 280, lives: 18,
-            bg1: '#2d1616', bg2: '#200f0f', road: '#524040', roadEdge: '#d9480f', accent: '#fb7185',
-            path: [[0,4],[4,4],[4,1],[9,1],[9,7],[5,7],[5,5],[12,5],[12,2],[14,2]]
-        },
-        {
-            id: 4, name: '5. Zehirli Bataklık', theme: 'swamp', waves: 8, gold: 290, lives: 18,
-            bg1: '#1d2f24', bg2: '#142219', road: '#756048', roadEdge: '#473928', accent: '#84cc16',
-            path: [[0,1],[2,1],[2,7],[6,7],[6,2],[10,2],[10,7],[13,7],[13,4],[14,4]]
-        },
-        {
-            id: 5, name: '6. Kristal Tapınak', theme: 'crystal', waves: 9, gold: 310, lives: 18,
-            bg1: '#251a40', bg2: '#1a1130', road: '#6d5b97', roadEdge: '#a855f7', accent: '#c084fc',
-            path: [[0,4],[2,4],[2,1],[6,1],[6,4],[4,4],[4,7],[10,7],[10,1],[13,1],[13,5],[14,5]]
-        },
-        {
-            id: 6, name: '7. Neon Siber Şehir', theme: 'cyber', waves: 9, gold: 330, lives: 16,
-            bg1: '#0b1526', bg2: '#070e1c', road: '#1e293b', roadEdge: '#38bdf8', accent: '#22d3ee',
-            path: [[0,2],[5,2],[5,7],[1,7],[1,5],[9,5],[9,1],[13,1],[13,7],[14,7]]
-        },
-        {
-            id: 7, name: '8. Kıyamet Kalesi (Final)', theme: 'obsidian', waves: 10, gold: 360, lives: 16,
-            bg1: '#1a0c18', bg2: '#110710', road: '#3f2e3e', roadEdge: '#f43f5e', accent: '#f43f5e',
-            path: [[0,1],[4,1],[4,4],[1,4],[1,7],[7,7],[7,2],[11,2],[11,7],[13,7],[13,3],[14,3]]
-        }
-    ];
-
-    const TOWERS = {
-        archer: {
-            id: 'archer', name: 'Okçu Kulesi', short: 'Okçu', cost: 65, color: '#34d399',
-            range: 155, dmg: 22, rate: 0.48, kind: 'arrow', desc: 'Hızlı, yüksek menzilli temel kule',
-            evos: {
-                sniper: { name: 'Plazma Nişancı', cost: 180, range: 295, dmg: 145, rate: 1.25, crit: 0.32, color: '#fbbf24', desc: 'Dev menzil, %32 kritik (2.3x) atış' },
-                gatling: { name: 'Gatling Fırtına', cost: 175, range: 165, dmg: 17, rate: 0.13, color: '#10b981', desc: '4 namlulu aşırı hızlı makineli' }
-            }
-        },
-        frost: {
-            id: 'frost', name: 'Buz Kulesi', short: 'Buz', cost: 80, color: '#38bdf8',
-            range: 140, dmg: 15, rate: 0.82, slow: 0.48, kind: 'frost', desc: 'Düşmanları yavaşlatır',
-            evos: {
-                glacier: { name: 'Buzul Dondurucu', cost: 190, range: 165, dmg: 42, rate: 1.05, splash: 68, freeze: 1.15, slow: 0.62, color: '#7dd3fc', desc: 'Alan hasarı + 1.15sn tam DONDURMA' },
-                cryo: { name: 'Kriyo Zırh Kırıcı', cost: 185, range: 175, dmg: 28, rate: 0.65, splash: 82, slow: 0.58, shred: 0.35, color: '#0ea5e9', desc: 'Geniş alan yavaşlatma + %35 Zırh Kırma' }
-            }
-        },
-        cannon: {
-            id: 'cannon', name: 'Topçu Kulesi', short: 'Topçu', cost: 100, color: '#f59e0b',
-            range: 150, dmg: 48, rate: 1.35, splash: 62, kind: 'cannon', desc: 'Patlamalı alan hasarı (Zırh delici)',
-            evos: {
-                nuke: { name: 'Nükleer Havan', cost: 210, range: 190, dmg: 135, rate: 1.65, splash: 100, burn: 26, color: '#ef4444', desc: 'Dev patlama + yakıcı napalm alanı' },
-                missile: { name: 'Çoklu Füze Bataryası', cost: 205, range: 215, dmg: 64, rate: 1.15, splash: 54, multi: 3, color: '#f97316', desc: 'Tek seferde 3 hedefe güdümlü füze' }
-            }
-        },
-        tesla: {
-            id: 'tesla', name: 'Tesla Bobini', short: 'Tesla', cost: 115, color: '#c084fc',
-            range: 145, dmg: 34, rate: 0.78, chain: 3, kind: 'tesla', desc: 'Zincirleme yıldırım (Zırh yok sayar)',
-            evos: {
-                storm: { name: 'Fırtına Bobini', cost: 220, range: 175, dmg: 62, rate: 0.62, chain: 6, color: '#a855f7', desc: '6 düşmana aynı anda yüksek voltaj' },
-                beam: { name: 'Plazma Odak Işını', cost: 225, range: 195, dmg: 26, rate: 0.14, ramp: true, color: '#ec4899', desc: 'Sürekli odaklanan ışın (Boss eritici 3.5x)' }
-            }
-        },
-        barracks: {
-            id: 'barracks', name: 'Şövalye Kışlası', short: 'Kışla', cost: 90, color: '#60a5fa',
-            range: 125, dmg: 16, rate: 0.9, kind: 'barracks', desc: 'Yola 2D asker çıkarıp düşmanı durdurur',
-            evos: {
-                paladin: { name: 'Altın Paladinler', cost: 195, range: 135, dmg: 38, rate: 0.78, soldierHp: 280, count: 3, color: '#facc15', desc: '3 dev zırhlı Paladin + iyileşme aurası' },
-                assassin: { name: 'Gölge Suikastçıları', cost: 195, range: 145, dmg: 52, rate: 0.48, soldierHp: 175, count: 3, crit: 0.35, color: '#f43f5e', desc: '3 hızlı suikastçı, kritik & zehir hançeri' }
-            }
-        }
-    };
-
-    const MOB_DEFS = {
-        goblin:  { name: 'Goblin İzci',    hp: 46,   spd: 82, reward: 10, armor: 0,    r: 11, flying: false, lives: 1, col: '#4ade80' },
-        orc:     { name: 'Ork Savaşçı',    hp: 96,   spd: 56, reward: 14, armor: 0.08, r: 14, flying: false, lives: 1, col: '#65a30d' },
-        knight:  { name: 'Zırhlı Şövalye', hp: 165,  spd: 44, reward: 20, armor: 0.38, r: 15, flying: false, lives: 1, col: '#94a3b8' },
-        wyvern:  { name: 'Uçan Ejdercik',  hp: 88,   spd: 74, reward: 18, armor: 0,    r: 14, flying: true,  lives: 1, col: '#e879f9' },
-        healer:  { name: 'Şifacı Büyücü',  hp: 110,  spd: 52, reward: 22, armor: 0,    r: 13, flying: false, lives: 1, col: '#2dd4bf', heals: true },
-        slime:   { name: 'Bölünen Slime',  hp: 105,  spd: 48, reward: 15, armor: 0,    r: 14, flying: false, lives: 1, col: '#38bdf8', splits: true },
-        minislime:{ name: 'Mini Slime',    hp: 36,   spd: 84, reward: 6,  armor: 0,    r: 9,  flying: false, lives: 1, col: '#7dd3fc' },
-        phantom: { name: 'Gölge Hayalet',  hp: 95,   spd: 88, reward: 20, armor: 0.1,  r: 13, flying: false, lives: 1, col: '#818cf8', phases: true },
-        ram:     { name: 'Kuşatma Koçbaşı',hp: 310,  spd: 34, reward: 32, armor: 0.32, r: 18, flying: false, lives: 3, col: '#b45309' },
-        golem:   { name: 'Alev Golemi',    hp: 390,  spd: 32, reward: 38, armor: 0.25, r: 19, flying: false, lives: 2, col: '#f97316', fireImm: true },
-        boss_dragon:   { name: 'KADİM EJDERHA',   hp: 1150, spd: 36, reward: 130, armor: 0.2,  r: 25, flying: true,  lives: 5, col: '#ef4444', boss: true },
-        boss_titan:    { name: 'DEMİR TİTAN',     hp: 1750, spd: 28, reward: 160, armor: 0.35, r: 27, flying: false, lives: 6, col: '#64748b', boss: true },
-        boss_overlord: { name: 'KIYAMET LORDU',   hp: 2550, spd: 32, reward: 220, armor: 0.28, r: 28, flying: false, lives: 8, col: '#c026d3', boss: true }
-    };
-
-    const PRIOS = [
-        { id: 'first', label: 'İlk' },
-        { id: 'strong', label: 'Güçlü' },
-        { id: 'close', label: 'Yakın' },
-        { id: 'flying', label: 'Uçan' }
-    ];
-
     function getStars() {
-        try { return JSON.parse(localStorage.getItem('as_td2d_stars') || '{}'); } catch (e) { return {}; }
+        try { return JSON.parse(localStorage.getItem('as_td3d_stars') || '{}'); } catch (e) { return {}; }
     }
     function saveStar(mapId, stars) {
         const cur = getStars();
         if ((cur[mapId] || 0) < stars) {
             cur[mapId] = stars;
-            try { localStorage.setItem('as_td2d_stars', JSON.stringify(cur)); } catch (e) {}
+            try { localStorage.setItem('as_td3d_stars', JSON.stringify(cur)); } catch (e) {}
         }
     }
     function getUnlocked() {
-        try { return Math.max(1, parseInt(localStorage.getItem('as_td2d_unlocked') || '1', 10) || 1); } catch (e) { return 1; }
+        try { return Math.max(1, parseInt(localStorage.getItem('as_td3d_unlocked') || '1', 10) || 1); } catch (e) { return 1; }
     }
     function saveUnlocked(n) {
-        try { localStorage.setItem('as_td2d_unlocked', String(Math.max(getUnlocked(), Math.min(8, n)))); } catch (e) {}
+        try { localStorage.setItem('as_td3d_unlocked', String(Math.max(getUnlocked(), Math.min(8, n)))); } catch (e) {}
     }
 
-    function createTowerDefense2D(canvas, dockEl) {
+    function createDungeonTD(canvas, dockEl) {
+        const D = window.TD2D_DATA;
+        const { TILE, COLS, ROWS, W, H, MODES, MAPS, HEROES, TOWERS, MOBS } = D;
         const ctx = canvas.getContext('2d');
         canvas.width = W;
         canvas.height = H;
 
-        // Offscreen static map cache
         const mapCache = document.createElement('canvas');
         mapCache.width = W;
         mapCache.height = H;
         const mctx = mapCache.getContext('2d');
 
+        // Screen state: 'title' | 'mapselect' | 'playing'
+        let screen = 'title';
+        let freeUnlockAll = false;
         let mapIdx = 0;
+        let modeId = 'normal';
+        let heroId = 'vanguard';
+
+        // Map & Battle state
         let pathSet = new Set();
         let waypoints = [];
-        let towers = [];
-        let soldiers = [];
-        let mobs = [];
-        let projs = [];
-        let beams = [];
-        let particles = [];
-        let floatTexts = [];
-        let burnZones = [];
+        let torches = [];
+        let towers = [], soldiers = [], mobs = [], projs = [], beams = [];
+        let particles = [], shockwaves = [], craters = [], floatTexts = [], burnZones = [], snowFlakes = [];
+        let hero = null;
+        let activeJet = null;
+        let nextJetWave = 2;
 
-        let gold = 240, lives = 20, score = 0, wave = 0;
+        let gold = 280, lives = 20, score = 0, wave = 0, totalKills = 0;
         let waveActive = false, spawnQueue = [], spawnCd = 0;
-        let speedMul = 1, paused = false, over = false, autoWave = false;
+        let speedMul = 1, paused = false, over = false, victory = false, autoWave = false;
         let buildType = 'archer';
         let selTower = null;
         let hoverTile = null;
-        let activeSkill = null; // 'meteor' | null
-        let meteorCd = 0, freezeCd = 0;
-        let statusMsg = 'Harita üzerindeki boş alanlara tıklayıp 2D kule kur, Lv3 sonrası EVRİM seç!';
-        let rafId = 0, lastTs = 0, animTime = 0, shakeTimer = 0;
+        let activeAction = null; // 'meteor' | 'moveHero' | null
+        let meteorCd = 0, freezeCd = 0, ultCd = 0;
+        let bannerText = '', bannerCol = '#fbbf24', bannerTimer = 0;
+        let statusMsg = 'Zindan kapıları açıldı! Boş taş karelere kule yerleştir.';
+        let rafId = 0, lastTs = 0, animT = 0, shakeT = 0;
+
+        // Ambient menu embers
+        const embers = Array.from({ length: 48 }, () => ({
+            x: Math.random() * W, y: Math.random() * H,
+            vy: -18 - Math.random() * 35, vx: (Math.random() - 0.5) * 20,
+            sz: 1.5 + Math.random() * 3, col: Math.random() < 0.6 ? '#f97316' : '#fbbf24'
+        }));
 
         const SFX = () => (window.ArcadeEngine && window.ArcadeEngine.sfx) || {};
 
-        function seededRand(seed) {
-            let s = seed % 2147483647;
-            if (s <= 0) s += 2147483646;
-            return () => (s = s * 16807 % 2147483647) / 2147483647;
+        function showBanner(text, col, dur) {
+            bannerText = text; bannerCol = col || '#fbbf24'; bannerTimer = dur || 3.2;
+        }
+
+        function addFx(x, y, col, n, spd) {
+            if (particles.length > 360) return;
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = (35 + Math.random() * 130) * (spd || 1);
+                particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.4, maxLife: 0.85, col, sz: 2 + Math.random() * 3.5 });
+            }
+        }
+
+        function addShockwave(x, y, maxR, col, lw) {
+            shockwaves.push({ x, y, r: 8, maxR, col, lw: lw || 3.5, life: 0.42, maxLife: 0.42 });
+        }
+
+        function addCrater(x, y, r) {
+            craters.push({ x, y, r, life: 14 });
+            if (craters.length > 26) craters.shift();
+        }
+
+        function addFloat(x, y, text, col) {
+            floatTexts.push({ x, y, text, col, life: 0.95 });
         }
 
         function buildPathData(map) {
             pathSet = new Set();
             waypoints = map.path.map(([c, r]) => ({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, c, r }));
             for (let i = 0; i < map.path.length - 1; i++) {
-                const [c1, r1] = map.path[i];
-                const [c2, r2] = map.path[i + 1];
+                const [c1, r1] = map.path[i], [c2, r2] = map.path[i + 1];
                 const dc = Math.sign(c2 - c1), dr = Math.sign(r2 - r1);
                 let c = c1, r = r1;
                 pathSet.add(c + ',' + r);
-                while (c !== c2 || r !== r2) {
-                    c += dc; r += dr;
-                    pathSet.add(c + ',' + r);
-                }
+                while (c !== c2 || r !== r2) { c += dc; r += dr; pathSet.add(c + ',' + r); }
             }
-        }
-
-        function bakeTerrain(map) {
-            const rnd = seededRand((map.id + 1) * 9173);
-            // Base terrain gradient
-            const grad = mctx.createLinearGradient(0, 0, W, H);
-            grad.addColorStop(0, map.bg1);
-            grad.addColorStop(1, map.bg2);
-            mctx.fillStyle = grad;
-            mctx.fillRect(0, 0, W, H);
-
-            // Subtle checkerboard tile texture + biome details
-            for (let r = 0; r < ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    const x = c * TILE, y = r * TILE;
-                    if ((c + r) % 2 === 0) {
-                        mctx.fillStyle = 'rgba(255,255,255,0.025)';
-                        mctx.fillRect(x, y, TILE, TILE);
-                    }
-                    if (!pathSet.has(c + ',' + r)) {
-                        // Subtle buildable tile corner markers
-                        mctx.strokeStyle = 'rgba(255,255,255,0.05)';
-                        mctx.lineWidth = 1;
-                        mctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
-                        // Ground details (grass tufts, pebbles, cracks, circuits)
-                        for (let d = 0; d < 3; d++) {
-                            const dx = x + 8 + rnd() * (TILE - 16);
-                            const dy = y + 8 + rnd() * (TILE - 16);
-                            if (map.theme === 'forest') {
-                                mctx.fillStyle = 'rgba(52,211,153,0.16)';
-                                mctx.beginPath(); mctx.arc(dx, dy, 2 + rnd() * 2.5, 0, Math.PI * 2); mctx.fill();
-                            } else if (map.theme === 'desert') {
-                                mctx.fillStyle = 'rgba(253,224,71,0.14)';
-                                mctx.fillRect(dx, dy, 6, 2);
-                            } else if (map.theme === 'ice') {
-                                mctx.strokeStyle = 'rgba(186,230,253,0.2)';
-                                mctx.beginPath(); mctx.moveTo(dx, dy); mctx.lineTo(dx + 7, dy + 4); mctx.stroke();
-                            } else if (map.theme === 'lava' || map.theme === 'obsidian') {
-                                mctx.strokeStyle = 'rgba(249,115,22,0.22)';
-                                mctx.beginPath(); mctx.moveTo(dx, dy); mctx.lineTo(dx + 8, dy - 4); mctx.stroke();
-                            } else if (map.theme === 'cyber') {
-                                mctx.strokeStyle = 'rgba(56,189,248,0.16)';
-                                mctx.beginPath(); mctx.moveTo(dx, dy); mctx.lineTo(dx + 10, dy); mctx.lineTo(dx + 10, dy + 6); mctx.stroke();
-                            } else if (map.theme === 'swamp') {
-                                mctx.fillStyle = 'rgba(132,204,22,0.14)';
-                                mctx.beginPath(); mctx.ellipse(dx, dy, 6, 3.5, 0, 0, Math.PI * 2); mctx.fill();
-                            } else {
-                                mctx.fillStyle = 'rgba(192,132,252,0.16)';
-                                mctx.fillRect(dx, dy, 4, 4);
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Road rendering (outer curb + main road + cobble highlights + dashed center)
-            mctx.save();
-            mctx.lineCap = 'round';
-            mctx.lineJoin = 'round';
-            const traceRoad = () => {
-                mctx.beginPath();
-                waypoints.forEach((p, i) => i === 0 ? mctx.moveTo(p.x, p.y) : mctx.lineTo(p.x, p.y));
-            };
-            // Drop shadow
-            traceRoad(); mctx.strokeStyle = 'rgba(0,0,0,0.45)'; mctx.lineWidth = 46; mctx.stroke();
-            // Curb
-            traceRoad(); mctx.strokeStyle = map.roadEdge; mctx.lineWidth = 42; mctx.stroke();
-            // Main surface
-            traceRoad(); mctx.strokeStyle = map.road; mctx.lineWidth = 34; mctx.stroke();
-            // Subtle center guide
-            traceRoad();
-            mctx.setLineDash([8, 12]);
-            mctx.strokeStyle = 'rgba(255,255,255,0.18)';
-            mctx.lineWidth = 2;
-            mctx.stroke();
-            mctx.setLineDash([]);
-            mctx.restore();
-
-            // Cobblestones along path tiles
-            pathSet.forEach(key => {
-                const [c, r] = key.split(',').map(Number);
-                for (let k = 0; k < 4; k++) {
-                    const sx = c * TILE + 14 + rnd() * 32;
-                    const sy = r * TILE + 14 + rnd() * 32;
-                    mctx.fillStyle = 'rgba(0,0,0,0.12)';
-                    mctx.beginPath(); mctx.ellipse(sx, sy, 4 + rnd() * 3, 2.5, rnd(), 0, Math.PI * 2); mctx.fill();
-                }
-            });
-
-            // Decorative 2D environmental props on corner/edge non-path tiles (kept small so tiles stay buildable & clear!)
-            for (let r = 0; r < ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    if (pathSet.has(c + ',' + r)) continue;
-                    if (rnd() > 0.32) continue;
-                    const px = c * TILE + (rnd() < 0.5 ? 11 : TILE - 11);
-                    const py = r * TILE + (rnd() < 0.5 ? 11 : TILE - 11);
-                    drawBiomeProp(mctx, map.theme, px, py, rnd);
-                }
-            }
-
-            // Spawn Portal (Start)
-            const sp = waypoints[0];
-            mctx.save();
-            mctx.fillStyle = 'rgba(239,68,68,0.28)';
-            mctx.beginPath(); mctx.arc(sp.x, sp.y, 24, 0, Math.PI * 2); mctx.fill();
-            mctx.strokeStyle = '#ef4444'; mctx.lineWidth = 3;
-            mctx.beginPath(); mctx.arc(sp.x, sp.y, 17, 0, Math.PI * 2); mctx.stroke();
-            mctx.fillStyle = '#450a0a';
-            mctx.beginPath(); mctx.arc(sp.x, sp.y, 12, 0, Math.PI * 2); mctx.fill();
-            mctx.restore();
-
-            // Castle Fortress (Exit)
-            const ep = waypoints[waypoints.length - 1];
-            drawCastle(mctx, ep.x, ep.y, map.accent);
-        }
-
-        function drawBiomeProp(c, theme, x, y, rnd) {
-            c.save();
-            // Ground shadow
-            c.fillStyle = 'rgba(0,0,0,0.3)';
-            c.beginPath(); c.ellipse(x + 2, y + 6, 9, 4, 0, 0, Math.PI * 2); c.fill();
-            if (theme === 'forest' || theme === 'swamp') {
-                // Layered 2D Pine Tree
-                c.fillStyle = '#5c3a21';
-                c.fillRect(x - 2, y, 4, 6);
-                c.fillStyle = theme === 'swamp' ? '#365314' : '#15803d';
-                c.beginPath(); c.moveTo(x, y - 13); c.lineTo(x - 9, y + 2); c.lineTo(x + 9, y + 2); c.closePath(); c.fill();
-                c.fillStyle = theme === 'swamp' ? '#4d7c0f' : '#22c55e';
-                c.beginPath(); c.moveTo(x, y - 16); c.lineTo(x - 6, y - 4); c.lineTo(x + 6, y - 4); c.closePath(); c.fill();
-            } else if (theme === 'desert') {
-                // Cactus or Boulder
-                if (rnd() < 0.5) {
-                    c.fillStyle = '#15803d';
-                    c.fillRect(x - 2.5, y - 9, 5, 14);
-                    c.fillRect(x - 7, y - 5, 5, 3);
-                    c.fillRect(x + 2, y - 7, 5, 3);
-                } else {
-                    c.fillStyle = '#a16207';
-                    c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill();
-                }
-            } else if (theme === 'ice') {
-                // Ice crystal spire
-                c.fillStyle = '#7dd3fc';
-                c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x + 6, y + 2); c.lineTo(x, y + 5); c.lineTo(x - 6, y + 2); c.closePath(); c.fill();
-                c.fillStyle = '#e0f2fe';
-                c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x + 2, y + 3); c.lineTo(x - 4, y + 2); c.closePath(); c.fill();
-            } else if (theme === 'lava' || theme === 'obsidian') {
-                // Volcanic rock with magma glow
-                c.fillStyle = '#292524';
-                c.beginPath(); c.moveTo(x - 7, y + 5); c.lineTo(x - 4, y - 6); c.lineTo(x + 5, y - 4); c.lineTo(x + 8, y + 5); c.closePath(); c.fill();
-                c.fillStyle = '#f97316';
-                c.fillRect(x - 2, y - 2, 4, 2);
-            } else if (theme === 'crystal') {
-                c.fillStyle = '#a855f7';
-                c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x + 5, y + 4); c.lineTo(x - 5, y + 4); c.closePath(); c.fill();
-                c.fillStyle = '#f3e8ff';
-                c.fillRect(x - 1, y - 8, 2, 7);
-            } else {
-                // Cyber pylon
-                c.fillStyle = '#334155';
-                c.fillRect(x - 5, y - 7, 10, 12);
-                c.fillStyle = '#38bdf8';
-                c.fillRect(x - 3, y - 5, 6, 2);
-            }
-            c.restore();
-        }
-
-        function drawCastle(c, x, y, accent) {
-            c.save();
-            // Shadow
-            c.fillStyle = 'rgba(0,0,0,0.45)';
-            c.beginPath(); c.ellipse(x, y + 18, 24, 9, 0, 0, Math.PI * 2); c.fill();
-            // Main stone keep
-            c.fillStyle = '#475569';
-            c.fillRect(x - 18, y - 12, 36, 28);
-            // Side turrets
-            c.fillStyle = '#64748b';
-            c.fillRect(x - 23, y - 19, 11, 35);
-            c.fillRect(x + 12, y - 19, 11, 35);
-            // Battlements
-            c.fillStyle = '#94a3b8';
-            for (let i = -22; i <= 16; i += 8) c.fillRect(x + i, y - 23, 5, 5);
-            // Arched gate
-            c.fillStyle = '#0f172a';
-            c.beginPath(); c.arc(x, y + 6, 8, Math.PI, 0); c.lineTo(x + 8, y + 16); c.lineTo(x - 8, y + 16); c.closePath(); c.fill();
-            // Glowing pennant flag
-            c.strokeStyle = '#e2e8f0'; c.lineWidth = 2;
-            c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x, y - 29); c.stroke();
-            c.fillStyle = accent;
-            c.beginPath(); c.moveTo(x, y - 29); c.lineTo(x + 14, y - 24); c.lineTo(x, y - 19); c.closePath(); c.fill();
-            c.restore();
         }
 
         function nearestRoadPoint(tx, ty) {
@@ -400,118 +125,185 @@
             return best;
         }
 
-        function loadMap(idx) {
-            mapIdx = Math.max(0, Math.min(MAPS.length - 1, idx));
+        function startMatch() {
             const map = MAPS[mapIdx];
+            const mode = MODES[modeId];
+            const hDef = HEROES[heroId];
+            screen = 'playing';
             buildPathData(map);
-            bakeTerrain(map);
+            torches = D.bakeDungeonMap(mctx, map, pathSet, waypoints);
+
             towers = []; soldiers = []; mobs = []; projs = []; beams = [];
-            particles = []; floatTexts = []; burnZones = [];
-            gold = map.gold; lives = map.lives; wave = 0; score = 0;
+            particles = []; shockwaves = []; craters = []; floatTexts = []; burnZones = []; snowFlakes = [];
+            activeJet = null;
+            nextJetWave = 2 + Math.floor(Math.random() * 2); // 2 or 3
+
+            gold = Math.round(map.gold * mode.goldMul);
+            lives = mode.lives;
+            score = 0; wave = 0; totalKills = 0;
             waveActive = false; spawnQueue = []; spawnCd = 0;
-            selTower = null; activeSkill = null; meteorCd = 0; freezeCd = 0;
-            over = false; paused = false;
-            statusMsg = map.name + ' hazır! Boş bir kareye kule yerleştir ve Dalgayı Başlat.';
-            renderDock();
-            pushHud();
-        }
+            selTower = null; activeAction = null;
+            meteorCd = 0; freezeCd = 0; ultCd = 0;
+            paused = false; over = false; victory = false;
 
-        function buildWaveQueue(wNum) {
-            const map = MAPS[mapIdx];
-            const scale = 1 + mapIdx * 0.24 + (wNum - 1) * 0.22;
-            const q = [];
-            const push = (type, n, gap) => { for (let i = 0; i < n; i++) q.push({ type, scale, gap: gap || 0.72 }); };
+            const midWp = waypoints[Math.min(waypoints.length - 2, 2)] || waypoints[0];
+            hero = {
+                id: hDef.id, name: hDef.name, col: hDef.col,
+                x: midWp.x, y: midWp.y, tx: midWp.x, ty: midWp.y,
+                lvl: 1, xp: 0, hp: hDef.hp, maxHp: hDef.hp,
+                dmg: hDef.dmg, range: hDef.range, rate: hDef.rate, spd: hDef.spd,
+                melee: hDef.melee, splash: hDef.splash || 0, crit: hDef.crit || 0.12,
+                cd: 0, deadCd: 0, swing: 0
+            };
 
-            if (wNum === 1) {
-                push('goblin', 8, 0.75); push('orc', 3, 0.9);
-            } else if (wNum === 2) {
-                push('goblin', 7, 0.6); push('orc', 5, 0.85); push('slime', 3, 1.0);
-            } else if (wNum === 3) {
-                push('knight', 4, 1.0); push('wyvern', 5, 0.75); push('healer', 2, 1.1); push('goblin', 6, 0.5);
-            } else if (wNum === 4) {
-                push('orc', 6, 0.7); push('phantom', 5, 0.65); push('slime', 4, 0.9); push('knight', 4, 0.95);
-            } else if (wNum === 5) {
-                push('ram', 2, 1.6); push('healer', 3, 0.9); push('wyvern', 6, 0.65); push('knight', 5, 0.85);
-                if (wNum === Math.floor(map.waves / 2) || wNum === 5) push('boss_dragon', 1, 2.0);
-            } else if (wNum < map.waves) {
-                push('golem', 2 + Math.floor(wNum / 3), 1.4);
-                push('phantom', 6, 0.55);
-                push('healer', 3, 0.9);
-                push('wyvern', 6, 0.6);
-                push('slime', 5, 0.8);
-                push('ram', 2, 1.4);
-            } else {
-                // Final Wave with Epic Boss!
-                push('knight', 6, 0.75);
-                push('healer', 4, 0.85);
-                push('golem', 3, 1.3);
-                push('wyvern', 7, 0.55);
-                const bossType = mapIdx < 3 ? 'boss_dragon' : (mapIdx < 6 ? 'boss_titan' : 'boss_overlord');
-                push(bossType, 1, 2.2);
-                push('phantom', 6, 0.5);
-            }
-            return q;
-        }
-
-        function startWave() {
-            const map = MAPS[mapIdx];
-            if (waveActive || over || wave >= map.waves) return;
-            wave++;
-            waveActive = true;
-            spawnQueue = buildWaveQueue(wave);
-            spawnCd = 0.2;
-            statusMsg = 'Dalga ' + wave + '/' + map.waves + ' başladı! (' + spawnQueue.length + ' düşman)';
+            showBanner(map.code + ': ' + map.name.toUpperCase() + ' [' + mode.name.toUpperCase() + ']', map.accent, 3.0);
+            statusMsg = 'Kule kur (Füze/Okçu/Buz/Topçu/Tesla/Kışla) • Sağ tıkla Kahramanı taşı!';
             if (SFX().powerup) SFX().powerup();
             renderDock();
             pushHud();
         }
 
-        function spawnMob(type, scale, wpIdx, xOverride, yOverride) {
-            const def = MOB_DEFS[type];
+        // ---- 20-MOB PROGRESSIVE LONG WAVE GENERATOR (15-35+ & ENDLESS!) ----
+        function buildWaveQueue(wNum) {
+            const map = MAPS[mapIdx];
+            const mode = MODES[modeId];
+            const baseScale = (1 + mapIdx * 0.22 + (wNum - 1) * 0.14) * mode.hpMul;
+            const endlessBoost = mode.endless && wNum > 20 ? Math.pow(1.06, wNum - 20) : 1;
+            const scale = baseScale * endlessBoost;
+            const q = [];
+            const push = (type, n, gap) => { for (let i = 0; i < n; i++) q.push({ type, scale, gap: gap || 0.58 }); };
+
+            const isFinal = !mode.endless && wNum >= map.waves;
+            const isMiniBoss = wNum > 0 && wNum % 5 === 0 && !isFinal;
+            const isEndlessBoss = mode.endless && wNum % 10 === 0;
+
+            if (wNum === 1) {
+                push('goblin', 10, 0.65); push('skeleton', 5, 0.7);
+            } else if (wNum === 2) {
+                push('skeleton', 8, 0.58); push('orc', 5, 0.8); push('spider', 6, 0.5);
+            } else if (wNum === 3) {
+                push('goblin', 8, 0.45); push('knight', 4, 0.9); push('slime', 4, 0.85); push('wyvern', 5, 0.65);
+            } else if (wNum === 4) {
+                push('spider', 9, 0.42); push('healer', 3, 0.95); push('orc', 7, 0.65); push('imp', 6, 0.5);
+            } else if (isMiniBoss) {
+                push('knight', 5, 0.7); push('healer', 3, 0.85); push('ram', 2, 1.3);
+                push(wNum >= 15 ? 'tank' : 'golem', 2, 1.2);
+                push(wNum >= 20 ? 'boss_lich' : 'boss_phoenix', 1, 2.0);
+                push('phantom', 6, 0.48);
+            } else if (isFinal || isEndlessBoss) {
+                push('juggernaut', 4, 0.8); push('summoner', 3, 0.95); push('vampire', 5, 0.6);
+                push('tank', 3, 1.2); push('gargoyle', 7, 0.55); push('healer', 4, 0.75);
+                push(isEndlessBoss ? (wNum % 20 === 0 ? 'boss_overlord' : 'boss_lich') : map.boss, 1, 2.4);
+                push('bomber', 6, 0.45);
+            } else {
+                // Dynamic rich 20-mob mix scaling with wave number!
+                const earlyPool = ['goblin', 'skeleton', 'orc', 'spider', 'slime', 'imp'];
+                const midPool   = ['knight', 'wyvern', 'healer', 'phantom', 'gargoyle', 'bomber', 'yeti'];
+                const latePool  = ['ram', 'vampire', 'juggernaut', 'golem', 'summoner', 'tank'];
+                const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+                const groups = 3 + Math.min(4, Math.floor(wNum / 5));
+                for (let g = 0; g < groups; g++) {
+                    const tp = (wNum >= 10 && g === 0) ? pick(latePool) : (wNum >= 4 && g % 2 === 1 ? pick(midPool) : pick(earlyPool));
+                    const cnt = (tp === 'tank' || tp === 'golem' || tp === 'ram') ? 2 + Math.floor(wNum / 8) : 5 + Math.floor(wNum / 4);
+                    push(tp, cnt, Math.max(0.32, 0.75 - wNum * 0.015));
+                }
+            }
+            return q;
+        }
+
+        // ---- HİLAL ŞEKLİNDE GEÇEN FÜZE BOMBARDIMAN UÇAĞI (EVERY 2-3 WAVES!) ----
+        function spawnCrescentJet() {
+            const edge = Math.floor(Math.random() * 4);
+            let p0, p1, p2;
+            const rx = 180 + Math.random() * (W - 360);
+            const ry = 140 + Math.random() * (H - 280);
+            if (edge === 0) { // Left -> curving crescent -> Right
+                p0 = { x: -70, y: 80 + Math.random() * (H - 160) };
+                p2 = { x: W + 70, y: 80 + Math.random() * (H - 160) };
+                p1 = { x: W / 2, y: p0.y > H / 2 ? -90 : H + 90 }; // Dramatic crescent curve!
+            } else if (edge === 1) { // Right -> Left crescent
+                p0 = { x: W + 70, y: 80 + Math.random() * (H - 160) };
+                p2 = { x: -70, y: 80 + Math.random() * (H - 160) };
+                p1 = { x: W / 2, y: p0.y > H / 2 ? -90 : H + 90 };
+            } else if (edge === 2) { // Top -> Bottom crescent
+                p0 = { x: rx, y: -70 };
+                p2 = { x: W - rx, y: H + 70 };
+                p1 = { x: rx > W / 2 ? -80 : W + 80, y: H / 2 };
+            } else { // Bottom -> Top crescent
+                p0 = { x: rx, y: H + 70 };
+                p2 = { x: W - rx, y: -70 };
+                p1 = { x: rx > W / 2 ? -80 : W + 80, y: H / 2 };
+            }
+            activeJet = { p0, p1, p2, t: 0, x: p0.x, y: p0.y, angle: 0, dropCd: 0.22, missilesLeft: 8 };
+            showBanner('✈ HAVA DESTEĞİ! UÇAK HİLAL ROTASINDA FÜZE YAĞDIRIYOR!', '#38bdf8', 3.2);
+            if (SFX().powerup) SFX().powerup();
+        }
+
+        function startWave() {
+            const map = MAPS[mapIdx];
+            const mode = MODES[modeId];
+            if (waveActive || over || (!mode.endless && wave >= map.waves)) return;
+            wave++;
+            waveActive = true;
+            spawnQueue = buildWaveQueue(wave);
+            spawnCd = 0.18;
+
+            if (wave >= nextJetWave) {
+                nextJetWave = wave + 2 + Math.floor(Math.random() * 2); // Next in 2–3 waves!
+                setTimeout(() => { if (screen === 'playing' && !over && waveActive) spawnCrescentJet(); }, 1800);
+            }
+
+            const totalW = mode.endless ? '∞' : map.waves;
+            statusMsg = 'Dalga ' + wave + '/' + totalW + ' başladı! (' + spawnQueue.length + ' düşman)';
+            if (SFX().powerup) SFX().powerup();
+            renderDock();
+            pushHud();
+        }
+
+        function spawnMob(type, scale, wpIdx, xOv, yOv) {
+            const def = MOBS[type];
+            if (!def) return;
+            const mode = MODES[modeId];
             const sp = waypoints[wpIdx || 0];
             const maxHp = Math.round(def.hp * scale);
+            const sh = def.shield ? Math.round(def.shield * scale * 0.7) : 0;
             mobs.push({
                 id: Math.random().toString(36).slice(2),
                 type, name: def.name, col: def.col, r: def.r,
-                flying: def.flying, boss: !!def.boss,
-                heals: !!def.heals, splits: !!def.splits, phases: !!def.phases, fireImm: !!def.fireImm,
-                armor: def.armor, lives: def.lives, reward: def.reward,
-                hp: maxHp, maxHp, spd: def.spd,
-                x: xOverride !== undefined ? xOverride : sp.x,
-                y: yOverride !== undefined ? yOverride : sp.y,
+                flying: !!def.flying, boss: !!def.boss,
+                heals: !!def.heals, splits: !!def.splits, phases: !!def.phases,
+                fireImm: !!def.fireImm, frostImm: !!def.frostImm, bomber: !!def.bomber,
+                regen: def.regen || 0, spawns: def.spawns || null, revive: def.revive || 0, revived: false,
+                armor: def.armor || 0, lives: def.lives || 1, reward: def.reward || 10,
+                hp: maxHp, maxHp, shield: sh, maxShield: sh,
+                spd: def.spd * mode.spdMul,
+                x: xOv !== undefined ? xOv : sp.x, y: yOv !== undefined ? yOv : sp.y,
                 wp: (wpIdx || 0) + 1,
                 slowT: 0, slowAmt: 0, freezeT: 0, shredT: 0, burnT: 0, burnDps: 0,
-                healCd: 2.5, phaseCd: 3.5, engagedBy: null, walkPhase: Math.random() * 6,
+                healCd: 2.8, phaseCd: 3.6, spawnMinionCd: 4.5, engagedBy: null, walkPhase: Math.random() * 6,
                 scale
             });
-        }
-
-        function addFx(x, y, col, n, spdMul) {
-            for (let i = 0; i < n; i++) {
-                const a = Math.random() * Math.PI * 2;
-                const sp = (30 + Math.random() * 95) * (spdMul || 1);
-                particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55 + Math.random() * 0.35, maxLife: 0.9, col, sz: 2 + Math.random() * 3 });
+            if (def.boss) {
+                shakeT = 0.4;
+                showBanner('⚠ DEV BOSS GELİYOR: ' + def.name + '!', def.col, 3.6);
+                if (SFX().gameover) SFX().gameover();
             }
-        }
-
-        function addFloat(x, y, text, col) {
-            floatTexts.push({ x, y, text, col, life: 0.95 });
         }
 
         function spawnBarracksSoldiers(t) {
             soldiers = soldiers.filter(s => s.towerId !== t.id);
             const rally = nearestRoadPoint(t.x, t.y);
             const cnt = t.evo ? (TOWERS.barracks.evos[t.evo].count || 3) : (t.lvl >= 2 ? 3 : 2);
-            const hp = t.evo ? TOWERS.barracks.evos[t.evo].soldierHp : (95 + t.lvl * 45);
-            const dmg = t.evo ? TOWERS.barracks.evos[t.evo].dmg : (14 + t.lvl * 8);
-            const rate = t.evo ? TOWERS.barracks.evos[t.evo].rate : 0.85;
+            const hp = t.evo ? TOWERS.barracks.evos[t.evo].soldierHp : (110 + t.lvl * 55);
+            const dmg = t.evo ? TOWERS.barracks.evos[t.evo].dmg : (16 + t.lvl * 9);
+            const rate = t.evo ? TOWERS.barracks.evos[t.evo].rate : 0.8;
             for (let i = 0; i < cnt; i++) {
                 const ang = (i / cnt) * Math.PI * 2;
                 soldiers.push({
-                    towerId: t.id, evo: t.evo, lvl: t.lvl,
-                    rx: rally.x + Math.cos(ang) * 14, ry: rally.y + Math.sin(ang) * 14,
-                    x: rally.x + Math.cos(ang) * 14, y: rally.y + Math.sin(ang) * 14,
-                    hp, maxHp: hp, dmg, rate, cd: 0, deadCd: 0, target: null, swing: 0
+                    towerId: t.id, evo: t.evo,
+                    rx: rally.x + Math.cos(ang) * 16, ry: rally.y + Math.sin(ang) * 16,
+                    x: rally.x + Math.cos(ang) * 16, y: rally.y + Math.sin(ang) * 16,
+                    hp, maxHp: hp, dmg, rate, cd: 0, deadCd: 0, stunT: 0, target: null, swing: 0
                 });
             }
         }
@@ -519,183 +311,133 @@
         function damageMob(m, rawDmg, kind, tower) {
             if (!m || m.hp <= 0) return;
             let dmg = rawDmg;
-            // Armor calculation (magic/tesla/burn ignores armor)
             if (kind === 'arrow' || kind === 'melee') {
-                const effArmor = Math.max(0, m.armor - (m.shredT > 0 ? 0.35 : 0));
+                const effArmor = Math.max(0, m.armor - (m.shredT > 0 ? 0.40 : 0));
                 dmg *= (1 - effArmor);
-            } else if (kind === 'cannon') {
-                const effArmor = Math.max(0, m.armor * 0.45 - (m.shredT > 0 ? 0.2 : 0));
+            } else if (kind === 'cannon' || kind === 'missile') {
+                const effArmor = Math.max(0, m.armor * 0.38 - (m.shredT > 0 ? 0.2 : 0));
                 dmg *= (1 - effArmor);
             }
-            if (m.shredT > 0) dmg *= 1.25;
+            if (m.shredT > 0) dmg *= 1.3;
             dmg = Math.max(1, Math.round(dmg));
-            m.hp -= dmg;
             if (tower) tower.totalDmg += dmg;
 
+            // Absorb energy shield first
+            if (m.shield > 0) {
+                const abs = Math.min(m.shield, dmg);
+                m.shield -= abs;
+                dmg -= abs;
+            }
+            m.hp -= dmg;
+
             if (m.hp <= 0) {
+                // MULTI-PHASE BOSS REBIRTH!!
+                if (m.revive > 0 && !m.revived) {
+                    m.revived = true;
+                    m.hp = Math.round(m.maxHp * m.revive);
+                    m.shield = Math.round(m.maxShield * 0.85);
+                    m.spd *= 1.28;
+                    shakeT = 0.55;
+                    addShockwave(m.x, m.y, 130, '#fbbf24', 6);
+                    addFx(m.x, m.y, '#fbbf24', 36, 1.8);
+                    showBanner('🔥 ' + m.name + ' ÖLÜMDEN DİRİLDİ! FAZ 2 BAŞLADI!', '#fbbf24', 3.8);
+                    if (SFX().clear) SFX().clear(3);
+                    // Spawn escort pack on rebirth!
+                    for (let k = 0; k < 3; k++) {
+                        spawnMob(m.spawns || 'skeleton', m.scale * 0.8, Math.max(0, m.wp - 1), m.x + (k - 1) * 22, m.y + (Math.random() - 0.5) * 18);
+                    }
+                    return;
+                }
+
+                // True death
+                const mode = MODES[modeId];
                 gold += m.reward;
-                score += m.reward * 12;
+                score += Math.round(m.reward * 14 * mode.scoreMul);
+                totalKills++;
                 if (tower) tower.kills++;
-                addFx(m.x, m.y, m.col, m.boss ? 28 : 10, m.boss ? 1.5 : 1);
+
+                // Hero XP gain
+                if (hero && hero.lvl < 10) {
+                    hero.xp += m.boss ? 90 : 8;
+                    if (hero.xp >= hero.lvl * 35) {
+                        hero.xp = 0; hero.lvl++;
+                        hero.maxHp = Math.round(hero.maxHp * 1.18);
+                        hero.hp = hero.maxHp;
+                        hero.dmg = Math.round(hero.dmg * 1.22);
+                        addShockwave(hero.x, hero.y, 65, '#fbbf24', 3);
+                        addFloat(hero.x, hero.y - 26, 'KAHRAMAN Lv' + hero.lvl + '!', '#fbbf24');
+                    }
+                }
+
+                addFx(m.x, m.y, m.col, m.boss ? 42 : 12, m.boss ? 1.8 : 1.0);
+                if (m.boss) { addShockwave(m.x, m.y, 145, m.col, 6); shakeT = 0.45; }
                 addFloat(m.x, m.y - 12, '+' + m.reward + 'g', '#fbbf24');
+
                 if (m.splits) {
                     spawnMob('minislime', m.scale, Math.max(0, m.wp - 1), m.x - 10, m.y - 6);
                     spawnMob('minislime', m.scale, Math.max(0, m.wp - 1), m.x + 10, m.y + 6);
                 }
-                if (m.boss && SFX().clear) SFX().clear(3);
-            }
-        }
-
-        function placeOrSelect(cx, cy) {
-            if (over) return;
-            if (activeSkill === 'meteor' && meteorCd <= 0) {
-                activeSkill = null;
-                meteorCd = 22;
-                shakeTimer = 0.35;
-                if (SFX().hit) SFX().hit();
-                for (let k = 0; k < 3; k++) {
-                    const mx = cx + (Math.random() - 0.5) * 65;
-                    const my = cy + (Math.random() - 0.5) * 65;
-                    addFx(mx, my, '#f97316', 22, 1.6);
-                    burnZones.push({ x: mx, y: my, r: 58, dps: 36, life: 4.5 });
-                    mobs.forEach(m => {
-                        if (Math.hypot(m.x - mx, m.y - my) <= 86) {
-                            damageMob(m, 145 + mapIdx * 28, 'magic', null);
-                        }
-                    });
+                if (m.bomber) {
+                    addShockwave(m.x, m.y, 58, '#facc15', 3);
+                    soldiers.forEach(s => { if (Math.hypot(s.x - m.x, s.y - m.y) <= 65) s.stunT = 2.0; });
                 }
-                addFloat(cx, cy - 20, 'METEOR YAĞMURU!', '#f97316');
-                statusMsg = 'Meteor Yağmuru isabet etti!';
-                renderDock();
-                return;
             }
-
-            const col = Math.floor(cx / TILE), row = Math.floor(cy / TILE);
-            if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
-
-            const existing = towers.find(t => t.col === col && t.row === row);
-            if (existing) {
-                selTower = existing;
-                statusMsg = existing.name + ' (Lv' + existing.lvl + (existing.evo ? ' ★EVRİM' : '') + ') seçildi.';
-                renderDock();
-                return;
-            }
-
-            if (pathSet.has(col + ',' + row)) {
-                statusMsg = 'Yol üzerine kule kurulamaz; yol kenarındaki boş kareleri seç.';
-                selTower = null;
-                renderDock();
-                return;
-            }
-
-            const def = TOWERS[buildType];
-            if (gold < def.cost) {
-                statusMsg = def.name + ' için ' + def.cost + ' Altın gerekli!';
-                renderDock();
-                return;
-            }
-
-            gold -= def.cost;
-            const t = {
-                id: Math.random().toString(36).slice(2),
-                type: def.id, name: def.name, col, row,
-                x: col * TILE + TILE / 2, y: row * TILE + TILE / 2,
-                lvl: 1, evo: null, invested: def.cost,
-                range: def.range, dmg: def.dmg, rate: def.rate,
-                splash: def.splash || 0, slow: def.slow || 0, chain: def.chain || 0,
-                crit: 0, freeze: 0, shred: 0, burn: 0, multi: 1, ramp: false,
-                color: def.color, prio: 'first',
-                cd: 0, angle: 0, recoil: 0, kills: 0, totalDmg: 0,
-                beamTargetId: null, beamRamp: 1
-            };
-            towers.push(t);
-            selTower = t;
-            if (t.type === 'barracks') spawnBarracksSoldiers(t);
-            addFx(t.x, t.y, t.color, 12, 0.9);
-            if (SFX().drop) SFX().drop();
-            statusMsg = def.name + ' kuruldu! Tıklayarak Lv3 ve Evrim yapabilirsin.';
-            renderDock();
-            pushHud();
         }
 
-        function upgradeSelected() {
-            if (!selTower || selTower.lvl >= 3) return;
-            const cost = Math.round(TOWERS[selTower.type].cost * (selTower.lvl === 1 ? 0.85 : 1.35));
-            if (gold < cost) { statusMsg = 'Yükseltme için ' + cost + 'g gerekli!'; renderDock(); return; }
-            gold -= cost;
-            selTower.invested += cost;
-            selTower.lvl++;
-            selTower.dmg = Math.round(selTower.dmg * 1.48);
-            selTower.range = Math.round(selTower.range + 16);
-            selTower.rate = Math.max(0.14, +(selTower.rate * 0.88).toFixed(2));
-            if (selTower.chain) selTower.chain++;
-            if (selTower.slow) selTower.slow = Math.min(0.62, selTower.slow + 0.06);
-            if (selTower.type === 'barracks') spawnBarracksSoldiers(selTower);
-            addFx(selTower.x, selTower.y, '#fbbf24', 16, 1.1);
-            addFloat(selTower.x, selTower.y - 20, 'LEVEL ' + selTower.lvl + '!', '#fbbf24');
-            if (SFX().bonus) SFX().bonus();
-            statusMsg = selTower.name + ' Lv' + selTower.lvl + ' oldu!' + (selTower.lvl === 3 ? ' Artık TIER-4 EVRİM seçebilirsin!' : '');
-            renderDock();
-            pushHud();
-        }
-
-        function evolveSelected(evoKey) {
-            if (!selTower || selTower.lvl < 3 || selTower.evo) return;
-            const evo = TOWERS[selTower.type].evos[evoKey];
-            if (!evo) return;
-            if (gold < evo.cost) { statusMsg = evo.name + ' evrimi için ' + evo.cost + 'g gerekli!'; renderDock(); return; }
-            gold -= evo.cost;
-            selTower.invested += evo.cost;
-            selTower.evo = evoKey;
-            selTower.name = evo.name;
-            selTower.color = evo.color;
-            selTower.range = evo.range;
-            selTower.dmg = evo.dmg;
-            selTower.rate = evo.rate;
-            selTower.splash = evo.splash || 0;
-            selTower.slow = evo.slow || 0;
-            selTower.freeze = evo.freeze || 0;
-            selTower.shred = evo.shred || 0;
-            selTower.burn = evo.burn || 0;
-            selTower.chain = evo.chain || 0;
-            selTower.crit = evo.crit || 0;
-            selTower.multi = evo.multi || 1;
-            selTower.ramp = !!evo.ramp;
-            if (selTower.type === 'barracks') spawnBarracksSoldiers(selTower);
-            shakeTimer = 0.2;
-            addFx(selTower.x, selTower.y, evo.color, 26, 1.4);
-            addFloat(selTower.x, selTower.y - 24, '★ EVRİM: ' + evo.name.toUpperCase(), evo.color);
+        function triggerHeroUlt() {
+            if (!hero || hero.deadCd > 0 || ultCd > 0 || over) return;
+            const hDef = HEROES[heroId];
+            ultCd = hDef.ultCd;
+            shakeT = 0.35;
             if (SFX().clear) SFX().clear(3);
-            statusMsg = 'EVRİM TAMAMLANDI: ' + evo.name + ' aktif!';
-            renderDock();
-            pushHud();
-        }
+            showBanner('⚡ KAHRAMAN ULTİSİ: ' + hDef.ultName.toUpperCase() + '!', hDef.col, 2.5);
 
-        function sellSelected() {
-            if (!selTower) return;
-            const refund = Math.round(selTower.invested * 0.75);
-            gold += refund;
-            soldiers = soldiers.filter(s => s.towerId !== selTower.id);
-            towers = towers.filter(t => t !== selTower);
-            addFloat(selTower.x, selTower.y - 10, '+' + refund + 'g', '#34d399');
-            selTower = null;
-            if (SFX().eat) SFX().eat();
+            if (hero.id === 'vanguard') {
+                hero.hp = hero.maxHp;
+                addShockwave(hero.x, hero.y, 155, '#38bdf8', 5);
+                addFx(hero.x, hero.y, '#38bdf8', 32, 1.5);
+                mobs.forEach(m => {
+                    if (Math.hypot(m.x - hero.x, m.y - hero.y) <= 165) {
+                        damageMob(m, 220 + hero.lvl * 45, 'magic', null);
+                        if (!m.boss) m.freezeT = Math.max(m.freezeT, 2.0);
+                    }
+                });
+            } else if (hero.id === 'pyro') {
+                for (let k = 0; k < 5; k++) {
+                    const ang = (k / 5) * Math.PI * 2;
+                    const tx = hero.x + Math.cos(ang) * 95, ty = hero.y + Math.sin(ang) * 95;
+                    addShockwave(tx, ty, 85, '#f97316', 4);
+                    addFx(tx, ty, '#f97316', 18, 1.4);
+                    addCrater(tx, ty, 24);
+                    burnZones.push({ x: tx, y: ty, r: 64, dps: 45 + hero.lvl * 8, life: 5.5 });
+                    mobs.forEach(m => { if (Math.hypot(m.x - tx, m.y - ty) <= 95) damageMob(m, 160 + hero.lvl * 30, 'magic', null); });
+                }
+            } else {
+                const liveMobs = mobs.filter(m => m.hp > 0);
+                for (let k = 0; k < 18; k++) {
+                    const tgt = liveMobs[k % Math.max(1, liveMobs.length)];
+                    if (!tgt) break;
+                    projs.push({ x: hero.x, y: hero.y, target: tgt, spd: 680, dmg: 75 + hero.lvl * 18, isCrit: true, col: '#34d399', kind: 'arrow', splash: 0, homing: true });
+                }
+            }
             renderDock();
-            pushHud();
         }
 
         function castFreezeSkill() {
             if (freezeCd > 0 || over) return;
             freezeCd = 28;
+            for (let i = 0; i < 90; i++) {
+                snowFlakes.push({ x: Math.random() * W, y: Math.random() * H, vy: 50 + Math.random() * 90, vx: -20 + Math.random() * 40, sz: 2 + Math.random() * 3, life: 3.5 });
+            }
             mobs.forEach(m => {
-                m.freezeT = Math.max(m.freezeT, m.boss ? 1.8 : 3.5);
-                m.slowT = Math.max(m.slowT, 6.0);
+                if (m.frostImm) return;
+                m.freezeT = Math.max(m.freezeT, m.boss ? 1.8 : 3.8);
+                m.slowT = Math.max(m.slowT, 6.5);
                 m.slowAmt = Math.max(m.slowAmt, 0.55);
-                addFx(m.x, m.y, '#7dd3fc', 8, 0.9);
+                addShockwave(m.x, m.y, 35, '#7dd3fc', 2);
             });
-            addFloat(W / 2, H / 2, 'BUZUL FIRTINASI!', '#7dd3fc');
+            showBanner('❄ BUZUL FIRTINASI! TÜM DÜŞMANLAR DONDU!', '#7dd3fc', 2.6);
             if (SFX().powerup) SFX().powerup();
-            statusMsg = 'Buzul Fırtınası tüm düşmanları dondurdu!';
             renderDock();
         }
 
@@ -709,22 +451,169 @@
             return cands[0];
         }
 
-        function update(dt) {
+        function placeOrSelect(cx, cy) {
+            if (over) return;
+
+            if (activeAction === 'moveHero' && hero) {
+                hero.tx = cx; hero.ty = cy;
+                activeAction = null;
+                addShockwave(cx, cy, 28, hero.col, 2);
+                statusMsg = hero.name + ' yeni konuma ilerliyor!';
+                renderDock();
+                return;
+            }
+
+            if (activeAction === 'meteor' && meteorCd <= 0) {
+                activeAction = null;
+                meteorCd = 22;
+                shakeT = 0.45;
+                if (SFX().hit) SFX().hit();
+                for (let k = 0; k < 4; k++) {
+                    const mx = cx + (Math.random() - 0.5) * 85, my = cy + (Math.random() - 0.5) * 85;
+                    addShockwave(mx, my, 98, '#f97316', 5);
+                    addFx(mx, my, '#f97316', 26, 1.6);
+                    addCrater(mx, my, 26);
+                    burnZones.push({ x: mx, y: my, r: 62, dps: 44, life: 5.0 });
+                    mobs.forEach(m => { if (Math.hypot(m.x - mx, m.y - my) <= 95) damageMob(m, 185 + mapIdx * 35, 'magic', null); });
+                }
+                showBanner('☄ METEOR YAĞMURU İSABET ETTİ!', '#f97316', 2.2);
+                renderDock();
+                return;
+            }
+
+            const col = Math.floor(cx / TILE), row = Math.floor(cy / TILE);
+            if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+
+            const existing = towers.find(t => t.col === col && t.row === row);
+            if (existing) { selTower = existing; renderDock(); return; }
+
+            if (pathSet.has(col + ',' + row)) {
+                selTower = null; statusMsg = 'Yol üzerine kule kurulamaz — kenardaki taş karelere tıkla!'; renderDock(); return;
+            }
+
+            const def = TOWERS[buildType];
+            if (gold < def.cost) { statusMsg = def.name + ' için ' + def.cost + 'g gerekli!'; renderDock(); return; }
+
+            gold -= def.cost;
+            const t = {
+                id: Math.random().toString(36).slice(2),
+                type: def.id, name: def.name, col, row,
+                x: col * TILE + TILE / 2, y: row * TILE + TILE / 2,
+                lvl: 1, evo: null, invested: def.cost,
+                range: def.range, dmg: def.dmg, rate: def.rate,
+                splash: def.splash || 0, slow: def.slow || 0, chain: def.chain || 0,
+                crit: 0, freeze: 0, shred: 0, burn: 0, stun: 0, multi: def.multi || 1,
+                airBonus: 1, ramp: false, color: def.color, prio: 'first',
+                cd: 0, angle: 0, recoil: 0, kills: 0, totalDmg: 0, beamTargetId: null, beamRamp: 1
+            };
+            towers.push(t);
+            selTower = t;
+            if (t.type === 'barracks') spawnBarracksSoldiers(t);
+            addShockwave(t.x, t.y, 44, t.color, 2.5);
+            addFx(t.x, t.y, t.color, 14, 0.9);
+            if (SFX().drop) SFX().drop();
+            statusMsg = def.name + ' kuruldu! Sağ panelden yükselt veya Lv3 sonrası EVRİM seç.';
+            renderDock();
+            pushHud();
+        }
+
+        function upgradeSelected() {
+            if (!selTower || selTower.lvl >= 3) return;
+            const cost = Math.round(TOWERS[selTower.type].cost * (selTower.lvl === 1 ? 0.85 : 1.35));
+            if (gold < cost) { statusMsg = 'Yükseltme için ' + cost + 'g gerekli!'; renderDock(); return; }
+            gold -= cost; selTower.invested += cost; selTower.lvl++;
+            selTower.dmg = Math.round(selTower.dmg * 1.48);
+            selTower.range = Math.round(selTower.range + 16);
+            selTower.rate = Math.max(0.12, +(selTower.rate * 0.88).toFixed(2));
+            if (selTower.chain) selTower.chain++;
+            if (selTower.type === 'missile' && selTower.lvl === 3) selTower.multi = 3;
+            if (selTower.type === 'barracks') spawnBarracksSoldiers(selTower);
+            addShockwave(selTower.x, selTower.y, 54, '#fbbf24', 3);
+            addFx(selTower.x, selTower.y, '#fbbf24', 18, 1.1);
+            addFloat(selTower.x, selTower.y - 22, 'LEVEL ' + selTower.lvl + '!', '#fbbf24');
+            if (SFX().bonus) SFX().bonus();
+            renderDock(); pushHud();
+        }
+
+        function evolveSelected(evoKey) {
+            if (!selTower || selTower.lvl < 3 || selTower.evo) return;
+            const ev = TOWERS[selTower.type].evos[evoKey];
+            if (!ev) return;
+            if (gold < ev.cost) { statusMsg = ev.name + ' için ' + ev.cost + 'g gerekli!'; renderDock(); return; }
+            gold -= ev.cost; selTower.invested += ev.cost; selTower.evo = evoKey;
+            selTower.name = ev.name; selTower.color = ev.color;
+            selTower.range = ev.range; selTower.dmg = ev.dmg; selTower.rate = ev.rate;
+            selTower.splash = ev.splash || 0; selTower.slow = ev.slow || 0;
+            selTower.freeze = ev.freeze || 0; selTower.shred = ev.shred || 0;
+            selTower.burn = ev.burn || 0; selTower.stun = ev.stun || 0;
+            selTower.chain = ev.chain || 0; selTower.crit = ev.crit || 0;
+            selTower.multi = ev.multi || 1; selTower.airBonus = ev.airBonus || 1; selTower.ramp = !!ev.ramp;
+            if (selTower.type === 'barracks') spawnBarracksSoldiers(selTower);
+            shakeT = 0.25;
+            addShockwave(selTower.x, selTower.y, 85, ev.color, 4.5);
+            addFx(selTower.x, selTower.y, ev.color, 28, 1.4);
+            addFloat(selTower.x, selTower.y - 26, '★ EVRİM: ' + ev.name.toUpperCase(), ev.color);
+            if (SFX().clear) SFX().clear(3);
+            renderDock(); pushHud();
+        }
+
+        function sellSelected() {
+            if (!selTower) return;
+            const ref = Math.round(selTower.invested * 0.75);
+            gold += ref;
+            soldiers = soldiers.filter(s => s.towerId !== selTower.id);
+            towers = towers.filter(t => t !== selTower);
+            addFloat(selTower.x, selTower.y - 10, '+' + ref + 'g', '#34d399');
+            selTower = null;
+            renderDock(); pushHud();
+        }
+
+        function updatePlaying(dt) {
             if (paused || over) return;
             const step = dt * speedMul;
-            animTime += step;
-            if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+            if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+            if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - dt);
             if (meteorCd > 0) meteorCd = Math.max(0, meteorCd - step);
             if (freezeCd > 0) freezeCd = Math.max(0, freezeCd - step);
+            if (ultCd > 0) ultCd = Math.max(0, ultCd - step);
 
-            // Spawn queue
+            // Spawn wave mobs
             if (waveActive && spawnQueue.length > 0) {
                 spawnCd -= step;
                 if (spawnCd <= 0) {
-                    const next = spawnQueue.shift();
-                    spawnMob(next.type, next.scale, 0);
-                    spawnCd = next.gap;
+                    const nxt = spawnQueue.shift();
+                    spawnMob(nxt.type, nxt.scale, 0);
+                    spawnCd = nxt.gap;
                 }
+            }
+
+            // Update Crescent Bomber Jet (Hilal rotası!)
+            if (activeJet) {
+                const prevX = activeJet.x, prevY = activeJet.y;
+                activeJet.t += step * 0.26;
+                const u = 1 - activeJet.t, t = activeJet.t;
+                activeJet.x = u * u * activeJet.p0.x + 2 * u * t * activeJet.p1.x + t * t * activeJet.p2.x;
+                activeJet.y = u * u * activeJet.p0.y + 2 * u * t * activeJet.p1.y + t * t * activeJet.p2.y;
+                activeJet.angle = Math.atan2(activeJet.y - prevY, activeJet.x - prevX);
+                // Wingtip contrails
+                if (Math.random() < 0.75) {
+                    particles.push({ x: activeJet.x, y: activeJet.y, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14, life: 0.65, maxLife: 0.65, col: 'rgba(226,232,240,0.7)', sz: 3 });
+                }
+                // Drop missiles along the crescent path onto mobs/road!
+                activeJet.dropCd -= step;
+                if (activeJet.dropCd <= 0 && activeJet.missilesLeft > 0 && activeJet.t > 0.12 && activeJet.t < 0.88) {
+                    activeJet.dropCd = 0.24;
+                    activeJet.missilesLeft--;
+                    const tgt = mobs.find(m => m.hp > 0) || null;
+                    const roadPt = nearestRoadPoint(activeJet.x, activeJet.y);
+                    projs.push({
+                        x: activeJet.x, y: activeJet.y,
+                        target: tgt || { x: roadPt.x + (Math.random() - 0.5) * 40, y: roadPt.y + (Math.random() - 0.5) * 40, hp: 1, dummy: true },
+                        spd: 420, dmg: 135 + wave * 18, col: '#fb923c', kind: 'missile', splash: 92, burn: 24, homing: true, isJetMissile: true
+                    });
+                    if (SFX().shoot) SFX().shoot();
+                }
+                if (activeJet.t >= 1.05) activeJet = null;
             }
 
             // Burn zones
@@ -738,110 +627,131 @@
                 });
             });
             burnZones = burnZones.filter(z => z.life > 0);
+            craters.forEach(c => c.life -= step);
+            craters = craters.filter(c => c.life > 0);
 
-            // Update Mobs
+            // Update Mobs (20 classes + summoners + bosses!)
             mobs.forEach(m => {
                 if (m.hp <= 0) return;
                 m.walkPhase += step * (m.spd / 10);
                 if (m.slowT > 0) m.slowT -= step;
                 if (m.freezeT > 0) m.freezeT -= step;
                 if (m.shredT > 0) m.shredT -= step;
-                if (m.burnT > 0 && !m.fireImm) {
-                    m.burnT -= step;
-                    m.hp -= m.burnDps * step;
-                    if (m.hp <= 0) { damageMob(m, 1, 'magic', null); return; }
-                }
+                if (m.regen && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + m.regen * step);
 
-                // Healer aura
+                // Healer pulse
                 if (m.heals && m.freezeT <= 0) {
                     m.healCd -= step;
                     if (m.healCd <= 0) {
                         m.healCd = 3.2;
-                        mobs.forEach(ally => {
-                            if (ally.hp > 0 && ally.hp < ally.maxHp && Math.hypot(ally.x - m.x, ally.y - m.y) <= 95) {
-                                ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.16));
-                            }
-                        });
-                        addFx(m.x, m.y, '#2dd4bf', 8, 0.7);
+                        addShockwave(m.x, m.y, 90, '#2dd4bf', 2);
+                        mobs.forEach(a => { if (a.hp > 0 && Math.hypot(a.x - m.x, a.y - m.y) <= 95) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.14)); });
                     }
                 }
-
-                // Phantom short blink
+                // Summoner / Boss Minion Spawner!
+                if (m.spawns && m.freezeT <= 0) {
+                    m.spawnMinionCd -= step;
+                    if (m.spawnMinionCd <= 0) {
+                        m.spawnMinionCd = m.boss ? 5.8 : 6.8;
+                        const cnt = m.boss ? 2 : 1;
+                        addShockwave(m.x, m.y, 48, '#a855f7', 2.5);
+                        for (let k = 0; k < cnt; k++) {
+                            spawnMob(m.spawns, m.scale * 0.65, Math.max(0, m.wp - 1), m.x + (k ? 18 : -18), m.y);
+                        }
+                    }
+                }
+                // Phantom blink
                 if (m.phases && m.freezeT <= 0) {
                     m.phaseCd -= step;
                     if (m.phaseCd <= 0) {
-                        m.phaseCd = 4.2;
+                        m.phaseCd = 4.0;
                         const wp = waypoints[m.wp];
                         if (wp) {
                             const dx = wp.x - m.x, dy = wp.y - m.y, d = Math.hypot(dx, dy) || 1;
-                            const jump = Math.min(d, 38);
-                            m.x += (dx / d) * jump; m.y += (dy / d) * jump;
-                            addFx(m.x, m.y, '#818cf8', 6, 0.6);
+                            const jmp = Math.min(d, 42);
+                            m.x += (dx / d) * jmp; m.y += (dy / d) * jmp;
+                            addFx(m.x, m.y, '#818cf8', 8, 0.7);
                         }
                     }
                 }
 
-                // Blocked by melee soldier?
                 if (m.engagedBy && (m.engagedBy.deadCd > 0 || m.engagedBy.hp <= 0)) m.engagedBy = null;
                 if (m.freezeT > 0 || (m.engagedBy && !m.flying)) return;
 
                 const wp = waypoints[m.wp];
                 if (!wp) {
                     lives = Math.max(0, lives - m.lives);
-                    m.hp = 0;
-                    shakeTimer = 0.25;
+                    m.hp = 0; shakeT = 0.3;
                     if (SFX().hit) SFX().hit();
                     if (lives <= 0) {
                         over = true;
                         if (SFX().gameover) SFX().gameover();
-                        statusMsg = 'Kale düştü! Yeniden dene veya farklı kule dizilimi kur.';
+                        statusMsg = 'Kale düştü! Mod veya strateji değiştirip tekrar dene.';
                     }
-                    pushHud();
-                    return;
+                    pushHud(); return;
                 }
-                const sp = m.spd * (m.slowT > 0 ? (1 - m.slowAmt) : 1);
+                const sp = m.spd * (m.slowT > 0 && !m.frostImm ? (1 - m.slowAmt) : 1);
                 const dx = wp.x - m.x, dy = wp.y - m.y, d = Math.hypot(dx, dy);
                 if (d <= sp * step + 2) { m.x = wp.x; m.y = wp.y; m.wp++; }
                 else { m.x += (dx / d) * sp * step; m.y += (dy / d) * sp * step; }
             });
             mobs = mobs.filter(m => m.hp > 0);
 
+            // Update Playable Hero
+            if (hero) {
+                if (hero.deadCd > 0) {
+                    hero.deadCd -= step;
+                    if (hero.deadCd <= 0) hero.hp = hero.maxHp;
+                } else {
+                    if (hero.swing > 0) hero.swing = Math.max(0, hero.swing - step * 4);
+                    if (hero.cd > 0) hero.cd -= step;
+                    if (hero.hp < hero.maxHp) hero.hp = Math.min(hero.maxHp, hero.hp + 10 * step);
+                    const dx = hero.tx - hero.x, dy = hero.ty - hero.y, d = Math.hypot(dx, dy);
+                    if (d > 5) { hero.x += (dx / d) * hero.spd * step; hero.y += (dy / d) * hero.spd * step; }
+                    if (hero.cd <= 0) {
+                        const tgt = mobs.find(m => m.hp > 0 && (!hero.melee || !m.flying) && Math.hypot(m.x - hero.x, m.y - hero.y) <= hero.range);
+                        if (tgt) {
+                            hero.cd = hero.rate; hero.swing = 1;
+                            if (hero.melee) {
+                                damageMob(tgt, hero.dmg, 'melee', null);
+                                addFx(tgt.x, tgt.y, hero.col, 6, 0.8);
+                                hero.hp -= tgt.boss ? 28 : 9;
+                                if (hero.hp <= 0) { hero.deadCd = 8; addFx(hero.x, hero.y, hero.col, 18, 1); }
+                            } else {
+                                const isCrit = Math.random() < hero.crit;
+                                projs.push({ x: hero.x, y: hero.y, target: tgt, spd: 520, dmg: isCrit ? hero.dmg * 2 : hero.dmg, isCrit, col: hero.col, kind: 'arrow', splash: hero.splash });
+                            }
+                        }
+                    }
+                }
+            }
+
             // Update Barracks Soldiers
             soldiers.forEach(s => {
-                if (s.deadCd > 0) {
-                    s.deadCd -= step;
-                    if (s.deadCd <= 0) { s.hp = s.maxHp; s.x = s.rx; s.y = s.ry; }
-                    return;
-                }
+                if (s.deadCd > 0) { s.deadCd -= step; if (s.deadCd <= 0) { s.hp = s.maxHp; s.x = s.rx; s.y = s.ry; } return; }
+                if (s.stunT > 0) { s.stunT -= step; return; }
                 if (s.swing > 0) s.swing = Math.max(0, s.swing - step * 4);
                 if (s.cd > 0) s.cd -= step;
-                if (s.evo === 'paladin' && s.hp < s.maxHp) s.hp = Math.min(s.maxHp, s.hp + 12 * step);
+                if (s.evo === 'paladin' && s.hp < s.maxHp) s.hp = Math.min(s.maxHp, s.hp + 16 * step);
 
-                if (!s.target || s.target.hp <= 0 || Math.hypot(s.target.x - s.rx, s.target.y - s.ry) > 75) {
+                if (!s.target || s.target.hp <= 0 || Math.hypot(s.target.x - s.rx, s.target.y - s.ry) > 80) {
                     if (s.target && s.target.engagedBy === s) s.target.engagedBy = null;
-                    s.target = mobs.find(m => !m.flying && m.hp > 0 && (!m.engagedBy || m.engagedBy === s) && Math.hypot(m.x - s.rx, m.y - s.ry) <= 68) || null;
+                    s.target = mobs.find(m => !m.flying && m.hp > 0 && (!m.engagedBy || m.engagedBy === s) && Math.hypot(m.x - s.rx, m.y - s.ry) <= 72) || null;
                     if (s.target) s.target.engagedBy = s;
                 }
-
-                const destX = s.target ? s.target.x - 10 : s.rx;
-                const destY = s.target ? s.target.y : s.ry;
-                const dx = destX - s.x, dy = destY - s.y, d = Math.hypot(dx, dy);
-                if (d > 4) { s.x += (dx / d) * 75 * step; s.y += (dy / d) * 75 * step; }
-
-                if (s.target && d < 22 && s.cd <= 0) {
-                    s.cd = s.rate;
-                    s.swing = 1;
-                    const isCrit = s.evo === 'assassin' && Math.random() < 0.35;
+                const dx = (s.target ? s.target.x - 10 : s.rx) - s.x;
+                const dy = (s.target ? s.target.y : s.ry) - s.y;
+                const d = Math.hypot(dx, dy);
+                if (d > 4) { s.x += (dx / d) * 80 * step; s.y += (dy / d) * 80 * step; }
+                if (s.target && d < 24 && s.cd <= 0) {
+                    s.cd = s.rate; s.swing = 1;
+                    const isCrit = s.evo === 'assassin' && Math.random() < 0.38;
                     const tRef = towers.find(t => t.id === s.towerId);
-                    damageMob(s.target, isCrit ? s.dmg * 2.1 : s.dmg, 'melee', tRef);
-                    if (isCrit) addFloat(s.target.x, s.target.y - 16, 'KRİTİK!', '#f43f5e');
-                    // Mob counter-attack
-                    s.hp -= (s.target.boss ? 34 : 11);
+                    damageMob(s.target, isCrit ? s.dmg * 2.2 : s.dmg, 'melee', tRef);
+                    s.hp -= s.target.boss ? 34 : 11;
                     if (s.hp <= 0) {
                         if (s.target.engagedBy === s) s.target.engagedBy = null;
-                        s.target = null;
-                        s.deadCd = 6.5;
-                        addFx(s.x, s.y, '#94a3b8', 8, 0.7);
+                        s.target = null; s.deadCd = 6.2;
                     }
                 }
             });
@@ -853,23 +763,14 @@
                 if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - step * 5);
                 if (t.cd > 0) t.cd -= step;
 
-                // Focused Plasma Beam Evo
                 if (t.ramp) {
                     let tgt = mobs.find(m => m.id === t.beamTargetId && m.hp > 0 && Math.hypot(m.x - t.x, m.y - t.y) <= t.range);
-                    if (!tgt) {
-                        tgt = pickTarget(t);
-                        t.beamTargetId = tgt ? tgt.id : null;
-                        t.beamRamp = 1;
-                    }
+                    if (!tgt) { tgt = pickTarget(t); t.beamTargetId = tgt ? tgt.id : null; t.beamRamp = 1; }
                     if (tgt) {
                         t.angle = Math.atan2(tgt.y - t.y, tgt.x - t.x);
-                        t.beamRamp = Math.min(3.5, t.beamRamp + step * 0.65);
-                        beams.push({ x1: t.x, y1: t.y, x2: tgt.x, y2: tgt.y, col: t.color, w: 2 + t.beamRamp * 1.4, kind: 'laser' });
-                        if (t.cd <= 0) {
-                            t.cd = t.rate;
-                            damageMob(tgt, t.dmg * t.beamRamp, 'tesla', t);
-                            addFx(tgt.x, tgt.y, t.color, 2, 0.5);
-                        }
+                        t.beamRamp = Math.min(4.0, t.beamRamp + step * 0.7);
+                        beams.push({ x1: t.x, y1: t.y, x2: tgt.x, y2: tgt.y, col: t.color, w: 2.5 + t.beamRamp * 1.6, kind: 'laser' });
+                        if (t.cd <= 0) { t.cd = t.rate; damageMob(tgt, t.dmg * t.beamRamp, 'tesla', t); addFx(tgt.x, tgt.y, t.color, 2, 0.5); }
                     }
                     return;
                 }
@@ -879,569 +780,587 @@
                 if (!tgt) return;
 
                 t.angle = Math.atan2(tgt.y - t.y, tgt.x - t.x);
-                t.cd = t.rate;
-                t.recoil = 1;
+                t.cd = t.rate; t.recoil = 1;
 
                 if (t.type === 'tesla') {
-                    // Chain lightning
                     let cur = tgt, hitIds = [tgt.id];
-                    beams.push({ x1: t.x, y1: t.y, x2: tgt.x, y2: tgt.y, col: t.color, w: 3, kind: 'lightning' });
+                    beams.push({ x1: t.x, y1: t.y, x2: tgt.x, y2: tgt.y, col: t.color, w: 3.5, kind: 'lightning' });
                     damageMob(tgt, t.dmg, 'tesla', t);
                     for (let c = 1; c < (t.chain || 3); c++) {
-                        const nxt = mobs.find(m => m.hp > 0 && !hitIds.includes(m.id) && Math.hypot(m.x - cur.x, m.y - cur.y) <= 125);
+                        const nxt = mobs.find(m => m.hp > 0 && !hitIds.includes(m.id) && Math.hypot(m.x - cur.x, m.y - cur.y) <= 135);
                         if (!nxt) break;
                         hitIds.push(nxt.id);
-                        beams.push({ x1: cur.x, y1: cur.y, x2: nxt.x, y2: nxt.y, col: t.color, w: 2.2, kind: 'lightning' });
-                        damageMob(nxt, Math.round(t.dmg * 0.82), 'tesla', t);
+                        beams.push({ x1: cur.x, y1: cur.y, x2: nxt.x, y2: nxt.y, col: t.color, w: 2.5, kind: 'lightning' });
+                        damageMob(nxt, Math.round(t.dmg * 0.84), 'tesla', t);
                         cur = nxt;
                     }
                     if (SFX().shoot) SFX().shoot();
-                } else if (t.multi > 1) {
+                } else if (t.multi > 1 || t.type === 'missile') {
                     const used = [];
                     for (let k = 0; k < t.multi; k++) {
                         const mt = pickTarget(t, used) || tgt;
                         used.push(mt.id);
-                        projs.push({ x: t.x, y: t.y, target: mt, spd: 340, dmg: t.dmg, col: t.color, kind: 'cannon', splash: t.splash, tower: t, homing: true });
+                        projs.push({
+                            x: t.x + Math.cos(t.angle) * 14, y: t.y + Math.sin(t.angle) * 14,
+                            target: mt, spd: t.evo === 'icbm' ? 280 : 370,
+                            dmg: t.dmg * (mt.flying ? t.airBonus : 1), col: t.color, kind: 'missile',
+                            splash: t.splash, burn: t.burn, stun: t.stun, tower: t, homing: true
+                        });
                     }
                     if (SFX().shoot) SFX().shoot();
                 } else {
                     const isCrit = t.crit && Math.random() < t.crit;
                     projs.push({
                         x: t.x + Math.cos(t.angle) * 16, y: t.y + Math.sin(t.angle) * 16,
-                        target: tgt, spd: t.evo === 'sniper' ? 720 : (t.type === 'cannon' ? 280 : 450),
-                        dmg: isCrit ? Math.round(t.dmg * 2.3) : t.dmg,
+                        target: tgt, spd: t.evo === 'sniper' ? 760 : (t.type === 'cannon' ? 300 : 480),
+                        dmg: Math.round(t.dmg * (tgt.flying ? t.airBonus : 1) * (isCrit ? 2.4 : 1)),
                         isCrit, col: t.color, kind: t.type,
-                        splash: t.splash, slow: t.slow, freeze: t.freeze, shred: t.shred, burn: t.burn,
-                        tower: t
+                        splash: t.splash, slow: t.slow, freeze: t.freeze, shred: t.shred, burn: t.burn, tower: t
                     });
                 }
             });
 
-            // Update Projectiles
+            // Projectiles + Missile Smoke Trails + Shockwave Explosions!
             projs.forEach(p => {
-                if (!p.target || p.target.hp <= 0) { p.dead = true; return; }
+                if (!p.target || (!p.target.dummy && p.target.hp <= 0)) { p.dead = true; return; }
                 const dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.hypot(dx, dy);
-                if (d <= p.spd * step + 7) {
+                if (p.kind === 'missile' && Math.random() < 0.75) {
+                    particles.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20, life: 0.4, maxLife: 0.4, col: '#cbd5e1', sz: 2.5 });
+                }
+                if (d <= p.spd * step + 8) {
                     p.dead = true;
                     const hitList = p.splash > 0
                         ? mobs.filter(m => Math.hypot(m.x - p.target.x, m.y - p.target.y) <= p.splash)
-                        : [p.target];
+                        : (p.target.dummy ? [] : [p.target]);
                     hitList.forEach(m => {
                         damageMob(m, p.dmg, p.kind, p.tower);
-                        if (p.slow) { m.slowT = Math.max(m.slowT, 2.2); m.slowAmt = Math.max(m.slowAmt, p.slow); }
-                        if (p.freeze && !m.boss) { m.freezeT = Math.max(m.freezeT, p.freeze); }
-                        if (p.shred) { m.shredT = Math.max(m.shredT, 4.0); }
+                        if (p.slow && !m.frostImm) { m.slowT = Math.max(m.slowT, 2.4); m.slowAmt = Math.max(m.slowAmt, p.slow); }
+                        if (p.freeze && !m.boss && !m.frostImm) m.freezeT = Math.max(m.freezeT, p.freeze);
+                        if (p.stun && !m.boss) m.freezeT = Math.max(m.freezeT, p.stun);
+                        if (p.shred) m.shredT = Math.max(m.shredT, 4.2);
                     });
-                    if (p.burn) burnZones.push({ x: p.target.x, y: p.target.y, r: 54, dps: p.burn, life: 4.0 });
+                    if (p.burn) burnZones.push({ x: p.target.x, y: p.target.y, r: 58, dps: p.burn, life: 4.5 });
+                    if (p.splash >= 60) {
+                        addShockwave(p.target.x, p.target.y, p.splash, p.col, p.isJetMissile || p.splash > 100 ? 4.5 : 2.5);
+                        if (p.kind === 'missile' || p.splash > 90) { addCrater(p.target.x, p.target.y, 18); shakeT = Math.max(shakeT, 0.14); }
+                    }
                     if (p.isCrit) addFloat(p.target.x, p.target.y - 18, 'KRİTİK ' + p.dmg + '!', '#fbbf24');
-                    addFx(p.target.x, p.target.y, p.col, p.splash ? 14 : 5, p.splash ? 1.2 : 0.7);
+                    addFx(p.target.x, p.target.y, p.col, p.splash ? 16 : 5, p.splash ? 1.25 : 0.7);
                 } else {
-                    p.x += (dx / d) * p.spd * step;
-                    p.y += (dy / d) * p.spd * step;
+                    p.x += (dx / d) * p.spd * step; p.y += (dy / d) * p.spd * step;
                 }
             });
             projs = projs.filter(p => !p.dead);
 
-            // Particles & floating text
+            // Particles, Shockwaves, Snow, Floats
             particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; });
             particles = particles.filter(pt => pt.life > 0);
+            shockwaves.forEach(sw => { sw.life -= dt; sw.r = sw.maxR * (1 - sw.life / sw.maxLife); });
+            shockwaves = shockwaves.filter(sw => sw.life > 0);
+            snowFlakes.forEach(sf => { sf.x += sf.vx * dt; sf.y += sf.vy * dt; sf.life -= dt; });
+            snowFlakes = snowFlakes.filter(sf => sf.life > 0);
             floatTexts.forEach(ft => { ft.y -= 28 * dt; ft.life -= dt; });
             floatTexts = floatTexts.filter(ft => ft.life > 0);
 
-            // Wave cleared check
+            // Wave Cleared
             if (waveActive && spawnQueue.length === 0 && mobs.length === 0) {
                 waveActive = false;
-                const bonus = 40 + wave * 14 + mapIdx * 10;
-                gold += bonus; score += 200 + wave * 60;
-                const map = MAPS[mapIdx];
-                if (wave >= map.waves) {
-                    const stars = lives >= 16 ? 3 : (lives >= 9 ? 2 : 1);
+                const map = MAPS[mapIdx], mode = MODES[modeId];
+                const bonus = 45 + wave * 12 + mapIdx * 12;
+                gold += bonus; score += Math.round((220 + wave * 55) * mode.scoreMul);
+
+                if (!mode.endless && wave >= map.waves) {
+                    victory = true; over = true;
+                    const stars = lives >= Math.round(mode.lives * 0.8) ? 3 : (lives >= Math.round(mode.lives * 0.45) ? 2 : 1);
                     saveStar(mapIdx, stars);
                     saveUnlocked(mapIdx + 2);
                     if (window.ArcadeEngine && window.ArcadeEngine.saveBest) window.ArcadeEngine.saveBest('6', score);
                     if (SFX().clear) SFX().clear(3);
-                    statusMsg = map.name + ' TAMAMLANDI! (' + '★'.repeat(stars) + ') Yeni harita açıldı!';
+                    showBanner('★ ' + map.name.toUpperCase() + ' FETHEDİLDİ! ' + '★'.repeat(stars), '#fbbf24', 6);
                 } else {
-                    statusMsg = 'Dalga ' + wave + ' temizlendi! +' + bonus + 'g bonus.';
-                    if (autoWave) setTimeout(() => { if (!over && !paused && !waveActive) startWave(); }, 1100);
+                    statusMsg = 'Dalga ' + wave + ' temizlendi! (+' + bonus + 'g) ✈ Uçak: ' + Math.max(1, nextJetWave - wave) + ' dalga sonra';
+                    if (autoWave) setTimeout(() => { if (screen === 'playing' && !over && !paused && !waveActive) startWave(); }, 950);
                 }
-                renderDock();
-                pushHud();
+                renderDock(); pushHud();
             }
         }
 
-        // ---- 2D ILLUSTRATED TOWER RENDERER ----
-        function drawTower2D(t) {
-            ctx.save();
-            ctx.translate(t.x, t.y);
+        // ---- CANVAS SCREEN RENDERERS ----
+        function drawTitleScreen() {
+            const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.65);
+            bg.addColorStop(0, '#2a122e'); bg.addColorStop(0.55, '#11182c'); bg.addColorStop(1, '#050812');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-            // Ground shadow
-            ctx.fillStyle = 'rgba(0,0,0,0.42)';
-            ctx.beginPath(); ctx.ellipse(2, 16, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
-
-            // Stone/Metal Octagonal Pedestal
-            const baseR = 20 + (t.evo ? 3 : 0);
-            ctx.fillStyle = t.evo ? '#1e1b4b' : '#1e293b';
-            ctx.strokeStyle = t.evo ? t.color : '#64748b';
-            ctx.lineWidth = t.evo ? 2.6 : 2;
-            ctx.beginPath();
-            for (let i = 0; i < 8; i++) {
-                const a = (i * Math.PI) / 4 + Math.PI / 8;
-                const px = Math.cos(a) * baseR, py = Math.sin(a) * baseR;
-                i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-            }
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-
-            // Inner tower masonry rim
-            ctx.fillStyle = '#334155';
-            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
-
-            // Tower-specific 2D Turret Art
-            const rec = t.recoil * 4;
-            if (t.type === 'archer') {
-                ctx.save();
-                ctx.rotate(t.angle);
-                // Crossbow / Sniper / Gatling
-                if (t.evo === 'sniper') {
-                    ctx.fillStyle = '#fbbf24';
-                    ctx.fillRect(-6 - rec, -3.5, 30, 7);
-                    ctx.fillStyle = '#fef08a';
-                    ctx.fillRect(6 - rec, -1.5, 19, 3);
-                    // Scope
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(-2 - rec, -7, 10, 4);
-                } else if (t.evo === 'gatling') {
-                    ctx.fillStyle = '#475569';
-                    ctx.fillRect(-8, -8, 14, 16);
-                    ctx.fillStyle = '#10b981';
-                    for (let b = -5; b <= 5; b += 3.3) ctx.fillRect(4 - rec, b - 1, 18, 2.2);
-                } else {
-                    // Bow arms
-                    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.arc(4 - rec, 0, 12, -1.1, 1.1); ctx.stroke();
-                    // Arrow shaft
-                    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
-                    ctx.beginPath(); ctx.moveTo(-6 - rec, 0); ctx.lineTo(18 - rec, 0); ctx.stroke();
-                }
-                ctx.restore();
-            } else if (t.type === 'frost') {
-                // Levitating rotating Frost Crystal
-                const bob = Math.sin(animTime * 4 + t.col) * 3;
-                ctx.save();
-                ctx.translate(0, bob - 3);
-                ctx.fillStyle = t.color;
-                ctx.beginPath();
-                ctx.moveTo(0, -14); ctx.lineTo(10, 0); ctx.lineTo(0, 12); ctx.lineTo(-10, 0); ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#e0f2fe';
-                ctx.beginPath();
-                ctx.moveTo(0, -14); ctx.lineTo(4, 0); ctx.lineTo(0, 10); ctx.lineTo(-4, 0); ctx.closePath();
-                ctx.fill();
-                if (t.evo) {
-                    ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.5;
-                    ctx.beginPath(); ctx.arc(0, 0, 16, animTime * 2, animTime * 2 + 4.2); ctx.stroke();
-                }
-                ctx.restore();
-            } else if (t.type === 'cannon') {
-                ctx.save();
-                ctx.rotate(t.angle);
-                if (t.evo === 'missile') {
-                    ctx.fillStyle = '#334155';
-                    ctx.fillRect(-10, -10, 20, 20);
-                    ctx.fillStyle = '#f97316';
-                    [-6, 0, 6].forEach(oy => { ctx.fillRect(4 - rec, oy - 2, 12, 4); });
-                } else {
-                    // Heavy barrel
-                    ctx.fillStyle = t.evo === 'nuke' ? '#7f1d1d' : '#1e293b';
-                    ctx.fillRect(-6 - rec, -7, 26, 14);
-                    ctx.fillStyle = t.color;
-                    ctx.fillRect(14 - rec, -8, 6, 16);
-                    if (t.evo === 'nuke') {
-                        ctx.fillStyle = '#facc15';
-                        ctx.fillRect(2 - rec, -5, 5, 10);
-                    }
-                }
-                ctx.restore();
-            } else if (t.type === 'tesla') {
-                // Copper coils + pulsing electric orb
-                ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
-                ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.stroke();
-                const pulse = 5 + Math.sin(animTime * 9) * 2;
-                ctx.fillStyle = t.color;
-                ctx.beginPath(); ctx.arc(0, -2, pulse + (t.evo ? 2 : 0), 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(0, -2, 3, 0, Math.PI * 2); ctx.fill();
-            } else if (t.type === 'barracks') {
-                // Mini Fortress Gate + Banner
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(-12, -10, 24, 18);
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath(); ctx.arc(0, 8, 6, Math.PI, 0); ctx.fill();
-                // Banner flag
-                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.8;
-                ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, -22); ctx.stroke();
-                ctx.fillStyle = t.color;
-                ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(12, -18); ctx.lineTo(0, -14); ctx.closePath(); ctx.fill();
-            }
-
-            // Level stars / Evolution Crown
-            ctx.fillStyle = t.evo ? '#fbbf24' : '#e2e8f0';
-            ctx.font = 'bold 10px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(t.evo ? '★EVRİM' : '★'.repeat(t.lvl), 0, 26);
-
+            // Rotating glowing dungeon runes
+            ctx.save(); ctx.translate(W / 2, H / 2 - 20);
+            ctx.strokeStyle = 'rgba(249,115,22,0.22)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 210, animT * 0.4, animT * 0.4 + 4.8); ctx.stroke();
+            ctx.strokeStyle = 'rgba(56,189,248,0.25)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, 175, -animT * 0.6, -animT * 0.6 + 4.2); ctx.stroke();
             ctx.restore();
-        }
 
-        // ---- 2D ILLUSTRATED SOLDIER RENDERER ----
-        function drawSoldier2D(s) {
-            if (s.deadCd > 0) return;
-            ctx.save();
-            ctx.translate(s.x, s.y);
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
-            ctx.beginPath(); ctx.ellipse(0, 8, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
-            // Body
-            ctx.fillStyle = s.evo === 'paladin' ? '#facc15' : (s.evo === 'assassin' ? '#f43f5e' : '#3b82f6');
-            ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
-            // Helmet visor
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(-4, -5, 8, 3);
-            // Sword swing
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(5, 1); ctx.lineTo(12, -5 + s.swing * 9); ctx.stroke();
-            // Mini HP bar
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(-8, -13, 16, 3);
-            ctx.fillStyle = '#34d399'; ctx.fillRect(-8, -13, 16 * Math.max(0, s.hp / s.maxHp), 3);
-            ctx.restore();
-        }
-
-        // ---- 2D ILLUSTRATED MOB RENDERER ----
-        function drawMob2D(m) {
-            ctx.save();
-            const bob = m.flying ? Math.sin(animTime * 9 + m.walkPhase) * 4 : Math.abs(Math.sin(m.walkPhase)) * 3;
-            ctx.translate(m.x, m.y);
-
-            // Ground shadow (offset down for flying units)
-            ctx.fillStyle = 'rgba(0,0,0,0.4)';
-            ctx.beginPath(); ctx.ellipse(0, m.flying ? 18 : m.r * 0.85, m.r * 0.85, m.r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-
-            ctx.translate(0, -bob);
-            if (m.phases) ctx.globalAlpha = 0.78;
-
-            if (m.type === 'goblin') {
-                // Pointed ears + green head + dagger
-                ctx.fillStyle = '#16a34a';
-                ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(-4, -5); ctx.lineTo(-5, 2); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(12, -2); ctx.lineTo(4, -5); ctx.lineTo(5, 2); ctx.fill();
-                ctx.fillStyle = '#4ade80';
-                ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ef4444'; ctx.fillRect(-4, -2, 2.5, 2.5); ctx.fillRect(2, -2, 2.5, 2.5);
-            } else if (m.type === 'orc') {
-                // Bulky orc + horned helm + axe
-                ctx.fillStyle = '#4d7c0f';
-                ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#334155';
-                ctx.beginPath(); ctx.arc(0, -4, 10, Math.PI, 0); ctx.fill();
-                ctx.fillStyle = '#f8fafc'; // Horns
-                ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(-14, -13); ctx.lineTo(-5, -9); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(9, -6); ctx.lineTo(14, -13); ctx.lineTo(5, -9); ctx.fill();
-            } else if (m.type === 'knight') {
-                // Steel armor + kite shield
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillRect(-10, -11, 20, 22);
-                ctx.fillStyle = '#1e293b'; ctx.fillRect(-7, -6, 14, 3); // visor
-                ctx.fillStyle = '#38bdf8'; // shield
-                ctx.beginPath(); ctx.moveTo(7, -6); ctx.lineTo(15, -4); ctx.lineTo(13, 8); ctx.lineTo(7, 10); ctx.closePath(); ctx.fill();
-            } else if (m.type === 'wyvern' || m.type === 'boss_dragon') {
-                const sc = m.boss ? 1.75 : 1;
-                const wingY = Math.sin(animTime * 14 + m.walkPhase) * 10 * sc;
-                ctx.fillStyle = m.boss ? '#991b1b' : '#a21caf';
-                // Flapping wings
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-18 * sc, -12 * sc + wingY); ctx.lineTo(-10 * sc, 6 * sc); ctx.closePath(); ctx.fill();
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18 * sc, -12 * sc + wingY); ctx.lineTo(10 * sc, 6 * sc); ctx.closePath(); ctx.fill();
-                // Dragon body
-                ctx.fillStyle = m.col;
-                ctx.beginPath(); ctx.ellipse(0, 0, 10 * sc, 7 * sc, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#fde047'; ctx.fillRect(-3 * sc, -3 * sc, 2.5 * sc, 2.5 * sc); ctx.fillRect(1 * sc, -3 * sc, 2.5 * sc, 2.5 * sc);
-            } else if (m.type === 'healer') {
-                // Hooded robe + glowing green staff
-                ctx.fillStyle = '#0f766e';
-                ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(11, 10); ctx.lineTo(-11, 10); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#2dd4bf';
-                ctx.beginPath(); ctx.arc(11, -6, 4.5, 0, Math.PI * 2); ctx.fill();
-            } else if (m.type === 'slime' || m.type === 'minislime') {
-                const r = m.r;
-                ctx.fillStyle = m.col;
-                ctx.beginPath(); ctx.arc(0, 2, r, Math.PI, 0); ctx.lineTo(r, 6); ctx.lineTo(-r, 6); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#0f172a'; ctx.fillRect(-4, -2, 2.5, 3); ctx.fillRect(2, -2, 2.5, 3);
-            } else if (m.type === 'phantom') {
-                ctx.fillStyle = '#6366f1';
-                ctx.beginPath(); ctx.arc(0, -3, 10, Math.PI, 0); ctx.lineTo(10, 10); ctx.lineTo(4, 6); ctx.lineTo(0, 11); ctx.lineTo(-5, 6); ctx.lineTo(-10, 10); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#e0e7ff'; ctx.fillRect(-4, -5, 3, 3); ctx.fillRect(2, -5, 3, 3);
-            } else if (m.type === 'ram') {
-                ctx.fillStyle = '#78350f'; ctx.fillRect(-16, -10, 32, 20);
-                ctx.fillStyle = '#94a3b8'; ctx.fillRect(10, -5, 10, 10);
-                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-9, 10, 4.5, 0, Math.PI * 2); ctx.arc(9, 10, 4.5, 0, Math.PI * 2); ctx.fill();
-            } else if (m.type === 'golem') {
-                ctx.fillStyle = '#292524';
-                ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(0, 2); ctx.lineTo(9, -5); ctx.stroke();
-                ctx.fillStyle = '#fb923c'; ctx.fillRect(-5, -8, 3, 3); ctx.fillRect(3, -8, 3, 3);
-            } else {
-                // Titan / Overlord Boss
-                ctx.strokeStyle = m.col; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(0, 0, m.r + 5 + Math.sin(animTime * 6) * 2, 0, Math.PI * 2); ctx.stroke();
-                ctx.fillStyle = '#1e293b';
-                ctx.beginPath(); ctx.arc(0, 0, m.r, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = m.col;
-                ctx.fillRect(-14, -14, 28, 12);
-                // Crown
-                ctx.fillStyle = '#facc15';
-                ctx.beginPath(); ctx.moveTo(-12, -m.r); ctx.lineTo(-8, -m.r - 11); ctx.lineTo(0, -m.r - 5); ctx.lineTo(8, -m.r - 11); ctx.lineTo(12, -m.r); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#fef08a'; ctx.fillRect(-8, -4, 5, 4); ctx.fillRect(3, -4, 5, 4);
-            }
-
+            // Rising embers
+            embers.forEach(e => {
+                e.y += e.vy * 0.016; e.x += e.vx * 0.016;
+                if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; }
+                ctx.fillStyle = e.col; ctx.globalAlpha = 0.7;
+                ctx.beginPath(); ctx.arc(e.x, e.y, e.sz, 0, Math.PI * 2); ctx.fill();
+            });
             ctx.globalAlpha = 1;
 
-            // Freeze / Slow / Shred overlays
-            if (m.freezeT > 0) {
-                ctx.fillStyle = 'rgba(125,211,252,0.52)';
-                ctx.fillRect(-m.r, -m.r, m.r * 2, m.r * 2);
-            }
-            if (m.shredT > 0) {
-                ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.6;
-                ctx.beginPath(); ctx.arc(0, 0, m.r + 3, 0, Math.PI * 2); ctx.stroke();
-            }
+            // Flying decorative jet silhouette in background!
+            D.drawBomberJet2D(ctx, { x: ((animT * 130) % (W + 180)) - 90, y: 115 + Math.sin(animT * 1.5) * 28, angle: Math.cos(animT * 1.5) * 0.18 }, animT);
 
-            // HP Bar
-            const bw = m.boss ? 54 : 28;
-            ctx.fillStyle = 'rgba(0,0,0,0.75)';
-            ctx.fillRect(-bw / 2, -m.r - 12, bw, 5);
-            ctx.fillStyle = m.boss ? '#f43f5e' : (m.hp / m.maxHp > 0.45 ? '#34d399' : '#f59e0b');
-            ctx.fillRect(-bw / 2, -m.r - 12, bw * Math.max(0, m.hp / m.maxHp), 5);
-            if (m.boss) {
-                ctx.fillStyle = '#fde047';
-                ctx.font = 'bold 10px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(m.name, 0, -m.r - 16);
-            }
+            // Title Emblem
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px "JetBrains Mono", monospace';
+            ctx.fillText('DUNGEON RAMPAGE EDITION • 8 ZİNDAN • 20 MOB • HİLAL HAVA DESTEĞİ', W / 2, 185);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px "Space Grotesk", sans-serif';
+            ctx.fillText('KALE SAVUNMA 2D', W / 2, 246);
+            ctx.fillStyle = '#f97316'; ctx.font = 'bold 26px "Space Grotesk", sans-serif';
+            ctx.fillText('ZİNDAN AKINI & EVRİM', W / 2, 286);
+
+            // Big Glowing OYNA Button directly on Canvas!
+            const bx = W / 2 - 145, by = 335, bw = 290, bh = 68;
+            const pulse = 1 + Math.sin(animT * 4) * 0.03;
+            ctx.save(); ctx.translate(W / 2, by + bh / 2); ctx.scale(pulse, pulse);
+            const btnG = ctx.createLinearGradient(-145, 0, 145, 0);
+            btnG.addColorStop(0, '#f97316'); btnG.addColorStop(1, '#ef4444');
+            ctx.fillStyle = btnG;
+            ctx.beginPath(); ctx.roundRect(-145, -34, 290, 68, 16); ctx.fill();
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px "Space Grotesk", sans-serif';
+            ctx.fillText('⚔  OYNA  →', 0, 9);
             ctx.restore();
+
+            ctx.fillStyle = '#94a3b8'; ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Normal • Zor • Impossible • Endless  |  6 Kule (Füze Dahil) • 12 Evrim • 3 Kahraman', W / 2, 456);
         }
 
-        function draw() {
+        function drawMapSelectScreen() {
+            // Illustrated Dungeon Overworld Map!
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#171528'); bg.addColorStop(0.5, '#1c1824'); bg.addColorStop(1, '#26101b');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // Subtle parchment/stone grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+            for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 24px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('ZİNDAN HARİTASI — BÖLÜM SEÇ (1 – 8)', 28, 46);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Bir zindan kalesine tıkla, sağ panelden Zorluk Modu ve Kahraman seçip Savaşa Başla!', 28, 70);
+
+            // Connecting Dungeon Trail between the 8 chapters
             ctx.save();
-            if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+            ctx.strokeStyle = 'rgba(251,191,36,0.35)'; ctx.lineWidth = 6; ctx.setLineDash([12, 10]);
+            ctx.beginPath();
+            MAPS.forEach((m, i) => i === 0 ? ctx.moveTo(m.nodeX, m.nodeY) : ctx.lineTo(m.nodeX, m.nodeY));
+            ctx.stroke(); ctx.setLineDash([]);
+            ctx.restore();
 
-            // 1. Blit baked 2D illustrated terrain
-            ctx.drawImage(mapCache, 0, 0);
+            const unlocked = freeUnlockAll ? 8 : getUnlocked();
+            const starsMap = getStars();
 
-            // 2. Burn zones
-            burnZones.forEach(z => {
-                ctx.fillStyle = 'rgba(249,115,22,0.28)';
-                ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = 'rgba(251,146,60,0.65)'; ctx.lineWidth = 2; ctx.stroke();
+            MAPS.forEach((m, i) => {
+                const locked = i >= unlocked;
+                const sel = i === mapIdx;
+                ctx.save(); ctx.translate(m.nodeX, m.nodeY);
+                if (sel) {
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.5;
+                    ctx.beginPath(); ctx.arc(0, 0, 38 + Math.sin(animT * 6) * 3, 0, Math.PI * 2); ctx.stroke();
+                }
+                ctx.fillStyle = locked ? '#1e293b' : m.bg1;
+                ctx.strokeStyle = locked ? '#475569' : m.accent;
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                // Mini Castle Icon inside node
+                ctx.fillStyle = locked ? '#475569' : '#e2e8f0';
+                ctx.fillRect(-12, -6, 24, 16);
+                ctx.fillRect(-15, -12, 8, 22); ctx.fillRect(7, -12, 8, 22);
+                ctx.fillStyle = locked ? '#94a3b8' : m.accent;
+                ctx.font = 'bold 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                ctx.fillText(locked ? '🔒' : ('B' + (i + 1)), 0, 5);
+
+                // Label + Stars
+                ctx.fillStyle = sel ? '#fbbf24' : '#f8fafc';
+                ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(m.name, 0, 48);
+                ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText(m.waves + ' Dalga', 0, 62);
+                if (starsMap[i]) {
+                    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 13px sans-serif';
+                    ctx.fillText('★'.repeat(starsMap[i]), 0, -37);
+                }
+                ctx.restore();
             });
 
-            // 3. Hover placement preview & range circle
+            // Selected Chapter Preview Banner at bottom of canvas
+            const sm = MAPS[mapIdx];
+            ctx.fillStyle = 'rgba(12,19,36,0.88)';
+            ctx.strokeStyle = sm.accent; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(28, H - 102, W - 56, 78, 14); ctx.fill(); ctx.stroke();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = sm.accent; ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.fillText(sm.code + '  •  ' + sm.waves + ' DALGA  •  FİNAL BOSS: ' + MOBS[sm.boss].name, 48, H - 74);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px "Space Grotesk", sans-serif';
+            ctx.fillText(sm.name + ' — ' + sm.subtitle, 48, H - 44);
+        }
+
+        function drawPlayingScreen() {
+            ctx.save();
+            if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+
+            // 1. Baked Dungeon Terrain
+            ctx.drawImage(mapCache, 0, 0);
+
+            // 2. Flickering Dungeon Torches (Ambient Lighting!)
+            torches.forEach(tc => {
+                const fl = 28 + Math.sin(animT * 11 + tc.phase) * 6;
+                const g = ctx.createRadialGradient(tc.x, tc.y, 2, tc.x, tc.y, fl);
+                g.addColorStop(0, 'rgba(253,224,71,0.85)');
+                g.addColorStop(0.35, 'rgba(249,115,22,0.32)');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(tc.x, tc.y, fl, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // 3. Scorch Craters & Burn Zones
+            craters.forEach(cr => {
+                ctx.fillStyle = 'rgba(15,10,10,' + Math.min(0.45, cr.life * 0.04) + ')';
+                ctx.beginPath(); ctx.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2); ctx.fill();
+            });
+            burnZones.forEach(z => {
+                ctx.fillStyle = 'rgba(249,115,22,0.30)';
+                ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(251,146,60,0.75)'; ctx.lineWidth = 2; ctx.stroke();
+            });
+
+            // 4. Hover placement / Meteor / Hero move preview
             if (hoverTile && !over) {
                 const { c, r } = hoverTile;
                 const cx = c * TILE + TILE / 2, cy = r * TILE + TILE / 2;
-                if (activeSkill === 'meteor') {
-                    ctx.fillStyle = 'rgba(249,115,22,0.22)';
-                    ctx.beginPath(); ctx.arc(cx, cy, 86, 0, Math.PI * 2); ctx.fill();
-                    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
+                if (activeAction === 'meteor') {
+                    ctx.fillStyle = 'rgba(249,115,22,0.22)'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(cx, cy, 95, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                } else if (activeAction === 'moveHero') {
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.stroke();
                 } else {
                     const blocked = pathSet.has(c + ',' + r) || towers.some(t => t.col === c && t.row === r);
                     const def = TOWERS[buildType];
-                    ctx.fillStyle = blocked ? 'rgba(239,68,68,0.22)' : 'rgba(56,189,248,0.18)';
+                    ctx.fillStyle = blocked ? 'rgba(239,68,68,0.25)' : 'rgba(56,189,248,0.2)';
                     ctx.fillRect(c * TILE + 2, r * TILE + 2, TILE - 4, TILE - 4);
                     if (!blocked) {
-                        ctx.strokeStyle = def.color + '88'; ctx.lineWidth = 1.5;
+                        ctx.strokeStyle = def.color + '88'; ctx.lineWidth = 1.6;
                         ctx.beginPath(); ctx.arc(cx, cy, def.range, 0, Math.PI * 2); ctx.stroke();
                     }
                 }
             }
 
-            // 4. Selected tower range circle
             if (selTower) {
-                ctx.fillStyle = 'rgba(56,189,248,0.09)';
-                ctx.strokeStyle = selTower.color;
-                ctx.lineWidth = 2;
+                ctx.fillStyle = 'rgba(56,189,248,0.08)'; ctx.strokeStyle = selTower.color; ctx.lineWidth = 2;
                 ctx.setLineDash([6, 6]);
                 ctx.beginPath(); ctx.arc(selTower.x, selTower.y, selTower.range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.setLineDash([]);
             }
 
-            // 5. Towers, Soldiers, Mobs (ground then flying)
-            towers.forEach(drawTower2D);
-            soldiers.forEach(drawSoldier2D);
-            mobs.filter(m => !m.flying).forEach(drawMob2D);
-            mobs.filter(m => m.flying).forEach(drawMob2D);
+            // 5. Entities
+            towers.forEach(t => D.drawTower2D(ctx, t, animT));
+            soldiers.forEach(s => {
+                if (s.deadCd > 0) return;
+                ctx.save(); ctx.translate(s.x, s.y);
+                ctx.fillStyle = s.evo === 'paladin' ? '#facc15' : (s.evo === 'assassin' ? '#f43f5e' : '#3b82f6');
+                ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f8fafc'; ctx.fillRect(-4, -5, 8, 3);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(-8, -13, 16, 3);
+                ctx.fillStyle = '#34d399'; ctx.fillRect(-8, -13, 16 * Math.max(0, s.hp / s.maxHp), 3);
+                ctx.restore();
+            });
+            D.drawHero2D(ctx, hero, animT);
+            mobs.filter(m => !m.flying).forEach(m => D.drawMob2D(ctx, m, animT));
+            mobs.filter(m => m.flying).forEach(m => D.drawMob2D(ctx, m, animT));
 
-            // 6. Lightning & Laser beams
+            // 6. Lightning & Beams (with bright white inner core!)
             beams.forEach(b => {
                 ctx.save();
-                ctx.strokeStyle = b.col; ctx.lineWidth = b.w;
+                ctx.strokeStyle = b.col; ctx.lineWidth = b.w + 2;
                 ctx.beginPath();
                 if (b.kind === 'lightning') {
-                    ctx.moveTo(b.x1, b.y1);
-                    const midX = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 20;
-                    const midY = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 20;
-                    ctx.lineTo(midX, midY);
-                    ctx.lineTo(b.x2, b.y2);
+                    const mx = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 26;
+                    const my = (b.y1 + b.y2) / 2 + (Math.random() - 0.5) * 26;
+                    ctx.moveTo(b.x1, b.y1); ctx.lineTo(mx, my); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
                 } else {
-                    ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2);
+                    ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
                 }
-                ctx.stroke();
                 ctx.restore();
             });
 
-            // 7. Projectiles
+            // 7. Projectiles & Missiles
             projs.forEach(p => {
                 ctx.fillStyle = p.col;
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.kind === 'cannon' ? 5.5 : 3.8, 0, Math.PI * 2); ctx.fill();
+                if (p.kind === 'missile') {
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.kind === 'cannon' ? 5.5 : 3.8, 0, Math.PI * 2); ctx.fill();
+                }
             });
 
-            // 8. Particles & Floating Damage/Gold Text
+            // 8. Crescent Bomber Jet (flies above everything!)
+            if (activeJet) D.drawBomberJet2D(ctx, activeJet, animT);
+
+            // 9. Shockwaves, Particles, Snow, Floats
+            shockwaves.forEach(sw => {
+                ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+                ctx.strokeStyle = sw.col; ctx.lineWidth = sw.lw;
+                ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
             particles.forEach(pt => {
                 ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
                 ctx.fillStyle = pt.col;
                 ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI * 2); ctx.fill();
             });
+            snowFlakes.forEach(sf => {
+                ctx.globalAlpha = Math.min(0.85, sf.life);
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath(); ctx.arc(sf.x, sf.y, sf.sz, 0, Math.PI * 2); ctx.fill();
+            });
             ctx.globalAlpha = 1;
-
             floatTexts.forEach(ft => {
                 ctx.globalAlpha = Math.max(0, ft.life);
-                ctx.fillStyle = ft.col;
-                ctx.font = 'bold 12px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
+                ctx.fillStyle = ft.col; ctx.font = 'bold 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
                 ctx.fillText(ft.text, ft.x, ft.y);
             });
             ctx.globalAlpha = 1;
 
-            // Top-left map badge on canvas
-            ctx.fillStyle = 'rgba(5,9,20,0.72)';
-            ctx.fillRect(10, 10, 230, 26);
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(MAPS[mapIdx].name + '  •  Dalga ' + wave + '/' + MAPS[mapIdx].waves, 18, 27);
+            // 10. Top Canvas HUD Pill + Active Boss Health Bar + Dramatic Event Banner
+            const map = MAPS[mapIdx], mode = MODES[modeId];
+            ctx.fillStyle = 'rgba(5,9,20,0.78)';
+            ctx.beginPath(); ctx.roundRect(10, 10, 320, 28, 8); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(map.name + ' [' + mode.name + '] • Dalga ' + wave + '/' + (mode.endless ? '∞' : map.waves), 20, 28);
 
+            const activeBoss = mobs.find(m => m.boss && m.hp > 0);
+            if (activeBoss) {
+                const bx = W / 2 - 200, bw = 400;
+                ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(bx, 44, bw, 22);
+                ctx.fillStyle = activeBoss.revived ? '#fbbf24' : activeBoss.col;
+                ctx.fillRect(bx + 2, 46, (bw - 4) * Math.max(0, activeBoss.hp / activeBoss.maxHp), 18);
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+                ctx.fillText(activeBoss.name + (activeBoss.revived ? ' [FAZ 2 DİRİLDİ!]' : ' [FAZ 1]') + '  ' + activeBoss.hp + '/' + activeBoss.maxHp, W / 2, 59);
+            }
+
+            if (bannerTimer > 0) {
+                ctx.globalAlpha = Math.min(1, bannerTimer);
+                ctx.fillStyle = 'rgba(5,9,20,0.88)'; ctx.strokeStyle = bannerCol; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(W / 2 - 270, H - 56, 540, 38, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = bannerCol; ctx.font = 'bold 13px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(bannerText, W / 2, H - 32);
+                ctx.globalAlpha = 1;
+            }
             ctx.restore();
         }
 
         function pushHud() {
             const best = (window.ArcadeEngine && window.ArcadeEngine.saveBest) ? window.ArcadeEngine.saveBest('6', score) : score;
             if (window.ArcadeEngine && window.ArcadeEngine.emitHud) {
+                const mode = MODES[modeId];
                 window.ArcadeEngine.emitHud({
                     score, best,
                     extra1Label: 'ALTIN / CAN',
                     extra1Val: gold + 'g • ♥' + lives,
-                    extra2Label: 'HARİTA / DALGA',
-                    extra2Val: 'M' + (mapIdx + 1) + ' • ' + wave + '/' + MAPS[mapIdx].waves,
+                    extra2Label: 'MOD / DALGA',
+                    extra2Val: mode.name + ' • ' + wave + '/' + (mode.endless ? '∞' : MAPS[mapIdx].waves),
                     paused, over,
-                    overText: 'Skor: ' + score + ' • ' + MAPS[mapIdx].name
+                    overText: (victory ? 'ZAFER! ' : 'KALE DÜŞTÜ • ') + 'Skor: ' + score + ' • ' + totalKills + ' Mob'
                 });
             }
         }
 
+        // ---- RIGHT-SIDE ZERO-SCROLL COMMAND COCKPIT RENDERER ----
         function renderDock() {
-            const unlocked = getUnlocked();
-            const starsMap = getStars();
-            const map = MAPS[mapIdx];
-            const mapBtns = MAPS.map((m, i) => {
-                const locked = i >= unlocked;
-                const st = starsMap[i] ? ' ' + '★'.repeat(starsMap[i]) : '';
-                return `<button type="button" class="st-pill ${i === mapIdx ? 'st-pill-on' : ''}" data-map="${i}" ${locked ? 'disabled style="opacity:0.4;"' : ''}>${locked ? '🔒 ' : ''}H${i + 1}${st}</button>`;
-            }).join('');
+            if (screen === 'title') {
+                const stars = Object.values(getStars()).reduce((a, b) => a + b, 0);
+                dockEl.innerHTML = `
+                    <div class="td-side-head">
+                        <strong style="color:#fbbf24;font-size:1.05rem;">KALE SAVUNMA 2D</strong>
+                        <span class="mono" style="font-size:0.7rem;color:#38bdf8;">ZİNDAN AKINI</span>
+                    </div>
+                    <p style="font-size:0.8rem;color:#94a3b8;line-height:1.5;margin:8px 0 12px;">
+                        Dungeon Rampage atmosferinde 8 zindan bölümü, <strong>20 benzersiz 2D mob</strong>, ölünce <strong>dirilen &amp; mob spawnlayan dev Boss'lar</strong> ve 2–3 dalgada bir <strong>hilal rotasında füze atan bombardıman uçağı</strong>!
+                    </p>
+                    <button type="button" class="st-btn st-btn-go" id="tdPlayMainBtn" style="width:100%;padding:13px;font-size:0.95rem;margin-bottom:8px;">⚔ OYNA — BÖLÜM SEÇ →</button>
+                    <button type="button" class="st-btn" id="tdQuickEndlessBtn" style="width:100%;padding:10px;border-color:#a855f7;color:#c084fc;margin-bottom:12px;">∞ Hızlı Sonsuz Mod (Endless)</button>
+                    <div class="td-stat-box">
+                        <div><span>TOPLAM YILDIZ</span><strong style="color:#fbbf24;">★ ${stars} / 24</strong></div>
+                        <div><span>AÇIK ZİNDAN</span><strong style="color:#34d399;">${getUnlocked()} / 8</strong></div>
+                    </div>
+                    <div style="font-size:0.74rem;color:#94a3b8;margin-top:12px;line-height:1.55;">
+                        <strong style="color:#f8fafc;">YENİ ÖZELLİKLER:</strong><br>
+                        • 6 Kule (yeni <strong>Füze Kulesi</strong> dahil) + 12 Tier-4 Evrim<br>
+                        • 3 Oynanabilir Seviye Atlayan Kahraman<br>
+                        • Normal / Zor / Impossible / Endless<br>
+                        • Tek ekrana sığan sıfır-kaydırma kokpit
+                    </div>
+                `;
+                dockEl.querySelector('#tdPlayMainBtn').onclick = () => { screen = 'mapselect'; renderDock(); };
+                dockEl.querySelector('#tdQuickEndlessBtn').onclick = () => { modeId = 'endless'; screen = 'mapselect'; renderDock(); };
+                return;
+            }
 
-            const towerBtns = Object.values(TOWERS).map(t => `
-                <button type="button" class="st-shop-card ${buildType === t.id ? 'sel' : ''}" data-bt="${t.id}" style="border-top:3px solid ${t.color};">
-                    <div style="display:flex;justify-content:space-between;width:100%;font-size:0.78rem;">
+            if (screen === 'mapselect') {
+                const sm = MAPS[mapIdx];
+                const modeBtns = Object.values(MODES).map(m => `
+                    <button type="button" class="st-pill ${modeId === m.id ? 'st-pill-on' : ''}" data-mode="${m.id}" style="border-color:${m.col}88;${modeId === m.id ? 'background:' + m.col + '28;color:' + m.col + ';' : ''}">${m.name}</button>
+                `).join('');
+                const heroBtns = Object.values(HEROES).map(h => `
+                    <button type="button" class="st-shop-card ${heroId === h.id ? 'sel' : ''}" data-hero="${h.id}" style="padding:7px 9px;border-left:3px solid ${h.col};">
+                        <strong style="font-size:0.78rem;color:${h.col};">${h.name}</strong>
+                        <small style="font-size:0.66rem;color:#94a3b8;">${h.title} • Ulti: ${h.ultName}</small>
+                    </button>
+                `).join('');
+                dockEl.innerHTML = `
+                    <div class="td-side-head">
+                        <strong style="color:${sm.accent};">${sm.code}: ${sm.name}</strong>
+                        <button type="button" class="st-pill" id="tdBackTitleBtn">← Menü</button>
+                    </div>
+                    <div style="font-size:0.74rem;color:#cbd5e1;margin:4px 0 8px;">
+                        ${sm.waves} Dalga • Boss: <strong style="color:#fbbf24;">${MOBS[sm.boss].name}</strong>
+                    </div>
+                    <div class="st-sub" style="margin:6px 0 5px;">OYUN MODU SEÇ</div>
+                    <div class="st-traits" style="gap:5px;">${modeBtns}</div>
+                    <div style="font-size:0.71rem;color:#94a3b8;margin:5px 0 8px;">${MODES[modeId].desc}</div>
+                    <div class="st-sub" style="margin:6px 0 5px;">2D KAHRAMAN SEÇ</div>
+                    <div style="display:grid;gap:6px;margin-bottom:10px;">${heroBtns}</div>
+                    <button type="button" class="st-btn st-btn-go" id="tdLaunchMapBtn" style="width:100%;padding:12px;font-size:0.92rem;margin-bottom:7px;">⚔ SAVAŞA BAŞLA!</button>
+                    <button type="button" class="st-btn" id="tdUnlockAllBtn" style="width:100%;font-size:0.72rem;padding:6px;">${freeUnlockAll ? '🔓 Tüm 8 Zindan Açık' : '🔓 Tüm 8 Bölümü Serbest Aç'}</button>
+                `;
+                dockEl.querySelector('#tdBackTitleBtn').onclick = () => { screen = 'title'; renderDock(); };
+                dockEl.querySelector('#tdLaunchMapBtn').onclick = startMatch;
+                dockEl.querySelector('#tdUnlockAllBtn').onclick = () => { freeUnlockAll = !freeUnlockAll; renderDock(); };
+                dockEl.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { modeId = b.dataset.mode; renderDock(); });
+                dockEl.querySelectorAll('[data-hero]').forEach(b => b.onclick = () => { heroId = b.dataset.hero; renderDock(); });
+                return;
+            }
+
+            // PLAYING SIDEBAR (COMPACT ZERO-SCROLL COCKPIT!)
+            const map = MAPS[mapIdx], mode = MODES[modeId], hDef = HEROES[heroId];
+            const towerGrid = Object.values(TOWERS).map(t => `
+                <button type="button" class="td-tower-btn ${buildType === t.id ? 'sel' : ''}" data-bt="${t.id}" style="border-top:2.5px solid ${t.color};">
+                    <div style="display:flex;justify-content:space-between;width:100%;">
                         <strong>${t.short}</strong>
                         <span class="mono" style="color:#fbbf24;">${t.cost}g</span>
                     </div>
-                    <small style="color:#94a3b8;font-size:0.68rem;">${t.desc}</small>
+                    <small>${t.desc}</small>
                 </button>
             `).join('');
 
-            let inspectHtml = '';
+            let inspectHtml = `<div style="font-size:0.73rem;color:#94a3b8;padding:8px;background:rgba(15,23,42,0.7);border-radius:9px;">${statusMsg}</div>`;
             if (selTower) {
-                const baseDef = TOWERS[selTower.type];
-                const upCost = selTower.lvl < 3 ? Math.round(baseDef.cost * (selTower.lvl === 1 ? 0.85 : 1.35)) : 0;
-                const prioBtns = PRIOS.map(p => `<button type="button" class="st-pill ${selTower.prio === p.id ? 'st-pill-on' : ''}" data-prio="${p.id}">${p.label}</button>`).join('');
-                let evoHtml = '';
-                if (selTower.lvl === 3 && !selTower.evo) {
-                    evoHtml = `<div class="st-sub" style="color:#fbbf24;">★ TIER-4 EVRİM SEÇ (KALICI GÜÇLENME)</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;">` +
-                        Object.entries(baseDef.evos).map(([k, ev]) => `
-                            <button type="button" class="st-shop-card" data-evo="${k}" style="border:1.5px solid ${ev.color};">
-                                <div style="display:flex;justify-content:space-between;width:100%;">
-                                    <strong style="color:${ev.color};">★ ${ev.name}</strong>
-                                    <span class="mono" style="color:#fbbf24;">${ev.cost}g</span>
-                                </div>
-                                <small style="color:#cbd5e1;font-size:0.72rem;">${ev.desc}</small>
-                            </button>
-                        `).join('') + `</div>`;
-                }
+                const bDef = TOWERS[selTower.type];
+                const upCost = selTower.lvl < 3 ? Math.round(bDef.cost * (selTower.lvl === 1 ? 0.85 : 1.35)) : 0;
+                const evoBtns = (selTower.lvl === 3 && !selTower.evo)
+                    ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0;">` +
+                      Object.entries(bDef.evos).map(([k, ev]) => `<button type="button" class="td-tower-btn" data-evo="${k}" style="border:1.5px solid ${ev.color};"><strong style="color:${ev.color};">★ ${ev.name}</strong><small>${ev.cost}g • ${ev.desc}</small></button>`).join('') +
+                      `</div>` : '';
                 inspectHtml = `
-                    <div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid ${selTower.color}88;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                            <div>
-                                <strong style="color:${selTower.color};font-size:0.95rem;">${selTower.name} (Lv${selTower.lvl}${selTower.evo ? ' ★EVRİM' : ''})</strong>
-                                <span class="mono" style="font-size:0.74rem;color:#94a3b8;margin-left:10px;">Hasar: ${selTower.dmg} • Menzil: ${selTower.range} • Skor: ${selTower.kills} düşman</span>
-                            </div>
-                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                ${selTower.lvl < 3 ? `<button type="button" class="st-btn st-btn-go" id="tdUpBtn">Yükselt Lv${selTower.lvl + 1} (${upCost}g)</button>` : ''}
-                                <button type="button" class="st-btn st-btn-warn" id="tdSellBtn">Sat (+${Math.round(selTower.invested * 0.75)}g)</button>
-                            </div>
+                    <div style="padding:8px;border-radius:10px;background:rgba(15,23,42,0.92);border:1px solid ${selTower.color};">
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;margin-bottom:5px;">
+                            <strong style="color:${selTower.color};">${selTower.name} Lv${selTower.lvl}</strong>
+                            <span class="mono" style="font-size:0.68rem;color:#94a3b8;">DMG ${selTower.dmg} • ${selTower.kills} Kill</span>
                         </div>
-                        ${evoHtml}
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span class="mono" style="font-size:0.7rem;color:#94a3b8;">HEDEF:</span>
-                            ${prioBtns}
+                        ${evoBtns}
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            ${selTower.lvl < 3 ? `<button type="button" class="st-btn st-btn-go" id="tdUpBtn" style="flex:1;padding:6px;font-size:0.73rem;">Yükselt (${upCost}g)</button>` : ''}
+                            <button type="button" class="st-btn st-btn-warn" id="tdSellBtn" style="padding:6px 9px;font-size:0.73rem;">Sat +${Math.round(selTower.invested * 0.75)}g</button>
                         </div>
                     </div>
                 `;
             }
 
             dockEl.innerHTML = `
-                <div class="st-bar">
-                    <div class="st-note">${statusMsg}</div>
-                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                        <button type="button" class="st-btn" id="tdMeteorBtn" ${meteorCd > 0 ? 'disabled' : ''} style="border-color:#f97316;color:#fb923c;">☄ Meteor ${meteorCd > 0 ? '(' + Math.ceil(meteorCd) + 's)' : (activeSkill === 'meteor' ? '[HARİTAYA TIKLA]' : 'Hazır')}</button>
-                        <button type="button" class="st-btn" id="tdFreezeBtn" ${freezeCd > 0 ? 'disabled' : ''} style="border-color:#38bdf8;color:#7dd3fc;">❄ Buzul ${freezeCd > 0 ? '(' + Math.ceil(freezeCd) + 's)' : 'Hazır'}</button>
-                        <button type="button" class="st-btn" id="tdSpdBtn">Hız: ${speedMul}x</button>
-                        <button type="button" class="st-btn" id="tdAutoBtn">Oto-Dalga: ${autoWave ? 'Açık' : 'Kapalı'}</button>
-                        <button type="button" class="st-btn st-btn-go" id="tdWaveBtn" ${waveActive || wave >= map.waves ? 'disabled' : ''}>${wave >= map.waves ? 'Harita Tamam!' : 'Dalgayı Başlat (' + (wave + 1) + '/' + map.waves + ')'}</button>
-                    </div>
+                <div class="td-stat-box">
+                    <div><span>ALTIN</span><strong style="color:#fbbf24;">${gold}g</strong></div>
+                    <div><span>CAN</span><strong style="color:#f43f5e;">♥ ${lives}</strong></div>
+                    <div><span>DALGA</span><strong style="color:#38bdf8;">${wave}/${mode.endless ? '∞' : map.waves}</strong></div>
+                    <div><span>SKOR</span><strong style="color:#34d399;">${score}</strong></div>
                 </div>
-                <div class="st-sub">8 HARİTA SEÇİMİ (YILDIZ KAZAN & SONRAKİNİ AÇ)</div>
-                <div class="st-traits">${mapBtns}</div>
-                <div class="st-sub">5 FARKLI 2D KULE İNŞA ET (LV3 SONRASI 2 DALLI EVRİM)</div>
-                <div class="st-shop">${towerBtns}</div>
-                ${inspectHtml}
+                <div style="display:flex;gap:5px;margin:7px 0;">
+                    <button type="button" class="st-btn st-btn-go" id="tdWaveBtn" style="flex:1;padding:8px;font-size:0.8rem;" ${waveActive || (!mode.endless && wave >= map.waves) ? 'disabled' : ''}>▶ Dalga ${wave + 1}</button>
+                    <button type="button" class="st-btn" id="tdSpdBtn" style="padding:7px 9px;font-size:0.76rem;">${speedMul}x</button>
+                    <button type="button" class="st-btn" id="tdAutoBtn" style="padding:7px 9px;font-size:0.74rem;${autoWave ? 'border-color:#34d399;color:#34d399;' : ''}">Oto</button>
+                    <button type="button" class="st-btn" id="tdMapMenuBtn" style="padding:7px 9px;font-size:0.74rem;">Harita</button>
+                </div>
+                <div class="st-sub" style="margin:5px 0 4px;">6 KULE İNŞA ET (LV3 SONRASI EVRİM)</div>
+                <div class="td-tower-grid">${towerGrid}</div>
+                <div class="st-sub" style="margin:7px 0 4px;">YETENEKLER &amp; KAHRAMAN (✈ Uçak: ${Math.max(1, nextJetWave - wave)} dalga)</div>
+                <div class="td-skill-grid">
+                    <button type="button" class="st-btn" id="tdMeteorBtn" ${meteorCd > 0 ? 'disabled' : ''} style="padding:6px;font-size:0.71rem;border-color:#f97316;color:#fb923c;">☄ Meteor ${meteorCd > 0 ? Math.ceil(meteorCd) + 's' : (activeAction === 'meteor' ? 'TIKLA' : '')}</button>
+                    <button type="button" class="st-btn" id="tdFreezeBtn" ${freezeCd > 0 ? 'disabled' : ''} style="padding:6px;font-size:0.71rem;border-color:#38bdf8;color:#7dd3fc;">❄ Buzul ${freezeCd > 0 ? Math.ceil(freezeCd) + 's' : ''}</button>
+                    <button type="button" class="st-btn" id="tdUltBtn" ${ultCd > 0 ? 'disabled' : ''} style="padding:6px;font-size:0.71rem;border-color:${hDef.col};color:${hDef.col};">⚡ Ulti ${ultCd > 0 ? Math.ceil(ultCd) + 's' : ''}</button>
+                    <button type="button" class="st-btn" id="tdHeroMoveBtn" style="padding:6px;font-size:0.71rem;${activeAction === 'moveHero' ? 'border-color:#fbbf24;color:#fbbf24;' : ''}">🧭 Taşı Lv${hero ? hero.lvl : 1}</button>
+                </div>
+                <div style="margin-top:7px;">${inspectHtml}</div>
             `;
 
-            dockEl.querySelectorAll('[data-map]').forEach(b => b.onclick = () => loadMap(parseInt(b.dataset.map, 10)));
-            dockEl.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { buildType = b.dataset.bt; activeSkill = null; selTower = null; renderDock(); });
+            dockEl.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { buildType = b.dataset.bt; activeAction = null; selTower = null; renderDock(); });
             dockEl.querySelectorAll('[data-evo]').forEach(b => b.onclick = () => evolveSelected(b.dataset.evo));
-            dockEl.querySelectorAll('[data-prio]').forEach(b => b.onclick = () => { if (selTower) { selTower.prio = b.dataset.prio; renderDock(); } });
             const up = dockEl.querySelector('#tdUpBtn'); if (up) up.onclick = upgradeSelected;
             const sell = dockEl.querySelector('#tdSellBtn'); if (sell) sell.onclick = sellSelected;
             dockEl.querySelector('#tdWaveBtn').onclick = startWave;
-            dockEl.querySelector('#tdSpdBtn').onclick = () => { speedMul = speedMul === 1 ? 2 : (speedMul === 2 ? 3 : 1); renderDock(); };
+            dockEl.querySelector('#tdSpdBtn').onclick = () => { speedMul = speedMul === 1 ? 2 : (speedMul === 2 ? 3 : (speedMul === 3 ? 4 : 1)); renderDock(); };
             dockEl.querySelector('#tdAutoBtn').onclick = () => { autoWave = !autoWave; renderDock(); };
-            dockEl.querySelector('#tdMeteorBtn').onclick = () => { if (meteorCd <= 0) { activeSkill = activeSkill === 'meteor' ? null : 'meteor'; statusMsg = activeSkill ? 'Haritada Meteor düşecek yere tıkla!' : 'İptal edildi.'; renderDock(); } };
+            dockEl.querySelector('#tdMapMenuBtn').onclick = () => { screen = 'mapselect'; over = false; paused = false; renderDock(); pushHud(); };
+            dockEl.querySelector('#tdMeteorBtn').onclick = () => { if (meteorCd <= 0) { activeAction = activeAction === 'meteor' ? null : 'meteor'; renderDock(); } };
             dockEl.querySelector('#tdFreezeBtn').onclick = castFreezeSkill;
+            dockEl.querySelector('#tdUltBtn').onclick = triggerHeroUlt;
+            dockEl.querySelector('#tdHeroMoveBtn').onclick = () => { activeAction = activeAction === 'moveHero' ? null : 'moveHero'; renderDock(); };
         }
 
         function canvasCoords(e) {
             const rect = canvas.getBoundingClientRect();
             return { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
         }
-        function onCanvasClick(e) { const p = canvasCoords(e); placeOrSelect(p.x, p.y); }
+
+        function onCanvasClick(e) {
+            const p = canvasCoords(e);
+            if (screen === 'title') {
+                if (p.x >= W / 2 - 155 && p.x <= W / 2 + 155 && p.y >= 325 && p.y <= 415) {
+                    screen = 'mapselect';
+                    if (SFX().powerup) SFX().powerup();
+                    renderDock();
+                }
+                return;
+            }
+            if (screen === 'mapselect') {
+                const unlocked = freeUnlockAll ? 8 : getUnlocked();
+                MAPS.forEach((m, i) => {
+                    if (i < unlocked && Math.hypot(p.x - m.nodeX, p.y - m.nodeY) <= 38) {
+                        mapIdx = i;
+                        if (SFX().eat) SFX().eat();
+                        renderDock();
+                    }
+                });
+                return;
+            }
+            placeOrSelect(p.x, p.y);
+        }
+
+        function onCanvasContextMenu(e) {
+            if (screen !== 'playing' || !hero) return;
+            e.preventDefault();
+            const p = canvasCoords(e);
+            hero.tx = p.x; hero.ty = p.y;
+            addShockwave(p.x, p.y, 26, hero.col, 2);
+        }
+
         function onCanvasMove(e) {
             const p = canvasCoords(e);
             hoverTile = { c: Math.floor(p.x / TILE), r: Math.floor(p.y / TILE) };
@@ -1449,6 +1368,7 @@
         function onCanvasLeave() { hoverTile = null; }
 
         canvas.addEventListener('click', onCanvasClick);
+        canvas.addEventListener('contextmenu', onCanvasContextMenu);
         canvas.addEventListener('mousemove', onCanvasMove);
         canvas.addEventListener('mouseleave', onCanvasLeave);
 
@@ -1456,26 +1376,33 @@
         function loop(ts) {
             const dt = Math.min(0.05, (ts - (lastTs || ts)) / 1000);
             lastTs = ts;
-            update(dt);
-            draw();
-            dockTimer += dt;
-            if (dockTimer > 0.6 && (meteorCd > 0 || freezeCd > 0)) { dockTimer = 0; renderDock(); }
+            animT += dt;
+            if (screen === 'title') drawTitleScreen();
+            else if (screen === 'mapselect') drawMapSelectScreen();
+            else {
+                updatePlaying(dt);
+                drawPlayingScreen();
+                dockTimer += dt;
+                if (dockTimer > 0.55) { dockTimer = 0; renderDock(); }
+            }
             rafId = requestAnimationFrame(loop);
         }
 
-        loadMap(0);
+        renderDock();
+        pushHud();
         rafId = requestAnimationFrame(loop);
 
         return {
             stop() {
                 cancelAnimationFrame(rafId);
                 canvas.removeEventListener('click', onCanvasClick);
+                canvas.removeEventListener('contextmenu', onCanvasContextMenu);
                 canvas.removeEventListener('mousemove', onCanvasMove);
                 canvas.removeEventListener('mouseleave', onCanvasLeave);
             },
             input(act) {
-                if (act === 'pause' && !over) { paused = !paused; pushHud(); }
-                if (act === 'restart') loadMap(mapIdx);
+                if (act === 'pause' && screen === 'playing' && !over) { paused = !paused; pushHud(); }
+                if (act === 'restart' && screen === 'playing') startMatch();
             }
         };
     }
@@ -1484,12 +1411,12 @@
         window.ArcadeEngine.registerStrategy({
             id: '6',
             loginCode: 'Oyun6',
-            tag: '2D KULE SAVUNMA • 8 HARİTA & EVRİM',
-            title: 'Kale Savunma 2D (8 Harita & Evrim)',
-            desc: '8 görsel 2D biyom haritası, 5 çok parçalı kule, Lv1–Lv3 + 2 dallı Tier-4 Evrimler, 10 farklı animasyonlu mob, Epic Bosslar ve Komutan yetenekleri!',
-            controls: 'Haritada kule kur • Lv3 sonrası Evrim seç • Meteor & Buzul yeteneklerini kullan',
-            accent: '#34d399',
-            factory: createTowerDefense2D
+            tag: '2D ZİNDAN KULE SAVUNMA • 8 BÖLÜM & 20 MOB',
+            title: 'Kale Savunma 2D: Zindan Akını',
+            desc: 'Dungeon Rampage tarzı harita seçimi, Normal/Zor/Impossible/Endless modları, 6 kule (Füze Kulesi dahil) + 12 evrim, 20 benzersiz mob, dirilen Boss\'lar ve hilal rotasında füze atan bombardıman uçağı!',
+            controls: 'OYNA -> Zindan & Mod & Kahraman seç -> Sağ tıkla Kahramanı yönlendir',
+            accent: '#f97316',
+            factory: createDungeonTD
         });
     }
 })();
